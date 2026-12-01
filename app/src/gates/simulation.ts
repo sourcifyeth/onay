@@ -95,9 +95,7 @@ export type Simulation = {
   effects: EffectsState
 }
 
-// GASPRICE, and its gas.
 const GASPRICE = 0x3a
-const GASPRICE_GAS = 2
 
 // True if a call of the run reverted.
 export function reverted({ calls }: Simulation): boolean {
@@ -148,7 +146,7 @@ async function simulate(chain: ChainConfig, read: ChainRead, { calls, block }: S
       {
         opcode: GASPRICE,
         opcodeName: 'GASPRICE',
-        baseFee: GASPRICE_GAS,
+        baseFee: Number(common.param('gaspriceGas')),
         logicFunction: (runState) => {
           readsGasPrice = true
           runState.stack.push(runState.interpreter.getTxGasPrice())
