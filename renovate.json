@@ -11,7 +11,7 @@
   "major": { "dependencyDashboardApproval": true },
   "packageRules": [
     {
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchUpdateTypes": ["minor", "patch", "lockFileMaintenance"],
       "groupName": "all patch and minor dependencies",
       "groupSlug": "all-patch-and-minor"
     },
