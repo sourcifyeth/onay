@@ -7,7 +7,7 @@
 
 import type { ClearSigning } from '../clear-signing/store.ts'
 import { rendered, type Call } from '../clear-signing/render.ts'
-import { verdictOf, type Contract } from './contracts.ts'
+import { GAS_PRICE_NOTE, verdictOf, type Contract } from './contracts.ts'
 import type { Verification } from './run.ts'
 import { failureOf } from './sourcify.ts'
 import { short } from './words.ts'
@@ -85,6 +85,7 @@ function chainVerdict({ chain, head, contracts }: Verification): Result {
 
 // A transaction that was not simulated leaves its call tree unchecked.
 // A signature runs nothing, so it has nothing to simulate.
+// Code that reads the gas price can take another path on chain.
 function simulationVerdict({ simulation, runs }: Verification): Result {
   switch (simulation.status) {
     case 'waiting':
@@ -96,8 +97,9 @@ function simulationVerdict({ simulation, runs }: Verification): Result {
       return flagged(`the transaction could not be simulated · ${simulation.reason}`)
     case 'passed': {
       const revert = simulation.value.calls.find((call) => call.error !== null)
-      if (!revert) return PASSED
-      return failed(revert.error ? `the transaction reverts · ${revert.error}` : 'the transaction reverts')
+      if (revert) return failed(revert.error ? `the transaction reverts · ${revert.error}` : 'the transaction reverts')
+      if (simulation.value.readsGasPrice) return flagged(`${GAS_PRICE_NOTE} · the transaction can do something else`)
+      return PASSED
     }
   }
 }

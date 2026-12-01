@@ -865,6 +865,13 @@ export function SimulationStep({ step, verification }: { step: StepInfo; verific
                 />
               )
             )}
+            {passed.readsGasPrice && !reverted(passed) && (
+              <Notice tone="amber" title="⚠ The code reads the gas price" className="mt-3">
+                Your wallet sets the gas price, and Onay does not know it. A contract can do one thing at the price of
+                this run and another thing at the price of your wallet, so the effects and the contracts below can
+                differ on chain.
+              </Notice>
+            )}
             <Advanced simulation={passed} effects={effects} contracts={contracts} helios={helios} />
           </>
         ) : (

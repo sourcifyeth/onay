@@ -507,6 +507,13 @@ export function CompareStep({
               Compare every character of each address and digest: wallets can shorten an address, and a page can make a
               digest that starts and ends the same. If one value differs, reject the request in your wallet.
             </p>
+            {verification.simulation.status === 'passed' && (
+              <p className="pt-1 text-sm leading-relaxed text-gray-600">
+                The simulation ran on the state of block{' '}
+                {verification.simulation.value.header.number.toLocaleString('en-US')}. The transaction runs in a later
+                block, with the gas that your wallet sets, so no check can promise what it does there.
+              </p>
+            )}
           </div>
         ) : (
           <Findings verdicts={verdicts} steps={steps} />

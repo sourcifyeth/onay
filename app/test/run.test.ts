@@ -93,6 +93,7 @@ function simulationOf(world: World, calls: Call[], block: number): Simulation {
     reads: { accounts: 1, slots: 0 },
     diff: { accounts: [], slots: [] },
     fee: { gas: 0n, price: 0n, fromRequest: false },
+    readsGasPrice: false,
     effects: { status: 'skipped', reason: 'not in this test' },
   }
 }

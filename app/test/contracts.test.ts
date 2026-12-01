@@ -224,6 +224,7 @@ const simulated = (reverts: boolean): GateState<Simulation> => ({
     reads: { accounts: 0, slots: 0 },
     diff: { accounts: [], slots: [] },
     fee: { gas: 0n, price: 0n, fromRequest: false },
+    readsGasPrice: false,
     effects: { status: 'skipped', reason: 'not in this test' },
   },
 })
@@ -270,6 +271,16 @@ test('runVerdict: a simulation that was skipped or failed flags a transaction, n
   })
   const signature = { status: 'skipped', reason: 'a signature only · nothing runs on chain' } as const
   assert.deepEqual(runVerdict([verifiedContract(A)], signature, false), { status: 'passed', notes: [] })
+})
+
+test('runVerdict: code that reads the gas price flags the run', () => {
+  const run = simulated(false)
+  if (run.status === 'passed') run.value.readsGasPrice = true
+  assert.deepEqual(runVerdict([verifiedContract(A)], run, true), {
+    status: 'flagged',
+    notes: ['the code reads the gas price, which the wallet sets'],
+  })
+  assert.equal(progressOfSimulation(run), 'flagged')
 })
 
 test('progressOf: a gate waits until a contract runs, and runs while any contract waits', () => {

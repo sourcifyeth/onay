@@ -88,8 +88,16 @@ export type Simulation = {
   // Each balance, nonce and storage slot that the calls changed.
   diff: StateDiff
   fee: Fee
+  // True if the code of the calls read the gas price. The wallet sets
+  // the price, and the base fee of a later block changes it, so the
+  // code can take another path on chain.
+  readsGasPrice: boolean
   effects: EffectsState
 }
+
+// GASPRICE, and its gas.
+const GASPRICE = 0x3a
+const GASPRICE_GAS = 2
 
 // True if a call of the run reverted.
 export function reverted({ calls }: Simulation): boolean {
@@ -131,7 +139,23 @@ async function simulate(chain: ChainConfig, read: ChainRead, { calls, block }: S
   })
   const state = new ChainStateManager(read, block)
   const common = commonFor(chain.id)
-  const evm = await createEVM({ common, stateManager: state })
+  // The EVM has no cheap event for one opcode, so GASPRICE runs here.
+  let readsGasPrice = false
+  const evm = await createEVM({
+    common,
+    stateManager: state,
+    customOpcodes: [
+      {
+        opcode: GASPRICE,
+        opcodeName: 'GASPRICE',
+        baseFee: GASPRICE_GAS,
+        logicFunction: (runState) => {
+          readsGasPrice = true
+          runState.stack.push(runState.interpreter.getTxGasPrice())
+        },
+      },
+    ],
+  })
   const evmBlock = blockFor(header, common.param('blobGasPriceUpdateFraction'))
   // One price for all calls. A batch takes the fees of its first call.
   const price = gasPriceOf(calls[0]?.fees, header.baseFee)
@@ -214,6 +238,9 @@ async function simulate(chain: ChainConfig, read: ChainRead, { calls, block }: S
         ok: true,
       })
   }
+  // The probes of the effects run in the same EVM. They do not count.
+  const priceRead = readsGasPrice
+  if (priceRead) log({ source: 'evm', text: 'the code reads the gas price · the wallet sets it', ok: false })
   const touched = touchedBy(results, state, block)
   const diff = await state.diff()
   const fee: Fee = { gas: results.reduce((sum, result) => sum + result.gas, 0n), ...price }
@@ -226,7 +253,7 @@ async function simulate(chain: ChainConfig, read: ChainRead, { calls, block }: S
     proof: helios,
   })
   log({ source: 'evm', text: `call tree · ${count(touched.length, 'contract')}`, ok: true })
-  return { header, calls: results, touched, reads: state.reads, diff, fee, effects }
+  return { header, calls: results, touched, reads: state.reads, diff, fee, readsGasPrice: priceRead, effects }
 }
 
 // The effects of the run: probes on the state before it, in an EVM of

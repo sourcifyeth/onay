@@ -165,7 +165,8 @@ Each step ends with something that runs and can be reviewed. Steps 3 to 6 work o
     - Advanced view: the state diff, plain variables named with the storage layout of the local compile, events decoded with the verified ABI, the call tree.
     - Dollar values from DefiLlama, with a switch in the settings. A value shows no mark; its tooltip names the source.
     - Names: a proxy or a diamond names the code that its own code called with a delegatecall in the run, as its implementation. A custom error of a revert takes its name from a verified ABI of the run, else from 4byte.sourcify.dev, a claim with the third-party mark and a switch in the settings.
-    - Not yet: signatures, Permit2 allowances, a new run at each block, and names for the slots of mappings.
+    - Limits: the run is an estimate, not a promise. The transaction lands in a later block, on a later state, with the gas limit and the gas price that the wallet sets, and code can read each of these and take another path. Code that reads the gas price flags the review, because that read is rare and the EVM shows it. The other reads give no flag: nearly all code reads the remaining gas and the timestamp, and a storage value that changes after the run cannot be seen. The run also does not take the upfront fee from the balance of the sender (#82).
+    - Not yet: signatures, Permit2 allowances, a new run at each block (#83), and names for the slots of mappings.
 
 ### Preparing for step 7 from day one
 

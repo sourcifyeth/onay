@@ -99,6 +99,7 @@ const simulation: Simulation = {
     ],
   },
   fee: { gas: 50_000n, price: 10n, fromRequest: false },
+  readsGasPrice: false,
   effects: { status: 'skipped', reason: 'not in this test' },
 }
 
