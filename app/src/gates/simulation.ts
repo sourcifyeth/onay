@@ -90,7 +90,8 @@ export type Simulation = {
   fee: Fee
   // True if the code of the calls read the gas price. The wallet sets
   // the price, and the base fee of a later block changes it, so the
-  // code can take another path on chain.
+  // code can take another path on chain. The card says so. The status
+  // of the step does not change.
   readsGasPrice: boolean
   effects: EffectsState
 }
@@ -240,7 +241,7 @@ async function simulate(chain: ChainConfig, read: ChainRead, { calls, block }: S
   }
   // The probes of the effects run in the same EVM. They do not count.
   const priceRead = readsGasPrice
-  if (priceRead) log({ source: 'evm', text: 'the code reads the gas price · the wallet sets it', ok: false })
+  if (priceRead) log({ source: 'evm', text: 'the code reads the gas price · the wallet sets it' })
   const touched = touchedBy(results, state, block)
   const diff = await state.diff()
   const fee: Fee = { gas: results.reduce((sum, result) => sum + result.gas, 0n), ...price }

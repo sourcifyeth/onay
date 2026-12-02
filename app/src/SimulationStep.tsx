@@ -773,6 +773,11 @@ function Changes({ simulation, context, helios }: { simulation: Simulation; cont
           No dollar values: {prices.reason}. The amounts above do not depend on {PRICE_SOURCE}.
         </p>
       )}
+      {simulation.readsGasPrice && (
+        <p className="pb-1 text-xs text-amber-700">
+          The code reads the gas price, which your wallet sets. The result can differ at another price.
+        </p>
+      )}
       <p className="text-xs text-gray-400">
         Estimated on the state of block {simulation.header.number.toLocaleString('en-US')}. The result can differ when
         the transaction is mined.
@@ -864,13 +869,6 @@ export function SimulationStep({ step, verification }: { step: StepInfo; verific
                   helios={helios}
                 />
               )
-            )}
-            {passed.readsGasPrice && !reverted(passed) && (
-              <Notice tone="amber" title="⚠ The code reads the gas price" className="mt-3">
-                Your wallet sets the gas price, and Onay does not know it. A contract can do one thing at the price of
-                this run and another thing at the price of your wallet, so the effects and the contracts below can
-                differ on chain.
-              </Notice>
             )}
             <Advanced simulation={passed} effects={effects} contracts={contracts} helios={helios} />
           </>

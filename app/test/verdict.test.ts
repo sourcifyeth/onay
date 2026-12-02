@@ -167,19 +167,6 @@ test('chain: a chain that was not read, a contract whose code was not read, an R
   })
 })
 
-test('simulation: code that reads the gas price warns, below a revert', () => {
-  const priced = (error: string | null) => {
-    const state = simulated(error)
-    if (state.status === 'passed') state.value.readsGasPrice = true
-    return state
-  }
-  assert.deepEqual(of(stepVerdicts(run({ simulation: priced(null) }), null), 'simulation'), {
-    status: 'flagged',
-    reason: 'the code reads the gas price, which the wallet sets · the transaction can do something else',
-  })
-  assert.equal(of(stepVerdicts(run({ simulation: priced('nope') }), null), 'simulation')?.status, 'failed')
-})
-
 test('simulation: a revert fails, a call tree that was not checked warns, a signature has nothing to run', () => {
   assert.deepEqual(of(stepVerdicts(run({ simulation: simulated('nope') }), null), 'simulation'), {
     status: 'failed',

@@ -118,15 +118,11 @@ export function tally(contracts: Contract[]): Record<Verdict, number> {
 // does nothing on chain, so the review says not to sign it.
 export type Status = 'running' | 'passed' | 'flagged' | 'reverts' | 'failed'
 
-// The run used a gas price that the wallet does not have to use.
-export const GAS_PRICE_NOTE = 'the code reads the gas price, which the wallet sets'
-
 // The verdict of a run once every gate ended, with the notes of its
 // closing line. A contract that fails fails the request. The notes only
-// warn: a contract on the way that is not verified, a call tree that
-// was not checked because the simulation did not run, or code that
-// reads the gas price. The named contracts keep their own verdicts
-// either way.
+// warn: a contract on the way that is not verified, or a call tree that
+// was not checked because the simulation did not run. The named
+// contracts keep their own verdicts either way.
 export function runVerdict(
   contracts: Contract[],
   simulation: GateState<Simulation>,
@@ -138,7 +134,6 @@ export function runVerdict(
   if (runs && (simulation.status === 'skipped' || simulation.status === 'failed')) {
     notes.push(`call tree not checked · ${simulation.reason}`)
   }
-  if (simulation.status === 'passed' && simulation.value.readsGasPrice) notes.push(GAS_PRICE_NOTE)
   if (counts.failed > 0) return { status: 'failed', notes }
   if (simulation.status === 'passed' && reverted(simulation.value)) {
     return { status: 'reverts', notes: ['the transaction reverts', ...notes] }
@@ -165,10 +160,9 @@ export function progressOf(contracts: Contract[], gate: 'helios' | 'sourcify'): 
   return 'passed'
 }
 
-// The progress of the simulation. A revert is a result that warns, and
-// so is code that reads the gas price.
+// The progress of the simulation. A revert is a result that warns.
 export function progressOfSimulation(simulation: GateState<Simulation>): Progress {
-  if (simulation.status === 'passed' && (reverted(simulation.value) || simulation.value.readsGasPrice)) return 'flagged'
+  if (simulation.status === 'passed' && reverted(simulation.value)) return 'flagged'
   return simulation.status
 }
 
