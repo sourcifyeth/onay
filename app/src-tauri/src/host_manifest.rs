@@ -66,7 +66,7 @@ pub struct Installed {
 /// Writes the manifest into every installed browser's directory.
 pub fn install(relay: &Path) -> Vec<Installed> {
     match std::env::home_dir() {
-        Some(home) => install_into(&home, relay),
+        Some(home) => install_into(&home, relay, &[]),
         None => vec![Installed {
             path: PathBuf::new(),
             error: Some("home directory unknown".into()),
@@ -74,7 +74,16 @@ pub fn install(relay: &Path) -> Vec<Installed> {
     }
 }
 
-fn install_into(home: &Path, relay: &Path) -> Vec<Installed> {
+/// Writes the manifest for each browser that has a directory now and no
+/// manifest path in `known`. A browser gets its directory at its first
+/// start, which can be after the start of the app.
+pub fn install_new(relay: &Path, known: &[PathBuf]) -> Vec<Installed> {
+    std::env::home_dir()
+        .map(|home| install_into(&home, relay, known))
+        .unwrap_or_default()
+}
+
+fn install_into(home: &Path, relay: &Path, known: &[PathBuf]) -> Vec<Installed> {
     let manifest = HostManifest {
         name: HOST_NAME,
         description: "Onay native messaging relay",
@@ -88,9 +97,11 @@ fn install_into(home: &Path, relay: &Path) -> Vec<Installed> {
         .map(|dir| home.join(dir))
         .filter(|dir| dir.is_dir())
         .map(|dir| {
-            let path = dir
-                .join("NativeMessagingHosts")
-                .join(format!("{HOST_NAME}.json"));
+            dir.join("NativeMessagingHosts")
+                .join(format!("{HOST_NAME}.json"))
+        })
+        .filter(|path| !known.contains(path))
+        .map(|path| {
             let error = write(&path, &json).err().map(|e| e.to_string());
             Installed { path, error }
         })
@@ -108,13 +119,19 @@ fn write(path: &Path, json: &[u8]) -> io::Result<()> {
 mod tests {
     use super::*;
 
+    fn temp_home(name: &str) -> PathBuf {
+        let home =
+            std::env::temp_dir().join(format!("onay-manifest-test-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&home);
+        home
+    }
+
     #[test]
     fn writes_one_manifest_per_installed_browser() {
-        let home = std::env::temp_dir().join(format!("onay-manifest-test-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&home);
+        let home = temp_home("installed");
         fs::create_dir_all(home.join(BROWSER_DIRS[1])).unwrap();
 
-        let installed = install_into(&home, Path::new("/opt/onay/onay-relay"));
+        let installed = install_into(&home, Path::new("/opt/onay/onay-relay"), &[]);
         assert_eq!(installed.len(), 1);
         assert!(installed[0].error.is_none());
         assert!(installed[0].path.starts_with(home.join(BROWSER_DIRS[1])));
@@ -128,6 +145,48 @@ mod tests {
             json["allowed_origins"][0],
             format!("chrome-extension://{EXTENSION_ID}/")
         );
+        let _ = fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn writes_only_for_a_browser_that_is_not_known() {
+        let home = temp_home("new");
+        let relay = Path::new("/opt/onay/onay-relay");
+        fs::create_dir_all(home.join(BROWSER_DIRS[0])).unwrap();
+        let first = install_into(&home, relay, &[]);
+        assert_eq!(first.len(), 1);
+        let mut known = vec![first[0].path.clone()];
+
+        // Nothing changed. A write would bring the file back.
+        fs::remove_file(&known[0]).unwrap();
+        assert!(install_into(&home, relay, &known).is_empty());
+        assert!(!known[0].exists());
+
+        // A second browser starts for the first time.
+        fs::create_dir_all(home.join(BROWSER_DIRS[1])).unwrap();
+        let second = install_into(&home, relay, &known);
+        assert_eq!(second.len(), 1);
+        assert!(second[0].error.is_none());
+        assert!(second[0].path.starts_with(home.join(BROWSER_DIRS[1])));
+        assert!(second[0].path.is_file());
+        assert!(!known[0].exists());
+
+        known.push(second[0].path.clone());
+        assert!(install_into(&home, relay, &known).is_empty());
+        let _ = fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn failed_write_is_reported() {
+        let home = temp_home("failed");
+        let dir = home.join(BROWSER_DIRS[0]);
+        fs::create_dir_all(&dir).unwrap();
+        // A file is in the place of the directory.
+        fs::write(dir.join("NativeMessagingHosts"), b"").unwrap();
+
+        let installed = install_into(&home, Path::new("/opt/onay/onay-relay"), &[]);
+        assert_eq!(installed.len(), 1);
+        assert!(installed[0].error.is_some());
         let _ = fs::remove_dir_all(&home);
     }
 }
