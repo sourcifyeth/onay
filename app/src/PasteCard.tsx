@@ -9,7 +9,8 @@ import { readPaste } from './paste.ts'
 
 const PLACEHOLDER = `0x02f8…  a raw transaction (RLP, signed or unsigned)
 { "chainId": 1, "to": "0x…", "data": "0x…" }  a transaction
-{ "method": "eth_signTypedData_v4", "params": ["0x…", { "types": … }] }  typed data, with the account that signs`
+{ "method": "eth_signTypedData_v4", "params": ["0x…", { "types": … }] }  typed data, with the account that signs
+{ "chainId": 1, "safe": "0x…", "signer": "0x…", "to": "0x…", "operation": 0, … }  a Safe transaction, with three more fields`
 
 export function PasteCard() {
   const [text, setText] = useState('')
@@ -30,7 +31,9 @@ export function PasteCard() {
       <h2 className="font-semibold">Check a request yourself</h2>
       <p className="mt-1 text-gray-600">
         Paste a raw transaction (RLP-encoded, signed or unsigned, as <code>cast mktx</code> gives it), or a transaction
-        or a JSON-RPC request as JSON. Typed data goes in a JSON-RPC request, with the account that signs it.
+        or a JSON-RPC request as JSON. Typed data goes in a JSON-RPC request, with the account that signs it. A Safe
+        transaction goes in as the JSON view of Safe gives it, with three more fields: <code>chainId</code>,{' '}
+        <code>safe</code> (the address of the Safe) and <code>signer</code> (your account).
       </p>
       <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
         Examples:

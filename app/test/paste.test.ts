@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { Transaction, Wallet } from 'ethers'
+import { Transaction, TypedDataEncoder, Wallet, type TypedDataField } from 'ethers'
 import { readPaste } from '../src/paste.ts'
 
 const ACCOUNT = '0x2222222222222222222222222222222222222222'
@@ -159,4 +159,51 @@ test('text that is none of the forms is refused', () => {
   for (const text of ['', 'hello', '[1, 2]', 'null', '0x', '0xzz']) {
     assert.throws(() => readPaste(text), Error, text)
   }
+})
+
+// The transaction of a Safe on Sepolia, as the JSON view of Safe{Wallet}
+// gave it, and the safeTxHash that Safe{Wallet} showed for it.
+const SAFE = '0xd11B17132ed77140914ac8a5d4e42b67675BAf55'
+const SAFE_OWNER = '0xAE546b320Be85Cf4524a4E435c2915B8c9a3F293'
+const SAFE_TX = {
+  to: SAFE_OWNER,
+  value: '1000000000000000',
+  data: '0x',
+  operation: 0,
+  baseGas: '0',
+  gasPrice: '0',
+  gasToken: '0x0000000000000000000000000000000000000000',
+  refundReceiver: '0x0000000000000000000000000000000000000000',
+  nonce: 0,
+  safeTxGas: '0',
+}
+const SAFE_TX_HASH = '0x15544e1ca2a299d9e75adff41719cc453dfe2e52b2f3731ee134d3694019218d'
+type TypedData = { domain: Record<string, unknown>; message: Record<string, unknown> }
+const SAFE_ADDED = { chainId: 11155111, safe: SAFE, signer: SAFE_OWNER }
+
+test('the transaction of a Safe becomes the typed data that its owner signs', () => {
+  const request = readPaste(JSON.stringify({ ...SAFE_TX, ...SAFE_ADDED }))
+  assert.equal(request.method, 'eth_signTypedData_v4')
+  const [signer, typed] = request.params as [string, { types: Record<string, TypedDataField[]> } & TypedData]
+  assert.equal(signer, SAFE_OWNER)
+  assert.deepEqual(typed.domain, { chainId: 11155111, verifyingContract: SAFE })
+  assert.equal(typed.message.nonce, '0')
+  const { EIP712Domain: _, ...types } = typed.types
+  assert.equal(TypedDataEncoder.hash(typed.domain, types, typed.message), SAFE_TX_HASH)
+})
+
+test('the transaction of a Safe as Safe gives it: the card names the fields to add', () => {
+  const added = /add "chainId", "safe" \(the address of the Safe\) and "signer"/
+  assert.throws(() => readPaste(JSON.stringify(SAFE_TX)), added)
+  assert.throws(() => readPaste(JSON.stringify({ ...SAFE_TX, ...SAFE_ADDED, safe: '0x12' })), added)
+  assert.throws(() => readPaste(JSON.stringify({ ...SAFE_TX, ...SAFE_ADDED, signer: undefined })), added)
+})
+
+test('a field of a Safe transaction in another form is refused', () => {
+  const paste = (change: object) => () => readPaste(JSON.stringify({ ...SAFE_TX, ...SAFE_ADDED, ...change }))
+  assert.throws(paste({ value: '0x5' }), /the value of the Safe transaction is not a decimal number/)
+  assert.throws(paste({ nonce: -1 }), /the nonce of the Safe transaction is not a decimal number/)
+  assert.throws(paste({ to: '0x12' }), /the to of the Safe transaction is not an address/)
+  assert.throws(paste({ data: '0x1' }), /the data of the Safe transaction is not hex bytes/)
+  assert.throws(paste({ operation: 2 }), /the operation of the Safe transaction is not 0 \(call\) or 1/)
 })
