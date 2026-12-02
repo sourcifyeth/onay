@@ -268,6 +268,15 @@ function FieldsView({
             <CallRows call={fields.call} index={0} currency={currency} request={request} verification={verification} />
           </dl>
           <CalldataDigest call={fields.call} />
+          {fields.call.length > 0 && (
+            <Callout tone="gray" className="mt-2">
+              Your wallet can wrap the call in a call of its own. MetaMask does this while Added protection is on: it
+              shows the method Redeem Delegations and its own calldata, which Onay cannot compute. The call of the page
+              is then in Item 1 of Execution Call Datas: the recipient, then the value as 64 hex digits, then the
+              calldata above. To see the function and the calldata as they show here, turn Added protection off in
+              MetaMask.
+            </Callout>
+          )}
           <dl className={`${LIST} pt-1`}>
             <SignerRow signer={fields.from} />
             {fields.delegations.map((delegation, index) => (
