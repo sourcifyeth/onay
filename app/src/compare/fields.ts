@@ -9,6 +9,7 @@ import { inputOf } from '../clear-signing/render.ts'
 import { authorizationsOf, messageOf, parseChainId, requestProblem } from '../gates/request.ts'
 import type { Hex, SigningRequest } from '../messages.ts'
 import { calldataDigest, erc191Digest, typedDataDigests, type TypedDataDigests } from './digest.ts'
+import { structOf, type MessageStruct } from './message.ts'
 
 // Addresses carry the EIP-55 checksum, as wallets show them.
 export type CallFields = {
@@ -47,6 +48,10 @@ export type Fields =
       signer: string
       domain: DomainFields
       primaryType: string
+      // The signed fields of the message, for a wallet that lists them.
+      message: MessageStruct
+      // The typed data as JSON, for a wallet that shows it so.
+      json: string
       // Null with the reason when the data does not hash one way in
       // every wallet.
       digests: TypedDataDigests | null
@@ -140,7 +145,8 @@ export function fieldsOf(request: SigningRequest): Fields {
     case 'batch':
       return { kind: 'batch', from: checksum(input.from), calls: input.calls.map(callFields) }
     case 'typedData': {
-      const { domain } = input.typed
+      const { account: _, ...typed } = input.typed
+      const { domain } = typed
       const members: unknown = input.typed.types.EIP712Domain
       const contract = asText(domain.verifyingContract)
       const { digests, reason } = typedDataDigests(input.typed, request.method === 'eth_signTypedData_v3' ? 'v3' : 'v4')
@@ -155,7 +161,9 @@ export function fieldsOf(request: SigningRequest): Fields {
           hasChain: Array.isArray(members) && members.some((member) => member?.name === 'chainId'),
           chainId: parseChainId(domain.chainId),
         },
-        primaryType: input.typed.primaryType,
+        primaryType: typed.primaryType,
+        message: structOf(typed.types, typed.primaryType, typed.message),
+        json: JSON.stringify(typed, null, 2),
         digests,
         reason: reason ?? null,
       }

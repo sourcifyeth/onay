@@ -298,7 +298,10 @@ test('typed data: the contract is checked, the simulation is skipped', async () 
   const v = await ended(request('eth_signTypedData_v4', [FROM, typed], null), setup(world).deps)
   assert.equal(v.status, 'passed')
   assert.equal(v.runs, false)
-  assert.deepEqual(v.simulation, { status: 'skipped', reason: 'a signature only · nothing runs on chain' })
+  assert.deepEqual(v.simulation, {
+    status: 'skipped',
+    reason: 'a signature · what it allows on chain later is not simulated',
+  })
 })
 
 test('a request with a field that does not read fails before any gate runs', async () => {

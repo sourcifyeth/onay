@@ -269,7 +269,10 @@ test('runVerdict: a simulation that was skipped or failed flags a transaction, n
     status: 'flagged',
     notes: ['call tree not checked · the chain did not answer'],
   })
-  const signature = { status: 'skipped', reason: 'a signature only · nothing runs on chain' } as const
+  const signature = {
+    status: 'skipped',
+    reason: 'a signature · what it allows on chain later is not simulated',
+  } as const
   assert.deepEqual(runVerdict([verifiedContract(A)], signature, false), { status: 'passed', notes: [] })
 })
 

@@ -236,7 +236,7 @@ export type Call = {
 }
 
 // The calls of a request, or why there are none to run. A signature
-// runs nothing. A transaction without a sender cannot run as the wallet
+// runs nothing now, but its holder can use it on chain later. A transaction without a sender cannot run as the wallet
 // would run it. `runs` says that the request still runs something on
 // chain, so the call tree stays unchecked.
 export type RequestCalls =
@@ -256,7 +256,7 @@ export function callsOf({ method, params }: SigningRequest): RequestCalls {
       found = Array.isArray(first?.calls) ? first.calls : []
       break
     default:
-      return { calls: null, reason: 'a signature only · nothing runs on chain', runs: false }
+      return { calls: null, reason: 'a signature · what it allows on chain later is not simulated', runs: false }
   }
   if (!isAddress(first?.from)) return { calls: null, reason: 'the request names no sender', runs: true }
   const from = first.from.toLowerCase() as Hex

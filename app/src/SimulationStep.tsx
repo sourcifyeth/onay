@@ -798,7 +798,15 @@ function CallError({ simulation, contracts }: { simulation: Simulation; contract
 // A run that did not give effects: not simulated, failed, or running.
 function Summary({ state, runs }: { state: GateState<Simulation>; runs: boolean }) {
   if (state.status === 'skipped') {
-    if (!runs) return <Notice tone="gray" title={`Not simulated · ${state.reason}`} />
+    if (!runs) {
+      return (
+        <Notice tone="gray" title="Not simulated · a signature, not a transaction">
+          Your signature sends no transaction now. But whoever holds it can use it on chain later, without a new request
+          to you: for example to spend tokens, to fill an order, or to run a transaction of a Safe. Onay does not yet
+          simulate what a signature allows. The Clear Signing step shows what you sign.
+        </Notice>
+      )
+    }
     return (
       <Notice tone="amber" title="⚠ The transaction was not simulated">
         {`${state.reason}. Its effects, and the contracts it calls on the way, are unknown.`}

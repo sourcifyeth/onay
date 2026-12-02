@@ -3,6 +3,7 @@ import { test } from 'node:test'
 
 import type { SigningRequest } from '../src/messages.ts'
 import { fieldsOf } from '../src/compare/fields.ts'
+import { structOf } from '../src/compare/message.ts'
 
 const YOU = '0x9f21b45c7e83a10fd4e2c11098d2ce6f4b76c04e'
 const YOU_CHECKSUM = '0x9f21b45C7e83a10Fd4E2C11098D2Ce6F4B76c04e'
@@ -126,6 +127,8 @@ test('typed data: the readable domain and the three digests', () => {
       chainId: 1,
     },
     primaryType: 'Mail',
+    message: structOf(MAIL.types, 'Mail', MAIL.message),
+    json: JSON.stringify(MAIL, null, 2),
     digests: {
       digest: '0xbe609aee343fb3c4b28e1df9e632fca64fcfaede20f02e86244efddf30957bd2',
       domainHash: '0xf2cee375fa42b42143804025fc449deafd50cc031ca257e0b194a650a912090f',

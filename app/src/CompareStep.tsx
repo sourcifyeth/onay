@@ -14,6 +14,8 @@ import type { Verification } from './gates/verification.ts'
 import { LocallyVerifiedIcon } from './Icons.tsx'
 import type { Hex, SigningRequest } from './messages.ts'
 import { Hint, ListRow, Notice, Step } from './Step.tsx'
+import { Tabs } from './Tabs.tsx'
+import { MessageFields } from './TypedMessage.tsx'
 
 type Currency = { symbol: string; decimals: number } | null
 
@@ -326,7 +328,7 @@ function FieldsView({
                 {domain.version !== null && <span className="text-gray-500"> · version {domain.version}</span>}
               </span>
             </ListRow>
-            <ListRow label="Verifying contract">
+            <ListRow label="Verifying contract" note="MetaMask names it Interacting with">
               {domain.verifyingContract ? (
                 <Address value={domain.verifyingContract} />
               ) : (
@@ -338,6 +340,21 @@ function FieldsView({
             </ListRow>
             <SignerRow signer={fields.signer} />
           </dl>
+          <p className="pt-2 pb-1 text-sm text-gray-500">Message</p>
+          <div className="rounded-lg border border-gray-200 bg-white/70 p-3">
+            <Tabs
+              tabs={[
+                { label: 'Fields', content: <MessageFields struct={fields.message} /> },
+                { label: 'JSON', content: <MessageBlock>{fields.json}</MessageBlock> },
+              ]}
+            />
+          </div>
+          <Callout tone="gray" className="mt-2">
+            Wallets show the message in different ways. MetaMask and Ambire list the fields: MetaMask starts each name
+            with a capital letter, such as BaseGas for baseGas, and shortens each address. Rabby, Phantom, Coinbase
+            Wallet, and Rainbow show JSON, and the order of its parts can differ. A hardware wallet can show only the
+            Domain Hash and the Message Hash below.
+          </Callout>
           {digests ? (
             <DigestBox
               label="EIP-712 Digest"
@@ -350,6 +367,7 @@ function FieldsView({
               If your wallet shows this digest, it must be the same. A match proves that your wallet signs the same
               typed data. Some wallets show the two parts below instead. The Message Hash covers only the message: if
               your wallet shows only the Message Hash, also compare the Network, Domain, and Verifying contract rows.
+              {fields.primaryType === 'SafeTx' && ' The Safe app shows this digest as the safeTxHash.'}
             </DigestBox>
           ) : (
             <Callout tone="amber" className="mt-2">
@@ -417,7 +435,7 @@ function MessageBlock({ children }: { children: string }) {
 }
 
 const EXPLAINER =
-  'A page can show Onay one request and your wallet another. Find each value here on the confirmation screen of your wallet: one that differs gives the page away. MetaMask and Rabby show no digest. The case of hex letters does not matter. A click on an address or a digest copies it.'
+  'A page can show Onay one request and your wallet another. Find each value here on the confirmation screen of your wallet: one that differs gives the page away. MetaMask and Rabby show no digest, so compare the fields of a message there. The case of hex letters does not matter. A click on an address or a digest copies it.'
 
 // One line for each step: its number, its title, and the reason.
 function verdictLine({ step, reason }: StepVerdict, steps: StepInfo[], verb: string | null): string {

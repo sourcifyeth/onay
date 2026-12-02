@@ -182,10 +182,13 @@ test('simulation: a revert fails, a call tree that was not checked warns, a sign
     status: 'flagged',
     reason: 'the transaction could not be simulated · the chain did not answer',
   })
-  const signature = { status: 'skipped', reason: 'a signature only · nothing runs on chain' } as const
+  const signature = {
+    status: 'skipped',
+    reason: 'a signature · what it allows on chain later is not simulated',
+  } as const
   assert.deepEqual(of(stepVerdicts(run({ simulation: signature, runs: false }), null), 'simulation'), {
     status: 'skipped',
-    reason: 'a signature only · nothing runs on chain',
+    reason: 'a signature · what it allows on chain later is not simulated',
   })
 })
 

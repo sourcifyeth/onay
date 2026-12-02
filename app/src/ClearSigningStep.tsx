@@ -8,6 +8,7 @@
 import { useState, type ReactNode } from 'react'
 import type { DisplayField, DisplayFieldGroup, DisplayModel, Warning } from '@ethereum-sourcify/clear-signing'
 import { isFieldGroup } from '@ethereum-sourcify/clear-signing'
+import { getAddress } from 'ethers'
 import { chainById } from './chains.ts'
 import { rawWords, type Decoded } from './clear-signing/decode.ts'
 import { REGISTRY_URL } from './clear-signing/registry.ts'
@@ -20,6 +21,7 @@ import {
   type Rendering,
 } from './clear-signing/render.ts'
 import { chainInfoOf, type ClearSigning } from './clear-signing/store.ts'
+import { structOf } from './compare/message.ts'
 import { ExternalLink } from './ExternalLink.tsx'
 import { ThirdPartyIcon } from './Icons.tsx'
 import type { StepInfo } from './gates/verdict.ts'
@@ -28,6 +30,7 @@ import { CollapsibleLog, Cursor } from './Log.tsx'
 import type { Hex } from './messages.ts'
 import { Hint, ListRow, Step } from './Step.tsx'
 import { Tabs } from './Tabs.tsx'
+import { MessageFields } from './TypedMessage.tsx'
 
 // The native currency of the chain, for the amounts of the request.
 type Currency = { symbol: string; decimals: number } | null
@@ -600,37 +603,6 @@ function BatchPane({
   )
 }
 
-// A value of a typed-data message, as a tree.
-function MessageTree({ value }: { value: unknown }) {
-  if (typeof value !== 'object' || value === null) {
-    return <span className="font-mono text-sm break-all text-gray-800">{String(value)}</span>
-  }
-  const entries = Array.isArray(value) ? value.map((item, index) => [String(index), item]) : Object.entries(value)
-  return (
-    <dl className="divide-y divide-gray-100">
-      {entries.map(([key, item]) => (
-        <div key={key} className="py-1">
-          {typeof item === 'object' && item !== null ? (
-            <>
-              <dt className="font-mono text-sm text-gray-500">{key}</dt>
-              <dd className="border-l-2 border-gray-200 pl-3">
-                <MessageTree value={item} />
-              </dd>
-            </>
-          ) : (
-            <div className="flex items-baseline justify-between gap-6">
-              <dt className="shrink-0 font-mono text-sm text-gray-500">{key}</dt>
-              <dd className="text-right">
-                <MessageTree value={item} />
-              </dd>
-            </div>
-          )}
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 function TypedDataPane({ rendering, state }: { rendering: Rendering & { kind: 'typedData' }; state: ClearSigning }) {
   if (rendered(rendering.display)) {
     return (
@@ -643,14 +615,21 @@ function TypedDataPane({ rendering, state }: { rendering: Rendering & { kind: 't
       />
     )
   }
+  const { typed } = rendering
   return (
     <div className="flex flex-col gap-2">
       <NotRendered display={rendering.display} state={state} />
       <Notice tone="gray">
-        The message below shows as the site sent it. The names come from the site, not from a reviewed descriptor. Its
-        type is <span className="font-mono">{rendering.typed.primaryType}</span>.
+        The fields below are the ones that the signature covers, with the names and the types that the site gave. No
+        reviewed descriptor says what they mean.
       </Notice>
-      <MessageTree value={rendering.typed.message} />
+      <dl className="divide-y divide-gray-100">
+        <RawRow label="signer">{getAddress(rendering.account)}</RawRow>
+      </dl>
+      <SectionLabel>domain · EIP712Domain</SectionLabel>
+      <MessageFields struct={structOf(typed.types, 'EIP712Domain', typed.domain)} />
+      <SectionLabel>message · {typed.primaryType}</SectionLabel>
+      <MessageFields struct={structOf(typed.types, typed.primaryType, typed.message)} />
     </div>
   )
 }

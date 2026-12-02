@@ -271,8 +271,8 @@ test('callsOf: each call of a batch, from the sender of the batch', () => {
 test('callsOf: nothing to run, with the reason, and whether the request still runs on chain', () => {
   const reason = (method: string, params: unknown) => callsOf(request(method, params)).reason
   const runs = (method: string, params: unknown) => callsOf(request(method, params)).runs
-  assert.match(reason('personal_sign', ['0x68656c6c6f', A]) ?? '', /nothing runs/)
-  assert.match(reason('eth_signTypedData_v4', [A, '{}']) ?? '', /nothing runs/)
+  assert.match(reason('personal_sign', ['0x68656c6c6f', A]) ?? '', /not simulated/)
+  assert.match(reason('eth_signTypedData_v4', [A, '{}']) ?? '', /not simulated/)
   assert.equal(runs('personal_sign', ['0x68656c6c6f', A]), false)
   assert.equal(runs('eth_signTypedData_v4', [A, '{}']), false)
   assert.equal(runs('eth_sendTransaction', [{ to: A }]), true)

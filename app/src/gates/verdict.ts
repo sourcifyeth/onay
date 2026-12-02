@@ -84,7 +84,7 @@ function chainVerdict({ chain, head, contracts }: Verification): Result {
 }
 
 // A transaction that was not simulated leaves its call tree unchecked.
-// A signature runs nothing, so it has nothing to simulate.
+// A signature runs nothing now, so it has nothing to simulate.
 function simulationVerdict({ simulation, runs }: Verification): Result {
   switch (simulation.status) {
     case 'waiting':
