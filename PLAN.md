@@ -152,7 +152,7 @@ Each step ends with something that runs and can be reviewed. Steps 3 to 6 work o
    - Collect every touched contract, run both gates on each, display them all.
    - This also covers proxies, delegatecalls and diamonds, so step 4 reads no EIP-1967 slots.
    - A transaction that sets a delegate (EIP-7702) fails the review until the gates check the delegate and the simulation runs with it (#48).
-8. **Other inputs.** Pasted requests enter the same pipeline: a raw transaction, or a transaction or a JSON-RPC request as JSON. Typed data needs its signing account, so it goes in a JSON-RPC request. QR codes (ERC-4527) are out for now.
+8. **Other inputs.** Pasted requests enter the same pipeline: a raw transaction, or a transaction or a JSON-RPC request as JSON. Typed data needs its signing account, so it goes in a JSON-RPC request. A transaction as the Safe app copies it reads as the call that the Safe makes, once the user adds the chain and the address of the Safe. QR codes (ERC-4527) are out for now.
 9. **Contract profile and explorer status.** Context for each address the request names, after the checks ended.
    - Explorer status: Etherscan (with the user's own key only) and Blockscout say whether they have the source code; a custom chain sets its own explorer hosts.
    - Profile: deployer, deployment time, transactions, ETH and token holdings from Sourcify, Blockscout, and Etherscan as a fallback; balances, token amounts, the deployer's code and block times are read from the chain through Helios, with a proof where Helios gives one.

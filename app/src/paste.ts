@@ -27,6 +27,16 @@ const TRANSACTION_METHODS = new Set(['eth_sendTransaction', 'eth_signTransaction
 const NO_ACCOUNT =
   'the typed data names no signing account · paste it as {"method": "eth_signTypedData_v4", "params": ["0x<your account>", <the typed data>]}'
 
+// The Safe app copies a transaction of a Safe without its chain and
+// without the address of the Safe.
+const NO_SAFE =
+  'the transaction of the Safe names no chain and no Safe · add "chainId", and "from" with the address of the Safe'
+
+// The Safe runs the code of the target as its own. A call from the Safe
+// to the target would show another result.
+const DELEGATECALL =
+  'the transaction of the Safe is a delegatecall (operation 1) · Onay cannot simulate it from this form'
+
 // The forms: a raw transaction in hex, or JSON (a transaction or a
 // JSON-RPC request). The card refuses what the review would refuse, so
 // the user gets the reason at once.
@@ -56,6 +66,7 @@ function parse(text: string): AddRequestArgs {
   const object = json as Record<string, unknown>
   if (typeof object.method === 'string') return readRpc(object.method, object.params)
   if (isTypedData(object)) throw new Error(NO_ACCOUNT)
+  if (object.operation !== undefined && object.safeTxGas !== undefined) return safeTransaction(object)
   if (object.to === undefined && object.data === undefined && object.input === undefined) {
     throw new Error('the JSON is not a transaction or a JSON-RPC request')
   }
@@ -73,6 +84,20 @@ function readRpc(method: string, params: unknown): AddRequestArgs {
   const typed = method === 'eth_signTypedData_v3' || method === 'eth_signTypedData_v4'
   if (typed && !isAddress(params[0])) throw new Error(NO_ACCOUNT)
   return { method, params, signed: false }
+}
+
+// A transaction of a Safe, as the Safe app copies it: the fields of a
+// SafeTx. It becomes the call that the Safe makes, with the Safe as the
+// sender. The gas fields and the nonce of the Safe are no part of that
+// call.
+function safeTransaction(safeTx: Record<string, unknown>): AddRequestArgs {
+  if (safeTx.chainId === undefined || !isAddress(safeTx.from)) throw new Error(NO_SAFE)
+  if (safeTx.operation !== 0 && safeTx.operation !== '0') throw new Error(DELEGATECALL)
+  const { chainId, from, to, data } = safeTx
+  // The Safe app gives the value in decimal.
+  const value =
+    typeof safeTx.value === 'string' && /^[0-9]+$/.test(safeTx.value) ? toQuantity(safeTx.value) : safeTx.value
+  return { method: 'eth_sendTransaction', params: [{ chainId, from, to, value, data }], signed: false }
 }
 
 // Loose on purpose: a paste that looks like typed data gets the hint

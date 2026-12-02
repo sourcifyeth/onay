@@ -160,3 +160,29 @@ test('text that is none of the forms is refused', () => {
     assert.throws(() => readPaste(text), Error, text)
   }
 })
+
+test('a transaction as the Safe app copies it becomes the call of the Safe, with the chain and the Safe added', () => {
+  const safeTx = {
+    to: USDC_OP,
+    value: '10000000000000000',
+    data: TRANSFER,
+    operation: 0,
+    baseGas: '0',
+    gasPrice: '0',
+    gasToken: '0x0000000000000000000000000000000000000000',
+    refundReceiver: '0x0000000000000000000000000000000000000000',
+    nonce: 0,
+    safeTxGas: '0',
+  }
+  assert.throws(() => readPaste(JSON.stringify(safeTx)), /names no chain and no Safe · add "chainId", and "from"/)
+  assert.throws(() => readPaste(JSON.stringify({ ...safeTx, chainId: 10 })), /names no chain and no Safe/)
+  assert.deepEqual(readPaste(JSON.stringify({ chainId: 10, from: ACCOUNT, ...safeTx })), {
+    method: 'eth_sendTransaction',
+    params: [{ chainId: 10, from: ACCOUNT, to: USDC_OP, value: '0x2386f26fc10000', data: TRANSFER }],
+    signed: false,
+  })
+  const delegate = { chainId: 10, from: ACCOUNT, ...safeTx, operation: 1 }
+  assert.throws(() => readPaste(JSON.stringify(delegate)), /delegatecall \(operation 1\)/)
+  const bad = { chainId: 10, from: ACCOUNT, ...safeTx, value: '1.5' }
+  assert.throws(() => readPaste(JSON.stringify(bad)), /the value of the transaction is not a hex quantity/)
+})

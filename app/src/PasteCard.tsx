@@ -30,7 +30,9 @@ export function PasteCard() {
       <h2 className="font-semibold">Check a request yourself</h2>
       <p className="mt-1 text-gray-600">
         Paste a raw transaction (RLP-encoded, signed or unsigned, as <code>cast mktx</code> gives it), or a transaction
-        or a JSON-RPC request as JSON. Typed data goes in a JSON-RPC request, with the account that signs it.
+        or a JSON-RPC request as JSON. Typed data goes in a JSON-RPC request, with the account that signs it. A
+        transaction that the Safe app copies as JSON needs two more fields: <code>chainId</code>, and <code>from</code>{' '}
+        with the address of the Safe.
       </p>
       <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
         Examples:
