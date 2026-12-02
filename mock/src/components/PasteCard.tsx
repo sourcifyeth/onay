@@ -2,8 +2,7 @@ import { useState } from 'react'
 
 const PLACEHOLDER = `0x02f8…  a raw transaction (RLP, signed or unsigned)
 { "chainId": 1, "to": "0x…", "data": "0x…" }  a transaction
-{ "method": "eth_signTypedData_v4", "params": ["0x…", { "types": … }] }  typed data, with the account that signs
-{ "chainId": 1, "safe": "0x…", "signer": "0x…", "to": "0x…", "operation": 0, … }  a Safe transaction, with three more fields`
+{ "method": "eth_signTypedData_v4", "params": ["0x…", { "types": … }] }  typed data, with the account that signs`
 
 // Mock: a raw transaction "decodes" to this sample.
 const RAW_SAMPLE: PastedTx = {
@@ -61,9 +60,7 @@ export function PasteCard({ onVerify }: { onVerify: (tx: PastedTx) => void }) {
       <h2 className="pb-1 text-xs font-mono uppercase tracking-widest text-gray-500">Check a request yourself</h2>
       <p className="pb-3 text-sm text-gray-500">
         Paste a raw transaction, or a transaction or a JSON-RPC request as JSON. Typed data goes in a JSON-RPC request,
-        with the account that signs it. A Safe transaction goes in as the JSON view of Safe gives it, with three more
-        fields: <code>chainId</code>, <code>safe</code> (the address of the Safe) and <code>signer</code> (your
-        account).
+        with the account that signs it.
       </p>
       <textarea
         value={raw}
