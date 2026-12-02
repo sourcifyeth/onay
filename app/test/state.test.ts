@@ -53,6 +53,12 @@ test('an address the chain does not know has no account', async () => {
   assert.equal(state.reads.accounts, 1)
 })
 
+test('an unknown address has no account also when the node gives hashes of zeros', async () => {
+  const zeros = `0x${'00'.repeat(32)}`
+  const read: ChainRead = async () => ({ nonce: '0x0', balance: '0x0', codeHash: zeros, storageHash: zeros })
+  assert.equal(await new ChainStateManager(read, 1).getAccount(B), undefined)
+})
+
 test('the code is read once, and remembered as the chain gave it', async () => {
   const read = chain()
   const state = new ChainStateManager(read, 1)

@@ -57,6 +57,7 @@ type Origin = {
 }
 
 const EMPTY_CODE_HASH = hexToBytes('0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470')
+const ZERO_HASH = new Uint8Array(32)
 
 export class ChainStateManager implements StateManagerInterface {
   originalStorageCache: OriginalStorageCache
@@ -146,8 +147,10 @@ export class ChainStateManager implements StateManagerInterface {
       codeHash: hexToBytes(asHash(proof.codeHash, 'eth_getProof')),
       storageRoot: hexToBytes(asHash(proof.storageHash, 'eth_getProof')),
     }
-    // An address that the chain does not know has no account.
-    const empty = data.nonce === 0n && data.balance === 0n && equalsBytes(data.codeHash, EMPTY_CODE_HASH)
+    // An address that the chain does not know has no account. Some nodes
+    // give the hash of empty code for it, others give a hash of zeros.
+    const noCode = equalsBytes(data.codeHash, EMPTY_CODE_HASH) || equalsBytes(data.codeHash, ZERO_HASH)
+    const empty = data.nonce === 0n && data.balance === 0n && noCode
     const known = empty ? null : data
     this.origin.accounts.set(hex, known)
     return known
