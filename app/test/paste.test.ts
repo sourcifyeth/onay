@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { Transaction, Wallet } from 'ethers'
-import { readPaste } from '../src/paste.ts'
+import { needsSafeFields, readPaste } from '../src/paste.ts'
 
 const ACCOUNT = '0x2222222222222222222222222222222222222222'
 const USDC_OP = '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'
@@ -174,7 +174,7 @@ test('a transaction as the Safe app copies it becomes the call of the Safe, with
     nonce: 0,
     safeTxGas: '0',
   }
-  assert.throws(() => readPaste(JSON.stringify(safeTx)), /names no chain and no Safe · add "chainId", and "from"/)
+  assert.throws(() => readPaste(JSON.stringify(safeTx)), /names no chain and no Safe · give the chain ID/)
   assert.throws(() => readPaste(JSON.stringify({ ...safeTx, chainId: 10 })), /names no chain and no Safe/)
   assert.deepEqual(readPaste(JSON.stringify({ chainId: 10, from: ACCOUNT, ...safeTx })), {
     method: 'eth_sendTransaction',
@@ -185,4 +185,25 @@ test('a transaction as the Safe app copies it becomes the call of the Safe, with
   assert.throws(() => readPaste(JSON.stringify(delegate)), /delegatecall \(operation 1\)/)
   const bad = { chainId: 10, from: ACCOUNT, ...safeTx, value: '1.5' }
   assert.throws(() => readPaste(JSON.stringify(bad)), /the value of the transaction is not a hex quantity/)
+})
+
+test('a transaction of a Safe takes its chain and its Safe from the fields of the card', () => {
+  const safeTx = { to: USDC_OP, value: '5', data: TRANSFER, operation: 0, safeTxGas: '0' }
+  const text = JSON.stringify(safeTx)
+  assert.equal(needsSafeFields(text), true)
+  assert.equal(needsSafeFields(JSON.stringify({ ...safeTx, chainId: 10 })), true)
+  assert.equal(needsSafeFields(JSON.stringify({ ...safeTx, chainId: 10, from: ACCOUNT })), false)
+  assert.equal(needsSafeFields(JSON.stringify({ chainId: 10, to: USDC_OP, data: TRANSFER })), false)
+  assert.equal(needsSafeFields('0x02f8'), false)
+  assert.equal(needsSafeFields('null'), false)
+  assert.deepEqual(readPaste(text, { chainId: ' 10 ', address: ` ${ACCOUNT} ` }), {
+    method: 'eth_sendTransaction',
+    params: [{ chainId: 10, from: ACCOUNT, to: USDC_OP, value: '0x5', data: TRANSFER }],
+    signed: false,
+  })
+  assert.throws(() => readPaste(text, { chainId: '0xa', address: ACCOUNT }), /names no chain and no Safe/)
+  assert.throws(() => readPaste(text, { chainId: '10', address: '0x12' }), /names no chain and no Safe/)
+  // The JSON wins where it names a field.
+  const named = readPaste(JSON.stringify({ ...safeTx, chainId: 1 }), { chainId: '10', address: ACCOUNT })
+  assert.deepEqual((named.params as { chainId: number }[])[0].chainId, 1)
 })
