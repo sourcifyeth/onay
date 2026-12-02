@@ -9,6 +9,7 @@ import { chainById, chainName } from './chains.ts'
 import { formatAmount } from './clear-signing/render.ts'
 import { chainInfoOf, clearSigningFor } from './clear-signing/store.ts'
 import { fieldsOf, type CallFields, type Delegation, type Fields } from './compare/fields.ts'
+import { paramsStruct } from './compare/message.ts'
 import type { StepInfo, StepVerdict } from './gates/verdict.ts'
 import type { Verification } from './gates/verification.ts'
 import { LocallyVerifiedIcon } from './Icons.tsx'
@@ -112,6 +113,38 @@ function FunctionName({
       {name} ·{' '}
     </span>
   ) : null
+}
+
+// The parameters of the call as the verified ABI decodes them, once the
+// Clear Signing step has them. The number comes first, because a wallet
+// without the ABI shows only numbers.
+function CallParams({
+  request,
+  verification,
+  index,
+}: {
+  request: SigningRequest
+  verification: Verification
+  index: number
+}) {
+  const store = clearSigningFor(request, verification)
+  const { rendering } = useSyncExternalStore(store.subscribe, store.getSnapshot)
+  const call =
+    rendering?.kind === 'transaction' ? rendering.call : rendering?.kind === 'batch' ? rendering.calls[index] : null
+  const decoded = call?.decoded
+  if (!decoded || decoded.params.length === 0) return null
+  return (
+    <div className="pb-2">
+      <p className="pb-1 text-sm text-gray-500">Parameters of {decoded.name}</p>
+      <div className="rounded-lg border border-gray-200 bg-white/70 px-3 py-1">
+        <MessageFields struct={paramsStruct(decoded.params)} />
+      </div>
+      <p className="pt-1 text-xs leading-relaxed text-gray-500">
+        The names and the types come from the verified ABI. MetaMask numbers the parameters the same way, as Param #1
+        and so on, and shortens a long address or number.
+      </p>
+    </div>
+  )
 }
 
 // Many wallets show the calldata in full, so it opens here too.
@@ -267,6 +300,7 @@ function FieldsView({
             </ListRow>
             <CallRows call={fields.call} index={0} currency={currency} request={request} verification={verification} />
           </dl>
+          {verification.chain && <CallParams request={request} verification={verification} index={0} />}
           <CalldataDigest call={fields.call} />
           {fields.call.length > 0 && (
             <Callout tone="gray" className="mt-2">
@@ -307,6 +341,7 @@ function FieldsView({
                     verification={verification}
                   />
                 </dl>
+                {verification.chain && <CallParams request={request} verification={verification} index={index} />}
                 <CalldataDigest call={call} />
               </div>
             ))}

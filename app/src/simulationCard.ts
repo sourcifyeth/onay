@@ -129,12 +129,16 @@ export function isUnlimited(permission: Permission): boolean {
   return after >= UNLIMITED || (supply !== null && supply > 0n && after >= supply)
 }
 
+// Whose assets a card shows: those of the signer, or those of the
+// account that runs a transaction of its own in the request.
+export type Owner = 'you' | 'account'
+
 // What a spender may take after the run.
-export function allowanceText(permission: Permission, tokens: Effects['tokens']): string {
+export function allowanceText(permission: Permission, tokens: Effects['tokens'], owner: Owner = 'you'): string {
   const facts = tokens[permission.token]
   const ticker = tickerOf(permission.token, facts)
   if (permission.after === 0n) return ticker
-  if (permission.kind === 'all') return `All your ${ticker}`
+  if (permission.kind === 'all') return owner === 'you' ? `All your ${ticker}` : `All its ${ticker}`
   if (permission.kind === 'one') return `${ticker} #${permission.id}`
   if (isUnlimited(permission)) return `Unlimited ${ticker}`
   return tokenAmount(permission.after, permission.token, facts)
@@ -149,13 +153,14 @@ export function balanceText(permission: Permission, tokens: Effects['tokens']): 
 }
 
 // The title of a warning: what the event claims.
-export function warningText(warning: EventWarning, tokens: Effects['tokens']): string {
+export function warningText(warning: EventWarning, tokens: Effects['tokens'], owner: Owner = 'you'): string {
   const facts = tokens[warning.token]
   const what =
     warning.amount !== null
       ? tokenAmount(warning.amount, warning.token, facts)
       : `${tickerOf(warning.token, facts)} #${warning.id ?? '?'}`
   const verb = warning.direction === 'in' ? 'receive' : 'send'
+  if (owner === 'account') return `An event says that the account ${verb}s ${what}, but its balance does not change`
   return `An event says that you ${verb} ${what}, but your balance does not change`
 }
 

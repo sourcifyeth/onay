@@ -3,13 +3,12 @@
 import { useState, type ReactNode } from 'react'
 
 // The selection is the label, so that a list that changes keeps it when
-// it can, and falls back to the first tab when it cannot.
-export function Tabs({ tabs }: { tabs: { label: string; content: ReactNode }[] }) {
-  const [chosen, setChosen] = useState(tabs[0].label)
-  const current = Math.max(
-    tabs.findIndex((tab) => tab.label === chosen),
-    0,
-  )
+// it can. Until the user chooses a tab that the list has, `first` shows,
+// or the first tab.
+export function Tabs({ tabs, first }: { tabs: { label: string; content: ReactNode }[]; first?: string }) {
+  const [chosen, setChosen] = useState<string | null>(null)
+  const indexOf = (label: string | null | undefined) => tabs.findIndex((tab) => tab.label === label)
+  const current = Math.max(indexOf(chosen) >= 0 ? indexOf(chosen) : indexOf(first), 0)
   return (
     <div>
       <div className="flex gap-1 border-b border-gray-200">

@@ -18,8 +18,9 @@ import { chargedGas, gasPriceOf, intrinsicGas, TX_GAS_CAP } from './gas.ts'
 import { errorText, withDeadline, type Gate, type Log } from './gate.ts'
 import type { ChainCode, ChainRead } from './helios.ts'
 import type { Call } from './request.ts'
+import { accountOf } from './safe.ts'
 import { ChainStateManager, type Reads, type StateDiff } from './state.ts'
-import { formatEther, revertText } from './words.ts'
+import { formatEther, revertText, short } from './words.ts'
 
 // State reads in Helios mode take a proof each. A large call tree takes a
 // while.
@@ -94,6 +95,9 @@ export type Simulation = {
   // of the step does not change.
   readsGasPrice: boolean
   effects: EffectsState
+  // The effects for the account that runs a transaction of its own in
+  // the request, such as a Safe. Null if the request has none.
+  account: { address: Hex; effects: EffectsState } | null
 }
 
 // GASPRICE, and its gas.
@@ -245,7 +249,12 @@ async function simulate(chain: ChainConfig, read: ChainRead, { calls, block }: S
   const touched = touchedBy(results, state, block)
   const diff = await state.diff()
   const fee: Fee = { gas: results.reduce((sum, result) => sum + result.gas, 0n), ...price }
-  const effects = await effectsFor(results, diff, state, evm, evmBlock, log)
+  const effects = await effectsFor(results[0]?.call.from, 'effects', results, diff, state, evm, evmBlock, log)
+  const address = accountOf(calls)
+  const account = address && {
+    address,
+    effects: await effectsFor(address, `effects for ${short(address)}`, results, diff, state, evm, evmBlock, log),
+  }
   const { accounts, slots } = state.reads
   log({
     source: 'evm',
@@ -254,12 +263,15 @@ async function simulate(chain: ChainConfig, read: ChainRead, { calls, block }: S
     proof: helios,
   })
   log({ source: 'evm', text: `call tree · ${count(touched.length, 'contract')}`, ok: true })
-  return { header, calls: results, touched, reads: state.reads, diff, fee, readsGasPrice: priceRead, effects }
+  return { header, calls: results, touched, reads: state.reads, diff, fee, readsGasPrice: priceRead, effects, account }
 }
 
 // The effects of the run: probes on the state before it, in an EVM of
-// its own, and on the state after it, in the EVM of the run.
+// its own, and on the state after it, in the EVM of the run. `you` is
+// the account whose assets the probes ask for.
 async function effectsFor(
+  you: Hex | undefined,
+  label: string,
   results: SimulatedCall[],
   diff: StateDiff,
   state: ChainStateManager,
@@ -268,7 +280,6 @@ async function effectsFor(
   log: Log,
 ): Promise<EffectsState> {
   if (results.some((result) => result.error !== null)) return { status: 'skipped', reason: 'the transaction reverts' }
-  const you = results[0]?.call.from
   if (!you) return { status: 'skipped', reason: 'nothing ran' }
   try {
     const previous = await createEVM({ common: evm.common, stateManager: state.before() })
@@ -291,11 +302,11 @@ async function effectsFor(
     const parts = [count(value.assets.length, 'asset change'), count(value.permissions.length, 'allowance')]
     if (value.warnings.length > 0) parts.push(count(value.warnings.length, 'event without a balance change'))
     if (value.unchecked > 0) parts.push(`${count(value.unchecked, 'contract')} not asked`)
-    log({ source: 'evm', text: `effects · ${parts.join(' · ')} · ${count(value.probes, 'probe')}`, ok: true })
+    log({ source: 'evm', text: `${label} · ${parts.join(' · ')} · ${count(value.probes, 'probe')}`, ok: true })
     return { status: 'passed', value }
   } catch (error) {
     const reason = errorText(error)
-    log({ source: 'evm', text: `effects not read · ${reason}`, ok: false })
+    log({ source: 'evm', text: `${label} not read · ${reason}`, ok: false })
     return { status: 'failed', reason }
   }
 }

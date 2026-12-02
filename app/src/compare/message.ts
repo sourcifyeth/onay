@@ -79,3 +79,14 @@ function leaf(type: string, value: unknown): MessageNode {
   }
   return { kind: 'value', text, bytes: null }
 }
+
+// The parameters of a decoded call in the same form, each with its
+// number in front of its name.
+export function paramsStruct(params: { name: string; type: string; value: string }[]): MessageStruct {
+  const fields = params.map(({ name, type, value }, index) => {
+    const bytes = /^bytes[0-9]*$/.test(type) && /^0x([0-9a-fA-F]{2})*$/.test(value) ? (value.length - 2) / 2 : null
+    const label = name === `#${index}` ? `#${index + 1}` : `#${index + 1} ${name}`
+    return { name: label, type, node: { kind: 'value' as const, text: value, bytes } }
+  })
+  return { fields, unsigned: [] }
+}

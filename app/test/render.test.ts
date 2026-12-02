@@ -354,6 +354,7 @@ test('a plain value transfer has nothing to render', async () => {
     decoded: null,
     decodedBy: null,
     source: null,
+    inner: null,
     attested: true,
     attestationError: null,
   })
@@ -460,4 +461,53 @@ test('formatAmount drops the trailing zeros', () => {
   assert.equal(formatAmount(10n ** 18n, 18), '1')
   assert.equal(formatAmount(0n, 18), '0')
   assert.equal(formatAmount(123n, 0), '123')
+})
+
+test('an execTransaction of a Safe: the inner transaction decodes with the ABI of its target', async () => {
+  const safeAbi = JSON.parse(
+    new Interface([
+      'function execTransaction(address to, uint256 value, bytes data, uint8 operation, uint256 safeTxGas, uint256 baseGas, uint256 gasPrice, address gasToken, address refundReceiver, bytes signatures)',
+    ]).formatJson(),
+  ) as unknown[]
+  const exec = (to: string, data: string) =>
+    new Interface(safeAbi as string[]).encodeFunctionData('execTransaction', [
+      to,
+      5n,
+      data,
+      0,
+      0,
+      0,
+      0,
+      ALICE,
+      ALICE,
+      '0x',
+    ]) as Hex
+  const abis = (address: Hex) =>
+    address === OTHER
+      ? [{ address: OTHER, name: 'Safe', abi: safeAbi, proxyType: null }]
+      : address === USDC
+        ? [{ address: USDC, name: 'USDC', abi: ABI, proxyType: null }]
+        : []
+  const run = async (to: string, data: string) => {
+    const input = inputOf(request('eth_sendTransaction', [{ to: OTHER, data: exec(to, data) }]))
+    const result = await render(input, options({ abis }))
+    if (result.kind !== 'transaction') return assert.fail(result.kind)
+    return result.call
+  }
+  const known = await run(USDC, TRANSFER)
+  assert.equal(known.decoded?.name, 'execTransaction')
+  assert.equal(known.inner?.to, USDC)
+  assert.equal(known.inner?.value, 5n)
+  assert.equal(known.inner?.delegatecall, false)
+  assert.equal(known.inner?.verified, true)
+  assert.equal(known.inner?.decoded?.name, 'transfer')
+  assert.deepEqual(known.inner?.decodedBy, { address: USDC, name: 'USDC', proxyType: null })
+  // A target without verified sources: the inner transaction shows, not decoded.
+  const unknown = await run(ALICE, TRANSFER)
+  assert.equal(unknown.inner?.to, ALICE)
+  assert.equal(unknown.inner?.verified, false)
+  assert.equal(unknown.inner?.decoded, null)
+  // Any other call has no inner transaction.
+  const plain = await render(inputOf(request('eth_sendTransaction', [{ to: USDC, data: TRANSFER }])), options())
+  assert.equal(plain.kind === 'transaction' && plain.call.inner, null)
 })

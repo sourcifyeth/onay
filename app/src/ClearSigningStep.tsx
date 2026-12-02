@@ -18,6 +18,7 @@ import {
   rendered,
   type Call,
   type DescriptorSource,
+  type Inner,
   type Rendering,
 } from './clear-signing/render.ts'
 import { chainInfoOf, type ClearSigning } from './clear-signing/store.ts'
@@ -489,6 +490,46 @@ function CallDecoded({ call }: { call: Call }) {
         {ABI_SOURCE}
       </Notice>
       <DecodedBlock decoded={decoded} />
+      {call.inner && <InnerBlock inner={call.inner} />}
+    </div>
+  )
+}
+
+// The transaction that a Safe runs inside execTransaction: its target,
+// its value, and its calldata as the verified ABI of the target decodes
+// it.
+function InnerBlock({ inner }: { inner: Inner }) {
+  return (
+    <div className="border-l-2 border-gray-200 pl-3">
+      <p className="pb-1 text-sm font-medium text-gray-800">The transaction that the account runs</p>
+      <p className="pb-2 text-xs leading-relaxed text-gray-500">
+        The parameters to, value, data and operation above are a transaction of their own. The account runs it as the
+        sender.
+      </p>
+      {inner.delegatecall && (
+        <Notice tone="amber">
+          Operation 1 is a delegatecall: the account runs the code of the target as its own code. That code can change
+          everything in the account, its owners too.
+        </Notice>
+      )}
+      <dl className="divide-y divide-gray-100">
+        <RawRow label="to">{getAddress(inner.to)}</RawRow>
+        <RawRow label="value">{inner.value.toString()}</RawRow>
+        <RawRow label="operation">{inner.delegatecall ? '1 · delegatecall' : '0 · call'}</RawRow>
+      </dl>
+      <div className="pt-2">
+        {inner.data === '0x' ? (
+          <p className="font-mono text-xs text-gray-500">no calldata: a plain value transfer</p>
+        ) : inner.decoded ? (
+          <DecodedBlock decoded={inner.decoded} />
+        ) : (
+          <Notice tone="amber">
+            {inner.verified
+              ? 'The verified ABI of the target has no function with the selector of this calldata, so it cannot be decoded.'
+              : 'The source code of the target is not verified, so its calldata cannot be decoded.'}
+          </Notice>
+        )}
+      </div>
     </div>
   )
 }
@@ -823,6 +864,13 @@ function tabsOf(state: ClearSigning, chainId: number, currency: Currency): Tab[]
   return [{ ...clear, label: anyRendered ? 'Clear Signing' : 'No Clear Signing' }, decoded, raw]
 }
 
+// The tab that opens first. Without a descriptor, the ABI decoding is
+// the best view of the call.
+function firstTab(tabs: Tab[]): string | undefined {
+  const none = tabs.some((tab) => tab.label === 'No Clear Signing')
+  return none && tabs.some((tab) => tab.label === 'ABI-Decoded') ? 'ABI-Decoded' : undefined
+}
+
 const EXPLAINER =
   'An ERC-7730 descriptor explains a call in plain words: what it does, and what each value means. A descriptor counts as reviewed only after an auditor you trust attested it; one that none did shows as a preview with a warning, since a wrong description can hide what you sign. The ABI-Decoded tab shows the call as the verified source code decodes it, with or without a descriptor.'
 
@@ -839,10 +887,11 @@ export function ClearSigningStep({
 }) {
   const chainId = verification.chainId ?? 0
   const currency = chainInfoOf(chainById(chainId))?.nativeCurrency ?? null
+  const tabs = tabsOf(state, chainId, currency)
   return (
     <Step step={step} explainer={EXPLAINER}>
       <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <Tabs tabs={tabsOf(state, chainId, currency)} />
+        <Tabs tabs={tabs} first={firstTab(tabs)} />
         <div className="pt-3">
           <CollapsibleLog lines={state.lines} />
         </div>

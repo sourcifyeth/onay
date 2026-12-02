@@ -59,6 +59,7 @@ const simulated = (error: string | null = null): GateState<Simulation> => ({
     diff: { accounts: [], slots: [] },
     fee: { gas: 0n, price: 0n, fromRequest: false },
     readsGasPrice: false,
+    account: null,
     effects: { status: 'skipped', reason: 'not in this test' },
   },
 })
@@ -81,6 +82,7 @@ const call = (change: Partial<Call> = {}): Call => ({
   to: A,
   data: '0x12345678',
   value: 0n,
+  inner: null,
   display: { intent: 'Swap' } as DisplayModel,
   verified: true,
   decoded: null,

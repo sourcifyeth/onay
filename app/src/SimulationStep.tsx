@@ -4,7 +4,7 @@
 // spend. The advanced view holds the state changes, the events and the
 // call tree. Taken from the mock.
 
-import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { listedOn, tokenListStore } from './clear-signing/tokenLists.ts'
 import { dollars, hasPrices, NATIVE, PRICE_SOURCE, priceCache, type PriceState } from './context/prices.ts'
 import { amountText } from './context/run.ts'
@@ -39,6 +39,7 @@ import {
   sourceOf,
   stateChanges,
   warningText,
+  type Owner,
 } from './simulationCard.ts'
 
 const cachedPrices = priceCache((url, init) => fetch(url, init), Date.now)
@@ -269,6 +270,8 @@ type Context = {
   contracts: Contract[]
   listed: Map<Hex, string[]>
   prices: PriceState
+  // Whose assets `effects` holds.
+  owner: Owner
 }
 
 // One line of the card: the label on the left, the content on the right.
@@ -361,13 +364,14 @@ function AssetRow({ change, context }: { change: AssetChange; context: Context }
 
 function PermissionRow({ permission, context }: { permission: Permission; context: Context }) {
   const { tokens, you } = context.effects
+  const mine = context.owner === 'you'
   const revoked = permission.after === 0n
   const loud = isUnlimited(permission) && !revoked
   const balance = balanceText(permission, tokens)
   // An allowance that a spender used in part, or that you changed.
   const earlier =
     permission.kind === 'amount' && permission.before > 0n && !revoked
-      ? allowanceText({ ...permission, after: permission.before }, tokens)
+      ? allowanceText({ ...permission, after: permission.before }, tokens, context.owner)
       : null
   return (
     <div className={loud ? 'rounded-lg bg-amber-50 px-3 py-2 ring-1 ring-amber-300' : undefined}>
@@ -381,16 +385,20 @@ function PermissionRow({ permission, context }: { permission: Permission; contex
       </p>
       <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
         <span className={`font-mono font-medium ${loud ? 'text-amber-900' : 'text-gray-900'}`}>
-          {allowanceText(permission, tokens)}
+          {allowanceText(permission, tokens, context.owner)}
         </span>
         {earlier && <span className="text-xs text-gray-500">was {earlier}</span>}
-        {balance && !revoked && <span className="text-xs text-gray-500">your balance: {balance}</span>}
+        {balance && !revoked && (
+          <span className="text-xs text-gray-500">
+            {mine ? 'your' : 'its'} balance: {balance}
+          </span>
+        )}
       </p>
       {loud && (
         <p className="pt-0.5 text-xs text-amber-900/80">
           {permission.kind === 'all'
-            ? 'The spender can take each one, now and later, with no new signature of yours.'
-            : 'The spender can take all you have, now and later, with no new signature of yours.'}
+            ? 'The spender can take each one, now and later, with no new signature.'
+            : `The spender can take all ${mine ? 'you have' : 'the account has'}, now and later, with no new signature.`}
         </p>
       )}
       <TokenFacts token={permission.token} fungible={permission.kind === 'amount'} context={context} />
@@ -698,11 +706,110 @@ function Advanced({
 
 /* the card */
 
+// The notices and the rows of one account: what it sends, receives, and
+// allows.
+function AssetRows({ context }: { context: Context }) {
+  const { effects, owner } = context
+  const mine = owner === 'you'
+  const sent = effects.assets.filter((change) => change.delta < 0n)
+  const received = effects.assets.filter((change) => change.delta > 0n)
+  return (
+    <>
+      {effects.unchecked > 0 && (
+        <Notice
+          tone="amber"
+          title={
+            mine ? '⚠ The list of your assets is incomplete' : '⚠ The list of the assets of the account is incomplete'
+          }
+          className="mt-3"
+        >
+          {`The transaction touches ${count(MAX_TOKENS + effects.unchecked, 'contract')} that could hold an asset of ${mine ? 'yours' : 'the account'}. Onay asked only the first ${MAX_TOKENS}, so an asset can move without a row below. A contract can make this happen on purpose.`}
+        </Notice>
+      )}
+      {effects.warnings.map((warning) => (
+        <Notice
+          key={`${warning.token} ${warning.direction}`}
+          tone="amber"
+          title={`⚠ ${warningText(warning, effects.tokens, owner)}`}
+          className="mt-3"
+        >
+          The contract {short(warning.token)} emitted the event
+          {sourceOf(warning.token, context.contracts) === 'unverified' ? ', and its sources are not verified' : ''}. Its
+          own answer shows no change for {mine ? 'you' : 'the account'}. A contract can emit any event: an event alone
+          is no proof.
+        </Notice>
+      ))}
+      <div className="mt-2 divide-y divide-gray-100">
+        {sent.length > 0 && (
+          <Line label={mine ? 'You send' : 'It sends'}>
+            {sent.map((change, index) => (
+              <AssetRow key={index} change={change} context={context} />
+            ))}
+          </Line>
+        )}
+        {received.length > 0 && (
+          <Line label={mine ? 'You receive' : 'It receives'}>
+            {received.map((change, index) => (
+              <AssetRow key={index} change={change} context={context} />
+            ))}
+          </Line>
+        )}
+        {effects.permissions.length > 0 && (
+          <Line label={mine ? 'You allow' : 'It allows'}>
+            {effects.permissions.map((permission, index) => (
+              <PermissionRow key={index} permission={permission} context={context} />
+            ))}
+          </Line>
+        )}
+      </div>
+    </>
+  )
+}
+
+// The account that runs a transaction of its own in the request, such
+// as a Safe: the signer pays only the fee, and the assets of the account
+// move.
+function AccountChanges({ context }: { context: Context }) {
+  const { simulation, contracts } = context
+  const account = simulation.account
+  if (!account) return null
+  const you = simulation.calls[0]?.call.from ?? UNKNOWN
+  const { address, effects } = account
+  const nothing =
+    effects.status === 'passed' &&
+    effects.value.assets.length === 0 &&
+    effects.value.permissions.length === 0 &&
+    effects.value.unchecked === 0
+  return (
+    <div className="mt-2 rounded-lg border border-gray-200 px-4 py-3">
+      <p className="text-sm font-medium text-gray-900">
+        The transaction makes this account run a transaction of its own
+      </p>
+      <p className="pt-0.5 text-sm text-gray-600">
+        <FullAccount
+          address={address}
+          name={nameOf(address, contracts, you)}
+          implementations={implementationsOf(address, simulation, contracts, you)}
+        />
+      </p>
+      <p className="pt-0.5 text-xs text-gray-500">
+        If it is your account, such as a Safe that you own, these are your assets too.
+      </p>
+      {effects.status === 'passed' ? (
+        <AssetRows context={{ ...context, effects: effects.value, owner: 'account' }} />
+      ) : (
+        <p className="pt-2 text-sm text-amber-700">Its assets could not be read: {effects.reason}.</p>
+      )}
+      {nothing && (
+        <p className="pt-2 text-sm text-gray-700">No asset of the account moves, and no allowance changes.</p>
+      )}
+    </div>
+  )
+}
+
 function Changes({ simulation, context, helios }: { simulation: Simulation; context: Context; helios: boolean }) {
   const age = useAge(simulation.header.timestamp)
   const { effects, prices } = context
-  const sent = effects.assets.filter((change) => change.delta < 0n)
-  const received = effects.assets.filter((change) => change.delta > 0n)
   // A cut list cannot say that nothing moves.
   const nothing = effects.assets.length === 0 && effects.permissions.length === 0 && effects.unchecked === 0
   const others = otherContracts(simulation, effects)
@@ -710,55 +817,23 @@ function Changes({ simulation, context, helios }: { simulation: Simulation; cont
   const ethPrice = prices.status === 'passed' ? prices.prices.get(NATIVE) : undefined
   return (
     <>
-      {effects.unchecked > 0 && (
-        <Notice tone="amber" title="⚠ The list of your assets is incomplete" className="mt-3">
-          {`The transaction touches ${count(MAX_TOKENS + effects.unchecked, 'contract')} that could hold an asset of yours. Onay asked only the first ${MAX_TOKENS}, so an asset of yours can move without a row below. A contract can make this happen on purpose.`}
-        </Notice>
+      <AssetRows context={context} />
+      {nothing && (
+        <div className="py-2.5 text-sm">
+          <p className="font-medium text-gray-900">
+            {simulation.account
+              ? 'No asset of the account that signs moves, and none of its allowances changes.'
+              : 'No asset of yours moves, and no allowance changes.'}
+          </p>
+          <p className="text-gray-600">
+            {others.length > 0
+              ? `The transaction changes data in ${count(others.length, 'contract')}. The advanced view shows it.`
+              : 'The transaction changes no storage.'}
+          </p>
+        </div>
       )}
-      {effects.warnings.map((warning) => (
-        <Notice
-          key={`${warning.token} ${warning.direction}`}
-          tone="amber"
-          title={`⚠ ${warningText(warning, effects.tokens)}`}
-          className="mt-3"
-        >
-          The contract {short(warning.token)} emitted the event
-          {sourceOf(warning.token, context.contracts) === 'unverified' ? ', and its sources are not verified' : ''}. Its
-          own answer shows no change for you. A contract can emit any event: an event alone is no proof.
-        </Notice>
-      ))}
-      <div className="mt-2 divide-y divide-gray-100">
-        {sent.length > 0 && (
-          <Line label="You send">
-            {sent.map((change, index) => (
-              <AssetRow key={index} change={change} context={context} />
-            ))}
-          </Line>
-        )}
-        {received.length > 0 && (
-          <Line label="You receive">
-            {received.map((change, index) => (
-              <AssetRow key={index} change={change} context={context} />
-            ))}
-          </Line>
-        )}
-        {effects.permissions.length > 0 && (
-          <Line label="You allow">
-            {effects.permissions.map((permission, index) => (
-              <PermissionRow key={index} permission={permission} context={context} />
-            ))}
-          </Line>
-        )}
-        {nothing && (
-          <div className="py-2.5 text-sm">
-            <p className="font-medium text-gray-900">No asset of yours moves, and no allowance changes.</p>
-            <p className="text-gray-600">
-              {others.length > 0
-                ? `The transaction changes data in ${count(others.length, 'contract')}. The advanced view shows it.`
-                : 'The transaction changes no storage.'}
-            </p>
-          </div>
-        )}
+      <AccountChanges context={context} />
+      <div className="divide-y divide-gray-100">
         <Line label="Network fee">
           <p className="flex flex-wrap items-center gap-x-2 text-sm">
             <Tooltip tip={feeNote(simulation, helios, ageText(age))}>
@@ -844,7 +919,13 @@ export function SimulationStep({ step, verification }: { step: StepInfo; verific
   const lines = verification.lines.filter((line) => line.source === 'evm')
   const passed = simulation.status === 'passed' ? simulation.value : null
   const effects = passed?.effects.status === 'passed' ? passed.effects.value : null
-  const prices = usePrices(chainId, effects)
+  const account = passed?.account?.effects.status === 'passed' ? passed.account.effects.value : null
+  // One fetch gives the prices for both accounts.
+  const priced = useMemo(
+    () => effects && { ...effects, assets: [...effects.assets, ...(account?.assets ?? [])] },
+    [effects, account],
+  )
+  const prices = usePrices(chainId, priced)
   const entries = useSyncExternalStore(tokenListStore.subscribe, tokenListStore.getSnapshot)
   const listed = chainId === null ? new Map<Hex, string[]>() : listedOn(entries, chainId)
   return (
@@ -873,7 +954,7 @@ export function SimulationStep({ step, verification }: { step: StepInfo; verific
               effects && (
                 <Changes
                   simulation={passed}
-                  context={{ simulation: passed, effects, contracts, listed, prices }}
+                  context={{ simulation: passed, effects, contracts, listed, prices, owner: 'you' }}
                   helios={helios}
                 />
               )

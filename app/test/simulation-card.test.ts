@@ -100,6 +100,7 @@ const simulation: Simulation = {
   },
   fee: { gas: 50_000n, price: 10n, fromRequest: false },
   readsGasPrice: false,
+  account: null,
   effects: { status: 'skipped', reason: 'not in this test' },
 }
 
@@ -157,6 +158,7 @@ test('allowances: unlimited in words, an amount, all of a collection, one NFT, a
   assert.equal(allowanceText({ ...base, after: 1_000_000n }, tokens), '1 TKN')
   assert.equal(isUnlimited({ ...base, after: 1_000_000n }), false)
   assert.equal(allowanceText({ ...base, kind: 'all', after: 1n, balance: 3n }, tokens), 'All your TKN')
+  assert.equal(allowanceText({ ...base, kind: 'all', after: 1n, balance: 3n }, tokens, 'account'), 'All its TKN')
   assert.equal(balanceText({ ...base, kind: 'all', after: 1n, balance: 3n }, tokens), '3 TKN')
   assert.equal(allowanceText({ ...base, kind: 'one', after: 1n, id: 7n }, tokens), 'TKN #7')
   assert.equal(allowanceText({ ...base, after: 0n }, tokens), 'TKN')
@@ -312,4 +314,11 @@ test('errorOf: a custom error by the verified ABI of the frame, else of another 
   assert.equal(errorOf(frame(POOL, '0x12345678'), run), null)
   assert.equal(errorOf(frame(POOL, null), run), null)
   assert.equal(errorOf(frame(POOL, deadline), [contract(POOL, null)]), null)
+})
+
+test('warningText: for the account that runs a transaction of its own', () => {
+  assert.equal(
+    warningText({ token: PROXY, direction: 'out', amount: null, id: 7n }, tokens, 'account'),
+    'An event says that the account sends TKN #7, but its balance does not change',
+  )
 })

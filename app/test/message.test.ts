@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { structOf } from '../src/compare/message.ts'
+import { paramsStruct, structOf } from '../src/compare/message.ts'
 
 const TYPES = {
   Person: [
@@ -95,6 +95,24 @@ test('a type that the typed data does not define has no fields', () => {
     fields: [
       { name: 'name', type: 'string', node: { kind: 'missing' } },
       { name: 'wallet', type: 'address', node: { kind: 'missing' } },
+    ],
+    unsigned: [],
+  })
+})
+
+test('the parameters of a call: the number first, then the name, and the length of bytes', () => {
+  const struct = paramsStruct([
+    { name: 'to', type: 'address', value: '0x7E4f6c5e954Da5c61B3423D81E2277431Ac043f3' },
+    { name: '#1', type: 'uint256', value: '10000000000000000' },
+    { name: 'data', type: 'bytes', value: '0x3593564c' },
+    { name: 'note', type: 'string', value: '"0x12"' },
+  ])
+  assert.deepEqual(struct, {
+    fields: [
+      { name: '#1 to', type: 'address', node: value('0x7E4f6c5e954Da5c61B3423D81E2277431Ac043f3') },
+      { name: '#2', type: 'uint256', node: value('10000000000000000') },
+      { name: '#3 data', type: 'bytes', node: value('0x3593564c', 4) },
+      { name: '#4 note', type: 'string', node: value('"0x12"') },
     ],
     unsigned: [],
   })

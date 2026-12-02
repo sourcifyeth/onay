@@ -20,6 +20,8 @@ const NFT: Hex = '0x2000000000000000000000000000000000000002'
 const POOL: Hex = '0x3000000000000000000000000000000000000003'
 const CLAIM: Hex = '0x4000000000000000000000000000000000000004'
 const DRAINER: Hex = '0x5000000000000000000000000000000000000005'
+// A smart account with 1 ETH that runs a transaction of its own, as a Safe does.
+const ACCOUNT: Hex = '0x6000000000000000000000000000000000000006'
 const MAX = (1n << 256n) - 1n
 
 const SOURCE = `
@@ -65,6 +67,14 @@ contract Nft {
 contract Pool {
   function swap() external payable { Token(${TOKEN}).transfer(msg.sender, msg.value * 2); }
 }
+// Reads only the first three parameters of execTransaction.
+contract Account {
+  fallback() external payable {
+    (address to, uint256 value, bytes memory data) = abi.decode(msg.data[4:], (address, uint256, bytes));
+    (bool ok, ) = to.call{value: value}(data);
+    require(ok);
+  }
+}
 contract Claim {
   event Transfer(address indexed from, address indexed to, uint value);
   function claim() external { emit Transfer(address(0), msg.sender, 5000000000); }
@@ -80,6 +90,7 @@ const abi = new Interface([
   'function setApprovalForAll(address,bool)',
   'function swap()',
   'function claim()',
+  'function execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)',
 ])
 const input = (fn: string, args: unknown[] = []) => abi.encodeFunctionData(fn, args) as Hex
 
@@ -104,12 +115,13 @@ const HEADER = {
 // You hold 1,000 TKN and NFT 7, the pool holds 1,000,000 TKN. A read
 // that `fail` names rejects.
 async function chain(fail?: (method: string, params: unknown[]) => boolean): Promise<ChainRead> {
-  const { Token, Nft, Pool, Claim } = await contracts
+  const { Token, Nft, Pool, Claim, Account } = await contracts
   const code: Record<string, Hex> = {
     [TOKEN]: Token.runtime,
     [NFT]: Nft.runtime,
     [POOL]: Pool.runtime,
     [CLAIM]: Claim.runtime,
+    [ACCOUNT]: Account.runtime,
   }
   const storage: Record<string, string> = {
     [`${TOKEN} ${slotOf(YOU, 0n)}`]: word(1000n),
@@ -127,7 +139,12 @@ async function chain(fail?: (method: string, params: unknown[]) => boolean): Pro
         if (address === YOU)
           return { nonce: '0x5', balance: '0xde0b6b3a7640000', codeHash: EMPTY_CODE_HASH, storageHash: EMPTY_ROOT }
         if (code[address])
-          return { nonce: '0x1', balance: '0x0', codeHash: `0x${'01'.repeat(32)}`, storageHash: EMPTY_ROOT }
+          return {
+            nonce: '0x1',
+            balance: address === ACCOUNT ? '0xde0b6b3a7640000' : '0x0',
+            codeHash: `0x${'01'.repeat(32)}`,
+            storageHash: EMPTY_ROOT,
+          }
         return { nonce: '0x0', balance: '0x0', codeHash: EMPTY_CODE_HASH, storageHash: EMPTY_ROOT }
       case 'eth_getCode':
         return code[address] ?? '0x'
@@ -263,4 +280,51 @@ test('a probe that cannot read the chain: the effects fail, the call tree holds'
     simulation.touched.map(({ address }) => address),
     [TOKEN],
   )
+})
+
+test('a transaction of a smart account: the signer moves nothing, the assets of the account move', async () => {
+  const exec = (to: Hex, value: bigint, data: Hex) =>
+    input('execTransaction', [to, value, data, 0, 0, 0, 0, ALICE, ALICE, '0x'])
+  const swap = await simulate([call(ACCOUNT, exec(POOL, 1000n, input('swap')))])
+  assert.deepEqual(effects(swap).assets, [])
+  assert.equal(swap.account?.address, ACCOUNT)
+  const account = swap.account?.effects
+  if (account?.status !== 'passed') return assert.fail(account?.status)
+  assert.equal(account.value.you, ACCOUNT)
+  assert.deepEqual(account.value.assets, [
+    { asset: { kind: 'native' }, delta: -1000n },
+    { asset: { kind: 'erc20', token: TOKEN }, delta: 2000n },
+  ])
+  assert.deepEqual(account.value.tokens[TOKEN], { symbol: 'TKN', name: 'Test Token', decimals: 6 })
+  // An approval of the account is an allowance of the account, not of the signer.
+  const approve = await simulate([call(ACCOUNT, exec(TOKEN, 0n, input('approve', [DRAINER, MAX])))])
+  assert.deepEqual(effects(approve).permissions, [])
+  const approved = approve.account?.effects
+  if (approved?.status !== 'passed') return assert.fail(approved?.status)
+  assert.deepEqual(
+    approved.value.permissions.map(({ token, spender, after }) => [token, spender, after]),
+    [[TOKEN, DRAINER, MAX]],
+  )
+  // Any other call names no such account.
+  assert.equal((await simulate([call(POOL, input('swap'), 1000n)])).account, null)
+})
+
+test('a transaction of a smart account that reverts: no effects for the account', async () => {
+  const data = input('execTransaction', [
+    NFT,
+    0n,
+    input('transferFrom', [ACCOUNT, ALICE, 7n]),
+    0,
+    0,
+    0,
+    0,
+    ALICE,
+    ALICE,
+    '0x',
+  ])
+  const simulation = await simulate([call(ACCOUNT, data)])
+  assert.deepEqual(simulation.account, {
+    address: ACCOUNT,
+    effects: { status: 'skipped', reason: 'the transaction reverts' },
+  })
 })
