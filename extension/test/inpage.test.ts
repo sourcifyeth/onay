@@ -5,7 +5,10 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
 
-import type { PageMessage } from '../src/messages.ts'
+import type { PageMessage as AnyPageMessage } from '../src/messages.ts'
+
+// The messages that inpage.ts sends.
+type PageMessage = Exclude<AnyPageMessage, { onay: 'unreadable' }>
 
 const source = readFileSync(new URL('../dist/inpage.js', import.meta.url), 'utf8')
 
