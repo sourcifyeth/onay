@@ -289,3 +289,19 @@ test('clearSigning: still running, a rendering that failed, nothing to render', 
     reason: 'eth_sign is not covered',
   })
 })
+
+test('clearSigning: a descriptor for the transaction of a smart account counts for the call', () => {
+  const decoded = { name: 'execTransaction', selector: '0x6a761202' as Hex, signature: 'execTransaction()', params: [] }
+  const outer = (inner: Call) =>
+    call({ display: {} as DisplayModel, source: null, decoded, inner: { delegatecall: false, call: inner } })
+  assert.deepEqual(of(stepVerdicts(run(), rendered(outer(call()))), 'clearSigning'), { status: 'passed', reason: null })
+  assert.deepEqual(of(stepVerdicts(run(), rendered(outer(call({ attested: false })))), 'clearSigning'), {
+    status: 'flagged',
+    reason: 'no auditor you trust attested the descriptor',
+  })
+  const bare = outer(call({ display: {} as DisplayModel, source: null }))
+  assert.deepEqual(of(stepVerdicts(run(), rendered(bare)), 'clearSigning'), {
+    status: 'skipped',
+    reason: 'no descriptor · the verified ABI decodes the call',
+  })
+})

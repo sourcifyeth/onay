@@ -13,7 +13,16 @@ import type { ChainRequestArgs, Hex, SigningRequest } from '../messages.ts'
 import { attesterStore } from './attesters.ts'
 import { providerFor, type Reader } from './provider.ts'
 import { EMPTY_INDEX, registryIndex } from './registry.ts'
-import { inputOf, reasonOf, render, rendered, type AbiSource, type DescriptorSource, type Rendering } from './render.ts'
+import {
+  inputOf,
+  reasonOf,
+  render,
+  rendered,
+  type AbiSource,
+  type Call,
+  type DescriptorSource,
+  type Rendering,
+} from './render.ts'
 import { listedOn, summary, tokenListStore, versionText } from './tokenLists.ts'
 
 export type ClearSigning = {
@@ -255,12 +264,17 @@ function logOutcome(rendering: Rendering, log: Log) {
       log({ source: 'erc7730', text: `${what} · not rendered · ${reason?.message ?? 'no descriptor'}`, ok: false })
     }
   }
+  const each = (call: Call, what: string) => {
+    outcome(call.display, call.source, call.attested, what)
+    const inner = call.inner?.call
+    if (inner) outcome(inner.display, inner.source, inner.attested, `${what} · the transaction of the account`)
+  }
   switch (rendering.kind) {
     case 'transaction':
-      outcome(rendering.call.display, rendering.call.source, rendering.call.attested, 'transaction')
+      each(rendering.call, 'transaction')
       break
     case 'batch':
-      rendering.calls.forEach((call, index) => outcome(call.display, call.source, call.attested, `call ${index + 1}`))
+      rendering.calls.forEach((call, index) => each(call, `call ${index + 1}`))
       break
     case 'typedData':
       outcome(rendering.display, rendering.source, rendering.attested, rendering.typed.primaryType)

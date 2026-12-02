@@ -19,7 +19,7 @@ import {
 } from '@ethereum-sourcify/clear-signing'
 import { formatUnits, keccak256, toUtf8Bytes } from 'ethers'
 import { isAddress, requestProblem, signedDomain } from '../gates/request.ts'
-import { innerCallOf, type InnerCall } from '../gates/safe.ts'
+import { innerCallOf } from '../gates/safe.ts'
 import type { Hex, SigningRequest } from '../messages.ts'
 import { decodeCalldata, type Decoded } from './decode.ts'
 
@@ -58,13 +58,10 @@ export type Call = {
   attestationError: string | null
 }
 
-// The inner transaction, read with the verified ABI of its target.
-export type Inner = InnerCall & {
-  // True if the target passed the verification gate.
-  verified: boolean
-  decoded: Decoded | null
-  decodedBy: Call['decodedBy']
-}
+// The inner transaction, rendered as a call of its own with the account
+// as the sender. A delegatecall gets no descriptor: a descriptor of the
+// target describes a call to it, not its code run as the account.
+export type Inner = { delegatecall: boolean; call: Call }
 
 export type Rendering =
   | { kind: 'transaction'; from: Hex | null; call: Call }
@@ -267,13 +264,19 @@ async function renderCall(
   call: { to: Hex | null; data: Hex; value: bigint | null },
   from: Hex | null,
   options: RenderOptions,
+  { nested = false, describe = true } = {},
 ): Promise<Call> {
   const { to, data, value } = call
   const { verified, decoded, decodedBy } = decodeWith(options.abis, to, data)
-  const innerCall = decoded && innerCallOf(decoded)
-  const inner = innerCall ? { ...innerCall, ...decodeWith(options.abis, innerCall.to, innerCall.data) } : null
+  // One level only: the inner transaction of an inner transaction stays
+  // as calldata.
+  const innerCall = nested ? null : decoded && innerCallOf(decoded)
+  const inner = innerCall && {
+    delegatecall: innerCall.delegatecall,
+    call: await renderCall(innerCall, to, options, { nested: true, describe: !innerCall.delegatecall }),
+  }
   const empty = { to, data, value, display: null, verified, decoded, decodedBy, source: null, inner }
-  if (!to || data === '0x') return { ...empty, attested: true, attestationError: null }
+  if (!to || data === '0x' || !describe) return { ...empty, attested: true, attestationError: null }
   const tx = { chainId: options.chainId, to, data, value: value ?? undefined, from: from ?? undefined }
   const { display, attested, attestationError } = await attempt((format_) => format(tx, format_), options.format)
   const source = rendered(display) ? await sourceOf(options, to) : null

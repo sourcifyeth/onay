@@ -489,7 +489,8 @@ function CallDecoded({ call }: { call: Call }) {
           }`}
         {ABI_SOURCE}
       </Notice>
-      <DecodedBlock decoded={decoded} />
+      {/* The data parameter of execTransaction is the calldata of the inner transaction. */}
+      <DecodedBlock decoded={decoded} fold={call.inner ? 2 : undefined} />
       {call.inner && <InnerBlock inner={call.inner} />}
     </div>
   )
@@ -499,6 +500,7 @@ function CallDecoded({ call }: { call: Call }) {
 // its value, and its calldata as the verified ABI of the target decodes
 // it.
 function InnerBlock({ inner }: { inner: Inner }) {
+  const { call } = inner
   return (
     <div className="border-l-2 border-gray-200 pl-3">
       <p className="pb-1 text-sm font-medium text-gray-800">The transaction that the account runs</p>
@@ -506,30 +508,67 @@ function InnerBlock({ inner }: { inner: Inner }) {
         The parameters to, value, data and operation above are a transaction of their own. The account runs it as the
         sender.
       </p>
-      {inner.delegatecall && (
-        <Notice tone="amber">
-          Operation 1 is a delegatecall: the account runs the code of the target as its own code. That code can change
-          everything in the account, its owners too.
-        </Notice>
-      )}
+      {inner.delegatecall && <DelegatecallNotice />}
       <dl className="divide-y divide-gray-100">
-        <RawRow label="to">{getAddress(inner.to)}</RawRow>
-        <RawRow label="value">{inner.value.toString()}</RawRow>
+        <RawRow label="to">{call.to && getAddress(call.to)}</RawRow>
+        <RawRow label="value">{String(call.value)}</RawRow>
         <RawRow label="operation">{inner.delegatecall ? '1 · delegatecall' : '0 · call'}</RawRow>
       </dl>
       <div className="pt-2">
-        {inner.data === '0x' ? (
+        {call.data === '0x' ? (
           <p className="font-mono text-xs text-gray-500">no calldata: a plain value transfer</p>
-        ) : inner.decoded ? (
-          <DecodedBlock decoded={inner.decoded} />
+        ) : call.decoded ? (
+          <DecodedBlock decoded={call.decoded} />
         ) : (
           <Notice tone="amber">
-            {inner.verified
+            {call.verified
               ? 'The verified ABI of the target has no function with the selector of this calldata, so it cannot be decoded.'
               : 'The source code of the target is not verified, so its calldata cannot be decoded.'}
           </Notice>
         )}
       </div>
+    </div>
+  )
+}
+
+function DelegatecallNotice() {
+  return (
+    <Notice tone="amber">
+      Operation 1 is a delegatecall: the account runs the code of the target as its own code. That code can change
+      everything in the account, its owners too.
+    </Notice>
+  )
+}
+
+// The transaction that a smart account runs, as a descriptor renders
+// it, or why no descriptor renders it.
+function InnerPane({ call, state }: { call: Call; state: ClearSigning }) {
+  const inner = call.inner
+  if (!inner) return null
+  if (inner.delegatecall) return <DelegatecallNotice />
+  if (!inner.call.to || inner.call.data === '0x') return null
+  if (!rendered(inner.call.display)) {
+    return (
+      <Notice tone="amber">
+        This call makes the account run a transaction of its own, to{' '}
+        <span className="font-mono">{getAddress(inner.call.to)}</span>. Nothing describes that transaction either.{' '}
+        {inner.call.display && notRenderedText(inner.call.display, state)}
+      </Notice>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <Notice tone="gray">
+        This call makes the account run a transaction of its own. The description below is for that transaction, to{' '}
+        <span className="font-mono">{getAddress(inner.call.to)}</span>.
+      </Notice>
+      <DisplayPane
+        display={inner.call.display!}
+        source={inner.call.source}
+        attested={inner.call.attested}
+        attestationError={inner.call.attestationError}
+        state={state}
+      />
     </div>
   )
 }
@@ -601,7 +640,12 @@ function CallPane({ call, currency, state }: { call: Call; currency: Currency; s
       />
     )
   }
-  return <Fallback call={call} state={state} />
+  return (
+    <div className="flex flex-col gap-2">
+      <Fallback call={call} state={state} />
+      <InnerPane call={call} state={state} />
+    </div>
+  )
 }
 
 function BatchPane({
@@ -718,7 +762,27 @@ function CalldataBlock({ data }: { data: Hex }) {
   )
 }
 
-function DecodedBlock({ decoded }: { decoded: Decoded }) {
+// A parameter that shows in full only on demand, because another view
+// shows what it holds.
+function FoldedValue({ value }: { value: string }) {
+  const [open, setOpen] = useState(false)
+  const size = /^0x([0-9a-fA-F]{2})*$/.test(value) ? `${(value.length - 2) / 2} bytes` : `${value.length} characters`
+  return (
+    <>
+      <span className="text-gray-500">{size} · the transaction below</span>
+      <button
+        onClick={() => setOpen((shown) => !shown)}
+        className="ml-2 text-gray-400 transition-colors hover:text-gray-600"
+      >
+        {open ? 'hide ▴' : 'show ▾'}
+      </button>
+      {open && <span className="block pt-1">{value}</span>}
+    </>
+  )
+}
+
+// `fold` is the index of a parameter that shows folded.
+function DecodedBlock({ decoded, fold }: { decoded: Decoded; fold?: number }) {
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
       <dl className="divide-y divide-gray-200/70">
@@ -742,7 +806,9 @@ function DecodedBlock({ decoded }: { decoded: Decoded }) {
             <dt className="text-gray-500">
               {param.name} <span className="text-gray-400">{param.type}</span>
             </dt>
-            <dd className="pt-0.5 break-all text-gray-800">{param.value}</dd>
+            <dd className="pt-0.5 break-all text-gray-800">
+              {index === fold ? <FoldedValue value={param.value} /> : param.value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -860,7 +926,9 @@ function tabsOf(state: ClearSigning, chainId: number, currency: Currency): Tab[]
     label: withData.some((call) => call.decoded) || withData.length === 0 ? 'ABI-Decoded' : 'No ABI-Decoding',
     content: <DecodedPane state={state} />,
   }
-  const anyRendered = withData.length === 0 || withData.some((call) => rendered(call.display))
+  const anyRendered =
+    withData.length === 0 ||
+    withData.some((call) => rendered(call.display) || rendered(call.inner?.call.display ?? null))
   return [{ ...clear, label: anyRendered ? 'Clear Signing' : 'No Clear Signing' }, decoded, raw]
 }
 

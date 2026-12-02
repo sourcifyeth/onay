@@ -463,50 +463,58 @@ test('formatAmount drops the trailing zeros', () => {
   assert.equal(formatAmount(123n, 0), '123')
 })
 
-test('an execTransaction of a Safe: the inner transaction decodes with the ABI of its target', async () => {
+test('an execTransaction of a Safe: the inner transaction renders as a call of the account', async () => {
   const safeAbi = JSON.parse(
     new Interface([
       'function execTransaction(address to, uint256 value, bytes data, uint8 operation, uint256 safeTxGas, uint256 baseGas, uint256 gasPrice, address gasToken, address refundReceiver, bytes signatures)',
     ]).formatJson(),
   ) as unknown[]
-  const exec = (to: string, data: string) =>
-    new Interface(safeAbi as string[]).encodeFunctionData('execTransaction', [
-      to,
-      5n,
-      data,
-      0,
-      0,
-      0,
-      0,
-      ALICE,
-      ALICE,
-      '0x',
-    ]) as Hex
+  const safe = new Interface(safeAbi as string[])
+  const exec = (to: string, data: string, operation = 0) =>
+    safe.encodeFunctionData('execTransaction', [to, 5n, data, operation, 0, 0, 0, ALICE, ALICE, '0x']) as Hex
+  // The account is at ALICE, and the token at OTHER is on a token list.
+  const SAFE = ALICE
   const abis = (address: Hex) =>
-    address === OTHER
-      ? [{ address: OTHER, name: 'Safe', abi: safeAbi, proxyType: null }]
-      : address === USDC
-        ? [{ address: USDC, name: 'USDC', abi: ABI, proxyType: null }]
+    address === SAFE
+      ? [{ address: SAFE, name: 'Safe', abi: safeAbi, proxyType: null }]
+      : address === OTHER
+        ? [{ address: OTHER, name: 'Token', abi: ABI, proxyType: null }]
         : []
-  const run = async (to: string, data: string) => {
-    const input = inputOf(request('eth_sendTransaction', [{ to: OTHER, data: exec(to, data) }]))
-    const result = await render(input, options({ abis }))
+  const listed = new Map<Hex, string[]>([[OTHER, ['CoW Swap']]])
+  const trustedTokens = { 1: { [OTHER]: 'erc20' as const } }
+  const run = async (data: Hex) => {
+    const input = inputOf(request('eth_sendTransaction', [{ to: SAFE, data }]))
+    const result = await render(input, options({ abis, listed }, undefined, trustedTokens))
     if (result.kind !== 'transaction') return assert.fail(result.kind)
     return result.call
   }
-  const known = await run(USDC, TRANSFER)
+  const known = await run(exec(OTHER, TRANSFER))
   assert.equal(known.decoded?.name, 'execTransaction')
-  assert.equal(known.inner?.to, USDC)
-  assert.equal(known.inner?.value, 5n)
+  assert.equal(rendered(known.display), false)
   assert.equal(known.inner?.delegatecall, false)
-  assert.equal(known.inner?.verified, true)
-  assert.equal(known.inner?.decoded?.name, 'transfer')
-  assert.deepEqual(known.inner?.decodedBy, { address: USDC, name: 'USDC', proxyType: null })
+  const inner = known.inner?.call
+  assert.equal(inner?.to, OTHER)
+  assert.equal(inner?.value, 5n)
+  assert.equal(inner?.data, TRANSFER)
+  assert.equal(inner?.verified, true)
+  assert.equal(inner?.decoded?.name, 'transfer')
+  assert.deepEqual(inner?.decodedBy, { address: OTHER, name: 'Token', proxyType: null })
+  // The token template renders the inner transaction.
+  assert.equal(inner?.display?.intent, 'Send')
+  assert.deepEqual(inner?.source, { kind: 'template', lists: ['CoW Swap'], name: null })
+  // A delegatecall gets no descriptor: the target's code runs as the account.
+  const delegate = await run(exec(OTHER, TRANSFER, 1))
+  assert.equal(delegate.inner?.delegatecall, true)
+  assert.equal(delegate.inner?.call.display, null)
+  assert.equal(delegate.inner?.call.decoded?.name, 'transfer')
   // A target without verified sources: the inner transaction shows, not decoded.
-  const unknown = await run(ALICE, TRANSFER)
-  assert.equal(unknown.inner?.to, ALICE)
-  assert.equal(unknown.inner?.verified, false)
-  assert.equal(unknown.inner?.decoded, null)
+  const unknown = await run(exec(USDC.replace('a0', 'b0'), TRANSFER))
+  assert.equal(unknown.inner?.call.verified, false)
+  assert.equal(unknown.inner?.call.decoded, null)
+  // An inner transaction of an inner transaction stays as calldata.
+  const twice = await run(exec(SAFE, exec(OTHER, TRANSFER)))
+  assert.equal(twice.inner?.call.decoded?.name, 'execTransaction')
+  assert.equal(twice.inner?.call.inner, null)
   // Any other call has no inner transaction.
   const plain = await render(inputOf(request('eth_sendTransaction', [{ to: USDC, data: TRANSFER }])), options())
   assert.equal(plain.kind === 'transaction' && plain.call.inner, null)
