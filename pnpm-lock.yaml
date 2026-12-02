@@ -162,6 +162,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  ethers>ws: 8.23.0
+
 importers:
 
   .:
@@ -1398,8 +1401,8 @@ packages:
   web-solc@0.7.0:
     resolution: {integrity: sha512-FUl5lEAioGGqRznl+uupes2LxBrVVjdJIYJW2E79woDA7RVZKfsZvdqMDjU2wTfStk9jTCaKXaX2zrBmzFVb9w==}
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.0:
+    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -1926,7 +1929,7 @@ snapshots:
       '@types/node': 22.7.5
       aes-js: 4.0.0-beta.5
       tslib: 2.7.0
-      ws: 8.21.0
+      ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -2223,4 +2226,4 @@ snapshots:
     dependencies:
       semver: 7.8.5
 
-  ws@8.21.0: {}
+  ws@8.23.0: {}
