@@ -9,7 +9,10 @@ mod link;
 mod peer;
 mod store;
 
+use std::path::PathBuf;
 use std::sync::Arc;
+use std::thread;
+use std::time::Duration;
 
 use tauri::{
     AppHandle, Emitter, Manager, State, UserAttentionType, WebviewUrl, WebviewWindowBuilder,
@@ -20,6 +23,9 @@ use store::Store;
 
 /// The webview reads the link state again when it gets this event.
 const CHANGED_EVENT: &str = "link-changed";
+
+/// How often the app looks for a browser that has no manifest yet.
+const MANIFEST_INTERVAL: Duration = Duration::from_secs(5);
 
 /// The running link, or the reasons why it did not start.
 type LinkState = Result<Arc<Link>, Vec<String>>;
@@ -102,6 +108,8 @@ fn start_link(app: &AppHandle) -> LinkState {
             .push(format!("cannot locate the relay binary: {err}")),
     }
 
+    let known: Vec<PathBuf> = setup.manifests.iter().map(|m| m.path.clone()).collect();
+    let manifest_relay = setup.relay.clone();
     let relay = setup.relay.clone().unwrap_or_default();
     let handle = app.clone();
     let notify = move |notice| {
@@ -132,7 +140,25 @@ fn start_link(app: &AppHandle) -> LinkState {
         Box::new(notify),
     );
     link.listen(listener);
+    if let Some(relay) = manifest_relay {
+        watch_browsers(Arc::clone(&link), relay, known);
+    }
     Ok(link)
+}
+
+/// Registers the relay with each browser that starts for the first time
+/// while the app runs. `known` holds the manifests that are written.
+fn watch_browsers(link: Arc<Link>, relay: PathBuf, mut known: Vec<PathBuf>) {
+    thread::spawn(move || {
+        loop {
+            thread::sleep(MANIFEST_INTERVAL);
+            let new = host_manifest::install_new(&relay, &known);
+            if !new.is_empty() {
+                known.extend(new.iter().map(|m| m.path.clone()));
+                link.add_manifests(new);
+            }
+        }
+    });
 }
 
 fn main() {
