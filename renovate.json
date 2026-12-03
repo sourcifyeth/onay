@@ -1,0 +1,34 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "configMigration": true,
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Europe/Berlin",
+  "schedule": ["before 6am on tuesday"],
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgePackageManagerSync": true,
+  "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": { "enabled": true },
+  "major": { "dependencyDashboardApproval": true },
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch", "lockFileMaintenance"],
+      "groupName": "all patch and minor dependencies",
+      "groupSlug": "all-patch-and-minor"
+    },
+    {
+      "description": "No digest updates. This also keeps the Helios rev pin manual.",
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
+    },
+    {
+      "description": "Cargo and pnpm apply the seven days themselves when they write the lockfile.",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Sourcify's own library, as in pnpm-workspace.yaml.",
+      "matchPackageNames": ["@ethereum-sourcify/clear-signing"],
+      "minimumReleaseAge": null
+    }
+  ]
+}

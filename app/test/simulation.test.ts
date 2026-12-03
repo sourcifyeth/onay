@@ -19,6 +19,8 @@ const IMPL: Hex = '0x3333333333333333333333333333333333333333'
 const PAYEE: Hex = '0x4444444444444444444444444444444444444444'
 // An EIP-7702 account that delegates to IMPL.
 const DELEGATED: Hex = '0x5555555555555555555555555555555555555555'
+const PRICED: Hex = '0x6666666666666666666666666666666666666666'
+const PROBED: Hex = '0x7777777777777777777777777777777777777777'
 
 const SOURCE = `
 pragma solidity 0.8.24;
@@ -31,6 +33,15 @@ contract Impl {
   uint public n;
   // Payable: a delegatecall keeps the value of the call that made it.
   function set(uint v) external payable { n = v; }
+}
+// The base fee of the fake block is 1 gwei.
+contract Priced {
+  function branch() external { if (tx.gasprice > 1 gwei) Callee(${CALLEE}).bump(); }
+}
+// Only the probe of the effects reads the gas price.
+contract Probed {
+  function touch() external {}
+  function balanceOf(address) external view returns (uint) { return tx.gasprice; }
 }
 contract Caller {
   uint public n;
@@ -67,11 +78,13 @@ type Fake = ChainRead & { asked: string[] }
 // A chain with the compiled contracts at their addresses, one ether for
 // the sender, and no account anywhere else. It records each read.
 async function chain(): Promise<Fake> {
-  const { Caller, Callee, Impl } = await contracts
+  const { Caller, Callee, Impl, Priced, Probed } = await contracts
   const code: Record<string, Hex> = {
     [CALLER]: Caller.runtime,
     [CALLEE]: Callee.runtime,
     [IMPL]: Impl.runtime,
+    [PRICED]: Priced.runtime,
+    [PROBED]: Probed.runtime,
     [DELEGATED]: `0xef0100${IMPL.slice(2)}`,
   }
   const asked: string[] = []
@@ -102,8 +115,8 @@ const RPC: ChainConfig = { id: 1, name: 'test', mode: 'rpc', executionRpc: 'http
 const HELIOS: ChainConfig = { ...RPC, mode: 'helios' }
 
 async function call(signature: string, value = 0n, to: Hex = CALLER): Promise<Call> {
-  const { Caller, Impl } = await contracts
-  const selectors = { ...Impl.selectors, ...Caller.selectors }
+  const { Caller, Impl, Priced, Probed } = await contracts
+  const selectors = { ...Impl.selectors, ...Caller.selectors, ...Priced.selectors, ...Probed.selectors }
   return { from: SENDER, to, data: selectors[signature], value, gas: null }
 }
 
@@ -156,7 +169,9 @@ test('the call tree of a call: each message, and the contracts whose code ran', 
   ])
   assert.ok(texts.includes(`  call ${PAYEE} · <0.000001 ETH`))
   assert.ok(texts.includes(`  delegatecall ${IMPL} · ${(await contracts).Impl.selectors['set(uint256)']}`))
-  assert.deepEqual(lines.at(-3), { source: 'evm', text: 'executed · 5 messages', ok: true })
+  assert.deepEqual(lines.at(-4), { source: 'evm', text: 'executed · 5 messages · 0 events', ok: true })
+  // The sender sends the value of the call: 5 wei.
+  assert.match(lines.at(-3)?.text ?? '', /^effects · 1 asset change · 0 allowances · \d+ probes$/)
   assert.match(lines.at(-2)?.text ?? '', /^state read · \d+ accounts · 2 storage slots · no proof$/)
   assert.deepEqual(lines.at(-1), { source: 'evm', text: 'call tree · 3 contracts', ok: true })
   assert.ok(lines.every((line) => line.source === 'evm'))
@@ -180,6 +195,9 @@ test('a revert deep in the tree: the reason on the frame, on the call, and in th
     { depth: 0, kind: 'call', address: CALLER, context: CALLER, error: 'nope' },
     { depth: 1, kind: 'staticcall', address: CALLEE, context: CALLEE, error: 'nope' },
   ])
+  // The return data of the revert stays on each frame, so the card can
+  // name a custom error.
+  for (const frame of result.frames) assert.match(frame.revert ?? '', /^0x08c379a0/)
   assert.deepEqual(
     simulation.touched.map(({ address }) => address),
     [CALLER, CALLEE],
@@ -255,6 +273,42 @@ test('an EIP-7702 account: its delegate is a contract to check too', async () =>
   )
 })
 
+test('code that branches on the gas price: the run says that it read the price', async () => {
+  const gate = simulationGateFor(RPC, await chain())
+  const { lines, log } = collect()
+  const branch = await call('branch()', 0n, PRICED)
+  // No fee in the request: the run uses the base fee, and the branch is not taken.
+  const low = await gate.run({ calls: [branch], block: 255 }, log)
+  assert.deepEqual(
+    low.touched.map(({ address }) => address),
+    [PRICED],
+  )
+  assert.equal(low.readsGasPrice, true)
+  // No mark on the line: the read is a hint, not a failure.
+  assert.deepEqual(
+    lines.find((line) => line.text.includes('gas price')),
+    { source: 'evm', text: 'the code reads the gas price · the wallet sets it' },
+  )
+  // The price of a wallet: the same call reaches one more contract.
+  const priced = { ...branch, fees: { gasPrice: 2_000_000_000n } }
+  const high = await simulationGateFor(RPC, await chain()).run({ calls: [priced], block: 255 }, collect().log)
+  assert.deepEqual(
+    high.touched.map(({ address }) => address),
+    [PRICED, CALLEE],
+  )
+  assert.equal(high.readsGasPrice, true)
+})
+
+test('a probe of the effects that reads the gas price does not count', async () => {
+  const { lines, log } = collect()
+  const touch = await call('touch()', 0n, PROBED)
+  const simulation = await simulationGateFor(RPC, await chain()).run({ calls: [touch], block: 255 }, log)
+  // The probe ran: balanceOf of the target, before and after.
+  assert.match(lines.find((line) => line.text.startsWith('effects'))?.text ?? '', /· [1-9]\d* probes$/)
+  assert.equal(simulation.readsGasPrice, false)
+  assert.ok(lines.every((line) => !line.text.includes('gas price')))
+})
+
 test('a batch runs its calls in order on the same state', async () => {
   const read = await chain()
   const { lines, log } = collect()
@@ -304,6 +358,7 @@ test('describe: one frame in words', () => {
     selector: '0x12345678',
     value: 10n ** 18n,
     error: null,
+    revert: null,
   }
   assert.equal(describe(frame), `call ${CALLEE} · 0x12345678 · 1 ETH`)
   assert.equal(describe({ ...frame, selector: null, value: 0n }), `call ${CALLEE}`)

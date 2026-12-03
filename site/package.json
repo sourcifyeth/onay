@@ -13,11 +13,11 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "4.3.3",
-    "@types/node": "24.13.3",
-    "oxlint": "1.80.0",
-    "tailwindcss": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.4",
+    "oxlint": "1.95.0",
+    "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "vite": "8.2.4"
+    "vite": "8.3.8"
   }
 }
