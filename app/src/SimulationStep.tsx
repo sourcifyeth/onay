@@ -28,6 +28,7 @@ import {
   allowanceText,
   assetText,
   balanceText,
+  createdContracts,
   errorOf,
   eventRows,
   feeNote,
@@ -400,6 +401,28 @@ function PermissionRow({ permission, context }: { permission: Permission; contex
 
 /* the advanced view */
 
+// A contract that the run created: its address in full, the code that
+// ran on its storage, and who created it.
+function CreatedRow({ address, creator, context }: { address: Hex; creator: Hex; context: Context }) {
+  const { simulation, effects, contracts } = context
+  return (
+    <div className="text-sm">
+      <p className="font-medium text-gray-900">A new contract</p>
+      <p>
+        <FullAccount
+          address={address}
+          name={null}
+          implementations={implementationsOf(address, simulation, contracts, effects.you)}
+        />
+      </p>
+      <p className="pt-0.5 text-xs text-gray-500">
+        Created by <Account address={creator} name={nameOf(creator, contracts, effects.you)} />. Onay does not check the
+        source code of a new contract.
+      </p>
+    </div>
+  )
+}
+
 function Disclosure({ label, children }: { label: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
@@ -440,9 +463,12 @@ function Delta({ text }: { text: string | null }) {
   )
 }
 
+const NEW_CONTRACT = 'New contract, created by this transaction.'
+
 function StateChanges({ simulation, contracts, you }: { simulation: Simulation; contracts: Contract[]; you: Hex }) {
   const name = (address: Hex) => nameOf(address, contracts, you)
   const implementations = (address: Hex) => implementationsOf(address, simulation, contracts, you)
+  const created = new Set(createdContracts(simulation).map((one) => one.address))
   // An address in a value shows by its name, if Onay has one.
   const shown = (value: string, type: string) =>
     type === 'address' && name(value.toLowerCase() as Hex)
@@ -463,6 +489,7 @@ function StateChanges({ simulation, contracts, you }: { simulation: Simulation; 
               implementations={implementations(account.address)}
             />
           </p>
+          {created.has(account.address) && <p className="pb-1 text-xs text-gray-500">{NEW_CONTRACT}</p>}
           {account.balance.before !== account.balance.after && (
             <p className="font-mono text-xs text-gray-500">
               ETH balance {formatEther(account.balance.before)} <Muted>→</Muted>{' '}
@@ -487,6 +514,7 @@ function StateChanges({ simulation, contracts, you }: { simulation: Simulation; 
               implementations={implementations(group.address)}
             />
           </p>
+          {created.has(group.address) && <p className="pb-1 text-xs text-gray-500">{NEW_CONTRACT}</p>}
           <div className="divide-y divide-gray-100">
             {group.slots.map((slot) =>
               slot.variables.length > 0 ? (
@@ -706,6 +734,7 @@ function Changes({ simulation, context, helios }: { simulation: Simulation; cont
   // A cut list cannot say that nothing moves.
   const nothing = effects.assets.length === 0 && effects.permissions.length === 0 && effects.unchecked === 0
   const others = otherContracts(simulation, effects)
+  const created = createdContracts(simulation)
   const fee = feeOf(simulation)
   const ethPrice = prices.status === 'passed' ? prices.prices.get(NATIVE) : undefined
   return (
@@ -752,12 +781,21 @@ function Changes({ simulation, context, helios }: { simulation: Simulation; cont
         {nothing && (
           <div className="py-2.5 text-sm">
             <p className="font-medium text-gray-900">No asset of yours moves, and no allowance changes.</p>
-            <p className="text-gray-600">
-              {others.length > 0
-                ? `The transaction changes data in ${count(others.length, 'contract')}. The advanced view shows it.`
-                : 'The transaction changes no storage.'}
-            </p>
+            {(others.length > 0 || created.length === 0) && (
+              <p className="text-gray-600">
+                {others.length > 0
+                  ? `The transaction changes data in ${count(others.length, created.length > 0 ? 'other contract' : 'contract')}. The advanced view shows it.`
+                  : 'The transaction changes no storage.'}
+              </p>
+            )}
           </div>
+        )}
+        {created.length > 0 && (
+          <Line label="It creates">
+            {created.map(({ address, creator }) => (
+              <CreatedRow key={address} address={address} creator={creator} context={context} />
+            ))}
+          </Line>
         )}
         <Line label="Network fee">
           <p className="flex flex-wrap items-center gap-x-2 text-sm">

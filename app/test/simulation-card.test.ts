@@ -12,6 +12,7 @@ import {
   assetText,
   balanceText,
   codesOn,
+  createdContracts,
   errorOf,
   eventRows,
   feeNote,
@@ -312,4 +313,47 @@ test('errorOf: a custom error by the verified ABI of the frame, else of another 
   assert.equal(errorOf(frame(POOL, '0x12345678'), run), null)
   assert.equal(errorOf(frame(POOL, null), run), null)
   assert.equal(errorOf(frame(POOL, deadline), [contract(POOL, null)]), null)
+})
+
+test('createdContracts: each create that held, with its creator, and not among the other contracts', () => {
+  const NEW: Hex = '0x5000000000000000000000000000000000000005'
+  const GONE: Hex = '0x6000000000000000000000000000000000000006'
+  const frame = (depth: number, kind: Frame['kind'], address: Hex, error: string | null = null): Frame => ({
+    depth,
+    kind,
+    address,
+    context: address,
+    selector: null,
+    value: 0n,
+    error,
+    revert: null,
+  })
+  const run: Simulation = {
+    ...simulation,
+    calls: [
+      {
+        ...simulation.calls[0],
+        frames: [
+          frame(0, 'call', POOL),
+          frame(1, 'create', NEW),
+          frame(1, 'call', NEW),
+          // A create that failed, and a create under a call that failed.
+          frame(1, 'create', IMPL, 'create collision'),
+          frame(1, 'call', PROXY, 'revert'),
+          frame(2, 'create', GONE),
+        ],
+      },
+    ],
+    diff: {
+      accounts: [],
+      slots: [...simulation.diff.slots, { address: NEW, slot: word(0n), before: word(0n), after: word(1n) }],
+    },
+  }
+  assert.deepEqual(createdContracts(run), [{ address: NEW, creator: POOL }])
+  assert.deepEqual(otherContracts(run, null), [PROXY, POOL])
+
+  // A create at the top is by the sender of the call.
+  const deploy: Simulation = { ...simulation, calls: [{ ...simulation.calls[0], frames: [frame(0, 'create', NEW)] }] }
+  assert.deepEqual(createdContracts(deploy), [{ address: NEW, creator: YOU }])
+  assert.deepEqual(createdContracts(simulation), [])
 })

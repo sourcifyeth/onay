@@ -167,10 +167,34 @@ function shownTokens(effects: Effects): Set<Hex> {
   return tokens
 }
 
+export type Created = { address: Hex; creator: Hex }
+
+// The contracts that the run created, in the order of the creates, each
+// with the account that created it. A create that failed, or that a
+// failed call above it undid, is not one.
+export function createdContracts(simulation: Simulation): Created[] {
+  const created: Created[] = []
+  for (const { call, frames } of simulation.calls) {
+    // The frames above the current one, from the first call down.
+    const above: Frame[] = []
+    for (const frame of frames) {
+      above.length = frame.depth
+      const kept = frame.error === null && above.every((parent) => parent.error === null)
+      if (frame.kind === 'create' && kept && !created.some((one) => one.address === frame.address)) {
+        created.push({ address: frame.address, creator: above.at(-1)?.context ?? call.from })
+      }
+      above.push(frame)
+    }
+  }
+  return created
+}
+
 // The contracts that the run wrote to, apart from the tokens of the
-// rows: what else the transaction changes.
+// rows and the contracts that the run created: what else the
+// transaction changes.
 export function otherContracts(simulation: Simulation, effects: Effects | null): Hex[] {
   const shown = effects ? shownTokens(effects) : new Set<Hex>()
+  for (const { address } of createdContracts(simulation)) shown.add(address)
   const you = effects?.you
   const others: Hex[] = []
   for (const { address } of simulation.diff.slots) {
