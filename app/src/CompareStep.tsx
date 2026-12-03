@@ -169,14 +169,14 @@ function CallParams({
   return (
     <div className="pb-2">
       <p className="pb-1 text-sm text-gray-500">Parameters of {decoded.name}</p>
+      <p className="mb-2 rounded-lg border-l-2 border-cerulean-blue-500 bg-cerulean-blue-100 px-3 py-2 text-sm leading-relaxed text-gray-800">
+        <span className="font-semibold">Compare these values with the Safe app.</span> It shows them in the details of
+        the transaction. The names and the types come from the verified ABI. A wallet without the ABI numbers the
+        parameters the same way, as Param #1 and so on.
+      </p>
       <div className="rounded-lg border border-gray-200 bg-white/70 px-3 py-1">
         <MessageFields struct={paramsStruct(decoded.params)} />
       </div>
-      <p className="pt-1 text-xs leading-relaxed text-gray-500">
-        Compare these values with the Safe app, which shows them in the details of the transaction. The names and the
-        types come from the verified ABI. A wallet without the ABI numbers the parameters the same way, as Param #1 and
-        so on.
-      </p>
     </div>
   )
 }
