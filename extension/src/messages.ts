@@ -3,13 +3,17 @@
 
 // ---- Page script to content script to service worker ----
 
-// From inpage.ts, by window.postMessage. The page can forge these, so the
-// service worker checks each field. `id` is a counter per page; a `settled`
-// message names the `request` it belongs to. `chainId` is the wallet's
-// answer to eth_chainId, for eth_sendTransaction only.
+// From inpage.ts and walletconnect.ts, by window.postMessage. The page can
+// forge these, so the service worker checks each field. `id` is a counter
+// per page and script; a `settled` message names the `request` it belongs
+// to. `chainId` is the wallet's answer to eth_chainId, or the chain that a
+// WalletConnect request names, for eth_sendTransaction only. `unreadable`
+// says that the page sent a WalletConnect request that the script could
+// not read.
 export type PageMessage =
   | { onay: 'request'; id: string; method: string; params: unknown; chainId: string | null }
   | { onay: 'settled'; id: string; outcome: Outcome }
+  | { onay: 'unreadable'; id: string }
 
 // How the wallet answered the page.
 export type Outcome = 'fulfilled' | 'rejected'
@@ -54,10 +58,13 @@ export type LinkStatus =
 // `waiting` is the number of signing requests that the app did not get yet.
 // `pending` are the requests the wallet did not answer yet: how many, and the
 // newest one.
+// `unreadable` is the site that sent a WalletConnect request that the
+// extension could not read, if one did a short time ago.
 export type StatusUpdate = {
   status: LinkStatus
   waiting: number
   pending: { count: number; latest: { origin: string; method: string } | null }
+  unreadable: { origin: string } | null
 }
 
 export type StatusAction = { type: 'retry' } | { type: 'focus' }

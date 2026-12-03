@@ -1,6 +1,6 @@
 # The Onay extension
 
-A Manifest V3 Chrome extension with no runtime dependencies. It watches the wallet providers on each page and sends a copy of every signing request to the Onay app. The wallet gets the request unchanged and at the same time. The extension never holds keys and never changes a request.
+A Manifest V3 Chrome extension with no runtime dependencies. It watches the wallet providers on each page, and the WalletConnect client of the page, and sends a copy of every signing request to the Onay app. The wallet gets the request unchanged and at the same time. The extension never holds keys and never changes a request.
 
 ## Build and test
 
@@ -10,7 +10,7 @@ pnpm test       # build, type-check, and run the tests with node --test
 pnpm package    # onay-extension.zip for the Chrome Web Store
 ```
 
-The tests in `test/` run the channel against the shared vectors in `../testdata/`, the link against a fake app, and the built `dist/inpage.js` inside a fake page.
+The tests in `test/` run the channel against the shared vectors in `../testdata/`, the link against a fake app, and the built `dist/inpage.js` and `dist/walletconnect.js` inside a fake page.
 
 ## The parts
 
@@ -20,6 +20,8 @@ flowchart LR
     dapp[dapp code]
     wallet[wallet provider]
     inpage[inpage.ts]
+    wc[walletconnect.ts]
+    relay[WalletConnect relay socket]
   end
   content[content.ts]
   subgraph sw [Service worker]
@@ -34,6 +36,9 @@ flowchart LR
   dapp -- request --> wallet
   inpage -. watches .- wallet
   inpage -- postMessage --> content
+  dapp -- sealed request --> relay
+  wc -. watches .- relay
+  wc -- postMessage --> content
   content -- sendMessage --> background
   background -- requests --> link
   link -. seal / open message .-> channel
@@ -42,19 +47,21 @@ flowchart LR
   link -- native messaging --> app
 ```
 
-| File                         | Runs in                          | Does                                                                                                                                                                                                                   |
-| ---------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/inpage.ts`              | the page, before its own scripts | Replaces `request`, `sendAsync`, and `send` on each wallet provider it finds on `window.ethereum` or through EIP-6963. Reports signing requests and how the wallet answered. Passes everything else through untouched. |
-| `src/content.ts`             | isolated world of the page       | Passes the reports of `inpage.ts` to the service worker. A page script cannot call the extension, so this is the bridge.                                                                                               |
-| `src/background.ts`          | service worker                   | Checks each report, adds the origin from the browser, and sends it to the app. Keeps requests that wait for the app. Opens the status window when the user must act.                                                   |
-| `src/link.ts`                | service worker                   | The connection to the app: hello exchange, pairing, sealed messages, and the status of the link. No browser calls of its own, so the tests run it with fakes.                                                          |
-| `src/channel.ts`             | service worker                   | The encrypted channel: X25519 key agreement, HKDF-SHA-256, AES-256-GCM with counter nonces. Same specification as `app/src-tauri/src/channel.rs`.                                                                      |
-| `src/store.ts`               | service worker                   | IndexedDB: the extension's own key pair, which no script can export, and the public key of the paired app.                                                                                                             |
-| `src/popup.ts`, `popup.html` | toolbar popup and status window  | Shows the state of the link and the pairing code. Retries while the app is not there.                                                                                                                                  |
-| `src/messages.ts`            | compile time only                | Every message type between the parts above and between extension and app.                                                                                                                                              |
-| `manifest.json`              |                                  | Permissions, content scripts, the `key` that fixes the extension ID.                                                                                                                                                   |
+| File                         | Runs in                          | Does                                                                                                                                                                                                                                                               |
+| ---------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/inpage.ts`              | the page, before its own scripts | Replaces `request`, `sendAsync`, and `send` on each wallet provider it finds on `window.ethereum` or through EIP-6963. Reports signing requests and how the wallet answered. Passes everything else through untouched.                                             |
+| `src/walletconnect.ts`       | the page, before its own scripts | Watches the WalletConnect client of the page. Reports the signing requests that the page sends to a wallet through the WalletConnect relay, and how the wallet answered. Reports a request that it cannot read, so that the user knows that Onay did not check it. |
+| `src/content.ts`             | isolated world of the page       | Passes the reports of `inpage.ts` and `walletconnect.ts` to the service worker. A page script cannot call the extension, so this is the bridge.                                                                                                                    |
+| `src/background.ts`          | service worker                   | Checks each report, adds the origin from the browser, and sends it to the app. Keeps requests that wait for the app. Opens the status window when the user must act.                                                                                               |
+| `src/unreadable.ts`          | service worker                   | Keeps the newest report of a request that Onay could not read, for two minutes.                                                                                                                                                                                    |
+| `src/link.ts`                | service worker                   | The connection to the app: hello exchange, pairing, sealed messages, and the status of the link. No browser calls of its own, so the tests run it with fakes.                                                                                                      |
+| `src/channel.ts`             | service worker                   | The encrypted channel: X25519 key agreement, HKDF-SHA-256, AES-256-GCM with counter nonces. Same specification as `app/src-tauri/src/channel.rs`.                                                                                                                  |
+| `src/store.ts`               | service worker                   | IndexedDB: the extension's own key pair, which no script can export, and the public key of the paired app.                                                                                                                                                         |
+| `src/popup.ts`, `popup.html` | toolbar popup and status window  | Shows the state of the link, the pairing code, and the notice of a request that Onay could not read. Retries while the app is not there.                                                                                                                           |
+| `src/messages.ts`            | compile time only                | Every message type between the parts above and between extension and app.                                                                                                                                                                                          |
+| `manifest.json`              |                                  | Permissions, content scripts, the `key` that fixes the extension ID.                                                                                                                                                                                               |
 
-`inpage.ts` and `content.ts` are plain scripts, not modules. The others are ES modules. The page can see and change everything in `inpage.ts`, so nothing there is a security boundary.
+`inpage.ts`, `walletconnect.ts`, and `content.ts` are plain scripts, not modules. The others are ES modules. The page can see and change everything in `inpage.ts` and `walletconnect.ts`, so nothing there is a security boundary.
 
 ## One request, step by step
 
@@ -64,6 +71,19 @@ flowchart LR
 4. `background.ts` checks the method, the size, and the chain ID, sets the origin, and hands the request to `link.ts`. The page can forge the chain ID, so the app shows it as reported, not as verified.
 5. `link.ts` seals it with the session key and sends it to the app through the relay. If the app is not there, the request waits and the status window asks the user to start the app.
 6. When the wallet answers the dapp, `inpage.ts` reports the outcome the same way.
+
+## A request through WalletConnect
+
+A page that uses WalletConnect has no wallet provider that `inpage.ts` can wrap: its client seals each request and sends it to the wallet through a relay server. `walletconnect.ts` reads the request before the client seals it.
+
+1. `walletconnect.ts` replaces `send` on `WebSocket.prototype`. It reads only text frames that contain `"irn_`, the prefix of the methods of the WalletConnect relay. It also asks IndexedDB for the database of the WalletConnect client, because a page that connected on an earlier visit can build a request before it opens the socket.
+2. When one of the two shows WalletConnect, it replaces `JSON.stringify` and `JSON.parse` on the page. Both call the original first and return its result unchanged. A page without WalletConnect keeps the original functions.
+3. The client turns each request into text with `JSON.stringify` before it seals it. `walletconnect.ts` holds every `wc_sessionRequest` that it sees, for up to 10 seconds.
+4. The client sends the sealed request in an `irn_publish` frame with the tag 1108. The tag is in the clear. `walletconnect.ts` then takes the oldest held request. If its method is a signing method, it posts the same copy to the window that `inpage.ts` posts, with the chain of the WalletConnect session.
+5. If a frame with the tag 1108 leaves and no request is held, the client built the request where `walletconnect.ts` cannot see it, for example in a worker or an iframe. It then posts an `unreadable` report. `background.ts` opens the status window, and the window tells the user that Onay did not check this request and to paste the transaction into the app.
+6. The client reads the answer of the wallet with `JSON.parse`. `walletconnect.ts` matches it to the request by its ID and reports the outcome.
+
+The limits: a request that a page signs with a hardware wallet over WebHID or WebUSB never passes here. A client that keeps its own copy of `JSON.stringify` from before the hooks, or that runs in a worker, gives the `unreadable` report in place of a review. The match in step 4 uses the order of the requests, so two requests in the same instant can swap their IDs, which only affects which request an outcome belongs to.
 
 ## The link to the app
 

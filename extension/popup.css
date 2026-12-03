@@ -139,6 +139,10 @@ p {
   border-left: 3px solid var(--cerulean-blue-500);
 }
 
+.unreadable {
+  border-left-color: var(--light-coral-500);
+}
+
 button {
   margin-top: 12px;
   padding: 6px 14px;

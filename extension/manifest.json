@@ -24,7 +24,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["inpage.js"],
+      "js": ["inpage.js", "walletconnect.js"],
       "run_at": "document_start",
       "world": "MAIN",
       "all_frames": true
