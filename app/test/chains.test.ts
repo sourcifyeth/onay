@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { DEFAULT_CHAINS, isExplorerField, loadChains, type ChainConfig } from '../src/chainList.ts'
+import {
+  builtInChain,
+  DEFAULT_CHAINS,
+  differsFromBuiltIn,
+  isExplorerField,
+  loadChains,
+  resetField,
+  type ChainConfig,
+} from '../src/chainList.ts'
 
 const mainnet = DEFAULT_CHAINS[0]
 
@@ -110,4 +118,53 @@ test('a saved Sepolia with an endpoint of the user keeps it', () => {
 test('the retired endpoint changes only on its own chain', () => {
   const saved: ChainConfig = { ...mainnet, consensusRpc: 'https://ethereum-sepolia-beacon-api.publicnode.com' }
   assert.equal(loadChains(JSON.stringify([saved]))[0].consensusRpc, saved.consensusRpc)
+})
+
+test('builtInChain gives the defaults of a built-in chain', () => {
+  const edited: ChainConfig = { ...sepolia, consensusRpc: 'https://lodestar.example', etherscan: '' }
+  assert.deepEqual(builtInChain(edited), sepolia)
+})
+
+test('builtInChain gives nothing for a chain of the user', () => {
+  const custom: ChainConfig = { id: 777, name: 'Mine', mode: 'rpc', executionRpc: 'https://rpc.mine', custom: true }
+  assert.equal(builtInChain(custom), undefined)
+})
+
+test('a built-in chain without edits differs in no field', () => {
+  const fields = ['executionRpc', 'consensusRpc', 'etherscan', 'blockscout', 'blockscoutApi'] as const
+  for (const chain of DEFAULT_CHAINS) for (const field of fields) assert.ok(!differsFromBuiltIn(chain, field))
+})
+
+test('a changed endpoint differs from the built-in setting', () => {
+  assert.ok(differsFromBuiltIn({ ...sepolia, consensusRpc: 'https://lodestar.example' }, 'consensusRpc'))
+  assert.ok(differsFromBuiltIn({ ...sepolia, executionRpc: 'https://my.node' }, 'executionRpc'))
+  assert.ok(!differsFromBuiltIn({ ...sepolia, executionRpc: 'https://my.node' }, 'consensusRpc'))
+})
+
+test('a turned-off or changed explorer differs from the built-in setting', () => {
+  assert.ok(differsFromBuiltIn({ ...mainnet, etherscan: '' }, 'etherscan'))
+  assert.ok(differsFromBuiltIn({ ...mainnet, blockscoutApi: 'https://api.example' }, 'blockscoutApi'))
+})
+
+test('an explorer field that is not set means the built-in setting', () => {
+  const { etherscan: _, ...bare } = mainnet
+  assert.ok(!differsFromBuiltIn(bare, 'etherscan'))
+  assert.ok(!differsFromBuiltIn({ ...mainnet, blockscoutApi: '' }, 'blockscoutApi'))
+})
+
+test('a chain of the user has no built-in setting to reset to', () => {
+  const custom: ChainConfig = { id: 777, name: 'Mine', mode: 'rpc', executionRpc: 'https://rpc.mine', custom: true }
+  assert.ok(!differsFromBuiltIn(custom, 'executionRpc'))
+  assert.deepEqual(resetField(custom, 'executionRpc'), custom)
+})
+
+test('resetField sets one field back and keeps the others', () => {
+  const edited: ChainConfig = { ...sepolia, executionRpc: 'https://my.node', consensusRpc: 'https://lodestar.example' }
+  assert.deepEqual(resetField(edited, 'consensusRpc'), { ...sepolia, executionRpc: 'https://my.node' })
+})
+
+test('resetField removes a field that has no built-in setting', () => {
+  const reset = resetField({ ...mainnet, blockscoutApi: 'https://api.example' }, 'blockscoutApi')
+  assert.deepEqual(reset, mainnet)
+  assert.ok(!('blockscoutApi' in reset))
 })

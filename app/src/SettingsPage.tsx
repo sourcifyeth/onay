@@ -1,9 +1,9 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import { AttesterSettings } from './AttesterSettings.tsx'
 import { ProfileSettings } from './ProfileSettings.tsx'
 import type { SettingsField } from './openSettings.ts'
 import { TokenListSettings } from './TokenListSettings.tsx'
-import { EXPLORER_FIELDS, isExplorerField } from './chainList.ts'
+import { differsFromBuiltIn, EXPLORER_FIELDS, isExplorerField, resetField, type ResettableField } from './chainList.ts'
 import { chainStore, heliosKey, heliosStarted, saveChains, type ChainConfig } from './chains.ts'
 import { EXPLORER_HOSTS, explorersOf } from './context/explorers.ts'
 import { contextSettingsStore, isEtherscanKey, saveContextSettings } from './context/settings.ts'
@@ -20,24 +20,46 @@ function Field({
   value,
   placeholder,
   onChange,
+  onReset,
 }: {
   label: string
   value: string
   placeholder?: string
   onChange: (value: string) => void
+  // Set only if the value differs from the built-in setting.
+  onReset?: () => void
 }) {
+  const id = useId()
   return (
-    <label className="block">
-      <span className="font-mono text-xs text-gray-500">{label}</span>
+    <div>
+      <div className="flex items-baseline justify-between gap-2 font-mono text-xs text-gray-500">
+        <label htmlFor={id}>{label}</label>
+        {onReset && (
+          <button
+            type="button"
+            onClick={onReset}
+            title="Set this field back to the built-in setting"
+            className="text-[11px] text-gray-400 hover:text-cerulean-blue-600"
+          >
+            ↺ default
+          </button>
+        )}
+      </div>
       <input
+        id={id}
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         spellCheck={false}
         className="mt-1 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 font-mono text-xs text-gray-800 placeholder:text-gray-400 focus:border-cerulean-blue-400 focus:outline-none"
       />
-    </label>
+    </div>
   )
+}
+
+// The reset of a field, if the field differs from the built-in setting.
+function resetOf(draft: ChainConfig, field: ResettableField, onChange: (chain: ChainConfig) => void) {
+  return differsFromBuiltIn(draft, field) ? () => onChange(resetField(draft, field)) : undefined
 }
 
 // The explorer fields of a chain card. A field shows the built-in host
@@ -54,12 +76,14 @@ function ExplorerFields({ draft, onChange }: { draft: ChainConfig; onChange: (ch
         value={draft.etherscan ?? table?.etherscan ?? ''}
         placeholder="none"
         onChange={(etherscan) => onChange({ ...draft, etherscan })}
+        onReset={resetOf(draft, 'etherscan', onChange)}
       />
       <Field
         label="Blockscout"
         value={draft.blockscout ?? table?.blockscout ?? ''}
         placeholder="none"
         onChange={(blockscout) => onChange({ ...draft, blockscout })}
+        onReset={resetOf(draft, 'blockscout', onChange)}
       />
       {effective.blockscout && (
         <Field
@@ -67,6 +91,7 @@ function ExplorerFields({ draft, onChange }: { draft: ChainConfig; onChange: (ch
           value={draft.blockscoutApi ?? ''}
           placeholder={effective.blockscoutApi ?? ''}
           onChange={(blockscoutApi) => onChange({ ...draft, blockscoutApi })}
+          onReset={resetOf(draft, 'blockscoutApi', onChange)}
         />
       )}
       {invalid && (
@@ -119,6 +144,7 @@ function ChainCard({
           label={helios ? 'execution RPC (eth_getProof required)' : 'RPC endpoint'}
           value={draft.executionRpc}
           onChange={(executionRpc) => setDraft({ ...draft, executionRpc })}
+          onReset={resetOf(draft, 'executionRpc', setDraft)}
         />
         {helios && (
           <Field
@@ -126,6 +152,7 @@ function ChainCard({
             value={draft.consensusRpc ?? ''}
             placeholder="https://…"
             onChange={(consensusRpc) => setDraft({ ...draft, consensusRpc })}
+            onReset={resetOf(draft, 'consensusRpc', setDraft)}
           />
         )}
         <ExplorerFields draft={draft} onChange={setDraft} />
