@@ -303,6 +303,12 @@ impl Link {
         }
     }
 
+    /// Adds manifests that the app wrote after its start.
+    pub fn add_manifests(&self, manifests: Vec<Installed>) {
+        self.state().setup.manifests.extend(manifests);
+        (self.notify)(Notice::Changed);
+    }
+
     /// The answer of the user to a pairing request.
     pub fn answer_pairing(&self, connection: u64, approve: bool) -> Result<(), String> {
         let mut state = self.state();
@@ -894,6 +900,28 @@ mod tests {
         );
         link.dismiss_request(NO_CONNECTION, "1");
         assert_eq!(link.snapshot().requests.len(), 1);
+    }
+
+    #[test]
+    fn manifest_written_after_the_start_shows_in_the_snapshot() {
+        let (link, changes) = link("manifests", verified);
+        assert!(link.snapshot().manifests.is_empty());
+
+        link.add_manifests(vec![Installed {
+            path: PathBuf::from("/home/user/.config/vivaldi/manifest.json"),
+            error: None,
+        }]);
+        assert_eq!(changes.try_iter().count(), 1);
+        let paths: Vec<_> = link
+            .snapshot()
+            .manifests
+            .into_iter()
+            .map(|m| m.path)
+            .collect();
+        assert_eq!(
+            paths,
+            [PathBuf::from("/home/user/.config/vivaldi/manifest.json")]
+        );
     }
 
     #[test]

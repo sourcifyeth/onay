@@ -45,7 +45,7 @@ pnpm --filter app tauri dev
 
 This builds the relay, starts the web user interface with hot reload, compiles the app, and opens its window. At startup the app does two things:
 
-- It writes the native messaging host manifest for each installed browser, for example `~/.config/google-chrome/NativeMessagingHosts/dev.sourcify.onay.json`. The manifest points to the relay in `app/target/debug/`.
+- It writes the native messaging host manifest for each installed browser, for example `~/.config/google-chrome/NativeMessagingHosts/dev.sourcify.onay.json`. The manifest points to the relay in `app/target/debug/`. A browser has its directory only after its first start, so the app looks every five seconds for a browser that started for the first time and writes its manifest then.
 - It opens a Unix socket at `$XDG_RUNTIME_DIR/onay/onay.sock` (Linux) or `$TMPDIR/onay/onay.sock` (macOS).
 
 The settings list both under "Browser link".
