@@ -10,6 +10,7 @@ import { formatAmount } from './clear-signing/render.ts'
 import { chainInfoOf, clearSigningFor } from './clear-signing/store.ts'
 import { fieldsOf, type CallFields, type Delegation, type Fields } from './compare/fields.ts'
 import { paramsStruct } from './compare/message.ts'
+import { innerCallOf } from './gates/safe.ts'
 import type { StepInfo, StepVerdict } from './gates/verdict.ts'
 import type { Verification } from './gates/verification.ts'
 import { LocallyVerifiedIcon } from './Icons.tsx'
@@ -58,30 +59,61 @@ function DigestValue({ value }: { value: Hex }) {
   )
 }
 
+// A part of the step that opens on demand.
+function Fold({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="pt-2">
+      <button
+        onClick={() => setOpen((value) => !value)}
+        className="font-mono text-xs text-gray-400 transition-colors hover:text-gray-600"
+      >
+        {label} {open ? '▴' : '▾'}
+      </button>
+      {open && <div className="pt-1.5">{children}</div>}
+    </div>
+  )
+}
+
 // One ERC-8213 digest, as the mock shows it. `parts` are the hashes that
-// make up the digest, which some wallets show in its place.
+// make up the digest, which some wallets show in its place. With a
+// `note`, the note shows and the rest opens on demand.
 function DigestBox({
   label,
   value,
   children,
   parts = [],
+  note,
 }: {
   label: string
   value: Hex
   children: ReactNode
   parts?: { label: string; value: Hex }[]
+  note?: string
 }) {
-  return (
-    <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
-      <p className="font-mono text-xs text-gray-500">{label}</p>
-      <DigestValue value={value} />
-      <p className="pt-2 text-xs leading-relaxed text-gray-500">{children}</p>
+  const details = (
+    <>
+      <p className="text-xs leading-relaxed text-gray-500">{children}</p>
       {parts.map((part) => (
         <div key={part.label} className="pt-3">
           <p className="font-mono text-xs text-gray-500">{part.label}</p>
           <DigestValue value={part.value} />
         </div>
       ))}
+    </>
+  )
+  return (
+    <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
+      <p className="font-mono text-xs text-gray-500">{label}</p>
+      <DigestValue value={value} />
+      {note === undefined ? (
+        <div className="pt-2">{details}</div>
+      ) : (
+        <>
+          <p className="pt-2 text-xs leading-relaxed text-gray-500">{note}</p>
+          <Fold label="Domain Hash, Message Hash, and what a match proves">{details}</Fold>
+        </>
+      )}
     </div>
   )
 }
@@ -115,9 +147,10 @@ function FunctionName({
   ) : null
 }
 
-// The parameters of the call as the verified ABI decodes them, once the
-// Clear Signing step has them. The number comes first, because a wallet
-// without the ABI shows only numbers.
+// The parameters of the execTransaction of a Safe as the verified ABI
+// decodes them, once the Clear Signing step has them. The Safe app shows
+// the same values. The number comes first, because a wallet without the
+// ABI shows only numbers.
 function CallParams({
   request,
   verification,
@@ -132,7 +165,7 @@ function CallParams({
   const call =
     rendering?.kind === 'transaction' ? rendering.call : rendering?.kind === 'batch' ? rendering.calls[index] : null
   const decoded = call?.decoded
-  if (!decoded || decoded.params.length === 0) return null
+  if (!decoded || !innerCallOf(decoded)) return null
   return (
     <div className="pb-2">
       <p className="pb-1 text-sm text-gray-500">Parameters of {decoded.name}</p>
@@ -140,8 +173,9 @@ function CallParams({
         <MessageFields struct={paramsStruct(decoded.params)} />
       </div>
       <p className="pt-1 text-xs leading-relaxed text-gray-500">
-        The names and the types come from the verified ABI. MetaMask numbers the parameters the same way, as Param #1
-        and so on, and shortens a long address or number.
+        Compare these values with the Safe app, which shows them in the details of the transaction. The names and the
+        types come from the verified ABI. A wallet without the ABI numbers the parameters the same way, as Param #1 and
+        so on.
       </p>
     </div>
   )
@@ -302,15 +336,6 @@ function FieldsView({
           </dl>
           {verification.chain && <CallParams request={request} verification={verification} index={0} />}
           <CalldataDigest call={fields.call} />
-          {fields.call.length > 0 && (
-            <Callout tone="gray" className="mt-2">
-              Your wallet can wrap the call in a call of its own. MetaMask does this while Added protection is on: it
-              shows the method Redeem Delegations and its own calldata, which Onay cannot compute. The call of the page
-              is then in Item 1 of Execution Call Datas: the recipient, then the value as 64 hex digits, then the
-              calldata above. To see the function and the calldata as they show here, turn Added protection off in
-              MetaMask.
-            </Callout>
-          )}
           <dl className={`${LIST} pt-1`}>
             <SignerRow signer={fields.from} />
             {fields.delegations.map((delegation, index) => (
@@ -393,12 +418,13 @@ function FieldsView({
               ]}
             />
           </div>
-          <Callout tone="gray" className="mt-2">
-            Wallets show the message in different ways. MetaMask and Ambire list the fields: MetaMask starts each name
-            with a capital letter, such as BaseGas for baseGas, and shortens each address. Rabby, Phantom, Coinbase
-            Wallet, and Rainbow show JSON, and the order of its parts can differ. A hardware wallet can show only the
-            Domain Hash and the Message Hash below.
-          </Callout>
+          <Fold label="How wallets show the message">
+            <Callout tone="gray">
+              MetaMask and Ambire list the fields: MetaMask starts each name with a capital letter, such as BaseGas for
+              baseGas, and shortens each address. Rabby, Phantom, Coinbase Wallet, and Rainbow show JSON, and the order
+              of its parts can differ. A hardware wallet can show only the Domain Hash and the Message Hash.
+            </Callout>
+          </Fold>
           {digests ? (
             <DigestBox
               label="EIP-712 Digest"
@@ -407,11 +433,15 @@ function FieldsView({
                 { label: 'Domain Hash', value: digests.domainHash },
                 { label: 'Message Hash', value: digests.messageHash },
               ]}
+              note={
+                fields.primaryType === 'SafeTx'
+                  ? 'The Safe app shows this digest as the safeTxHash.'
+                  : 'Compare it if your wallet shows a digest.'
+              }
             >
               If your wallet shows this digest, it must be the same. A match proves that your wallet signs the same
               typed data. Some wallets show the two parts below instead. The Message Hash covers only the message: if
               your wallet shows only the Message Hash, also compare the Network, Domain, and Verifying contract rows.
-              {fields.primaryType === 'SafeTx' && ' The Safe app shows this digest as the safeTxHash.'}
             </DigestBox>
           ) : (
             <Callout tone="amber" className="mt-2">

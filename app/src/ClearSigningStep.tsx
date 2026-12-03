@@ -18,7 +18,6 @@ import {
   rendered,
   type Call,
   type DescriptorSource,
-  type Inner,
   type Rendering,
 } from './clear-signing/render.ts'
 import { chainInfoOf, type ClearSigning } from './clear-signing/store.ts'
@@ -489,44 +488,7 @@ function CallDecoded({ call }: { call: Call }) {
           }`}
         {ABI_SOURCE}
       </Notice>
-      {/* The data parameter of execTransaction is the calldata of the inner transaction. */}
-      <DecodedBlock decoded={decoded} fold={call.inner ? 2 : undefined} />
-      {call.inner && <InnerBlock inner={call.inner} />}
-    </div>
-  )
-}
-
-// The transaction that a Safe runs inside execTransaction: its target,
-// its value, and its calldata as the verified ABI of the target decodes
-// it.
-function InnerBlock({ inner }: { inner: Inner }) {
-  const { call } = inner
-  return (
-    <div className="border-l-2 border-gray-200 pl-3">
-      <p className="pb-1 text-sm font-medium text-gray-800">The transaction that the account runs</p>
-      <p className="pb-2 text-xs leading-relaxed text-gray-500">
-        The parameters to, value, data and operation above are a transaction of their own. The account runs it as the
-        sender.
-      </p>
-      {inner.delegatecall && <DelegatecallNotice />}
-      <dl className="divide-y divide-gray-100">
-        <RawRow label="to">{call.to && getAddress(call.to)}</RawRow>
-        <RawRow label="value">{String(call.value)}</RawRow>
-        <RawRow label="operation">{inner.delegatecall ? '1 · delegatecall' : '0 · call'}</RawRow>
-      </dl>
-      <div className="pt-2">
-        {call.data === '0x' ? (
-          <p className="font-mono text-xs text-gray-500">no calldata: a plain value transfer</p>
-        ) : call.decoded ? (
-          <DecodedBlock decoded={call.decoded} />
-        ) : (
-          <Notice tone="amber">
-            {call.verified
-              ? 'The verified ABI of the target has no function with the selector of this calldata, so it cannot be decoded.'
-              : 'The source code of the target is not verified, so its calldata cannot be decoded.'}
-          </Notice>
-        )}
-      </div>
+      <DecodedBlock decoded={decoded} />
     </div>
   )
 }
@@ -540,28 +502,42 @@ function DelegatecallNotice() {
   )
 }
 
+// Larger than a notice: the user must not take the description of the
+// inner transaction for the call that the user signs.
+function AccountWarning({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="rounded-lg border border-amber-400 bg-amber-50 px-4 py-3">
+      <p className="text-sm font-semibold text-amber-900">{title}</p>
+      <p className="pt-1 text-sm leading-relaxed text-amber-800">{children}</p>
+    </div>
+  )
+}
+
 // The transaction that a smart account runs, as a descriptor renders
-// it, or why no descriptor renders it.
+// it, or why no descriptor renders it. The warning comes first: the
+// description is not for the call that the user signs.
 function InnerPane({ call, state }: { call: Call; state: ClearSigning }) {
   const inner = call.inner
-  if (!inner) return null
+  if (!inner || !call.to) return null
   if (inner.delegatecall) return <DelegatecallNotice />
   if (!inner.call.to || inner.call.data === '0x') return null
+  const account = <span className="font-mono">{getAddress(call.to)}</span>
+  const target = <span className="font-mono">{getAddress(inner.call.to)}</span>
   if (!rendered(inner.call.display)) {
     return (
-      <Notice tone="amber">
-        This call makes the account run a transaction of its own, to{' '}
-        <span className="font-mono">{getAddress(inner.call.to)}</span>. Nothing describes that transaction either.{' '}
-        {inner.call.display && notRenderedText(inner.call.display, state)}
-      </Notice>
+      <AccountWarning title="The account that you call runs a transaction of its own">
+        Your call tells the account {account} to run a transaction to {target}. Nothing describes that transaction
+        either. {inner.call.display && notRenderedText(inner.call.display, state)}
+      </AccountWarning>
     )
   }
   return (
     <div className="flex flex-col gap-2">
-      <Notice tone="gray">
-        This call makes the account run a transaction of its own. The description below is for that transaction, to{' '}
-        <span className="font-mono">{getAddress(inner.call.to)}</span>.
-      </Notice>
+      <AccountWarning title="The description below is not for a transaction of your account">
+        Your call tells the account {account} to run a transaction of its own, to {target}. The description below is for
+        that transaction. The account {account} is its sender, and the assets that move are the assets of that account,
+        not of the account that signs.
+      </AccountWarning>
       <DisplayPane
         display={inner.call.display!}
         source={inner.call.source}
@@ -762,27 +738,7 @@ function CalldataBlock({ data }: { data: Hex }) {
   )
 }
 
-// A parameter that shows in full only on demand, because another view
-// shows what it holds.
-function FoldedValue({ value }: { value: string }) {
-  const [open, setOpen] = useState(false)
-  const size = /^0x([0-9a-fA-F]{2})*$/.test(value) ? `${(value.length - 2) / 2} bytes` : `${value.length} characters`
-  return (
-    <>
-      <span className="text-gray-500">{size} · the transaction below</span>
-      <button
-        onClick={() => setOpen((shown) => !shown)}
-        className="ml-2 text-gray-400 transition-colors hover:text-gray-600"
-      >
-        {open ? 'hide ▴' : 'show ▾'}
-      </button>
-      {open && <span className="block pt-1">{value}</span>}
-    </>
-  )
-}
-
-// `fold` is the index of a parameter that shows folded.
-function DecodedBlock({ decoded, fold }: { decoded: Decoded; fold?: number }) {
+function DecodedBlock({ decoded }: { decoded: Decoded }) {
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
       <dl className="divide-y divide-gray-200/70">
@@ -806,9 +762,7 @@ function DecodedBlock({ decoded, fold }: { decoded: Decoded; fold?: number }) {
             <dt className="text-gray-500">
               {param.name} <span className="text-gray-400">{param.type}</span>
             </dt>
-            <dd className="pt-0.5 break-all text-gray-800">
-              {index === fold ? <FoldedValue value={param.value} /> : param.value}
-            </dd>
+            <dd className="pt-0.5 break-all text-gray-800">{param.value}</dd>
           </div>
         ))}
       </dl>

@@ -27,7 +27,7 @@ function FieldRow({ field }: { field: MessageField }) {
         </dd>
       </div>
       {node.kind === 'value' && long && (
-        <p className="mt-1 max-h-60 overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-gray-800">
+        <p className="mt-1 max-h-28 overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-gray-800">
           {node.text}
         </p>
       )}
