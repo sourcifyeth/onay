@@ -77,7 +77,7 @@ function structHash(types: Types, name: string, value: unknown, path: string, ve
   const used = dependencies(types, name)
   for (const type of used) {
     for (const member of types[type]) {
-      const base = member.type.replace(/(\[[0-9]*\])+$/, '')
+      const base = elementType(member.type)
       if (!isAtomic(base) && !Object.hasOwn(types, base)) {
         throw new Unreadable(`${type}.${member.name} has the type ${member.type}, which EIP-712 does not define`)
       }
@@ -92,8 +92,22 @@ function structHash(types: Types, name: string, value: unknown, path: string, ve
 function dependencies(types: Types, name: string, found = new Set<string>()): Set<string> {
   if (found.has(name) || !Object.hasOwn(types, name)) return found
   found.add(name)
-  for (const member of types[name]) dependencies(types, member.type.replace(/(\[[0-9]*\])+$/, ''), found)
+  for (const member of types[name]) dependencies(types, elementType(member.type), found)
   return found
+}
+
+// A type without the array parts at its end: "Item[2][]" is "Item". An
+// array part holds only digits. The site gives the text, so the function
+// reads it in one pass.
+export function elementType(type: string): string {
+  let end = type.length
+  while (end > 0 && type[end - 1] === ']') {
+    let start = end - 2
+    while (start >= 0 && type[start] >= '0' && type[start] <= '9') start -= 1
+    if (start < 0 || type[start] !== '[') break
+    end = start
+  }
+  return type.slice(0, end)
 }
 
 // Bare uint and int are not EIP-712 types: ethers reads them as uint256

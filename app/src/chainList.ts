@@ -59,7 +59,7 @@ const explorers = (id: number) => ({
 export const DEFAULT_CHAINS: ChainConfig[] = [
   {
     id: 1,
-    name: 'Ethereum mainnet',
+    name: 'Ethereum Mainnet',
     mode: 'helios',
     executionRpc: 'https://eth.drpc.org',
     consensusRpc: 'https://ethereum-beacon-api.publicnode.com',

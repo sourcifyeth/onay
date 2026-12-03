@@ -116,6 +116,7 @@ test('the address: creator, creation transaction, name, reputation', () => {
     name: 'TetherToken',
     scam: false,
     isContract: true,
+    implementations: [],
   })
   assert.deepEqual(parseAddress(unseenAddress), {
     creator: null,
@@ -123,7 +124,21 @@ test('the address: creator, creation transaction, name, reputation', () => {
     name: null,
     scam: false,
     isContract: false,
+    implementations: [],
   })
+})
+
+test('the address of a proxy: the contracts that Blockscout names, each once, at most five', () => {
+  const target = (index: number) => ({ address_hash: `0x${String(index).repeat(40)}`, name: `Code ${index}` })
+  const { implementations } = parseAddress({
+    implementations: [target(1), target(1), { address: `0x${'A'.repeat(40)}` }, { name: 'no address' }, 7],
+  })
+  assert.deepEqual(implementations, [
+    { address: `0x${'1'.repeat(40)}`, name: 'Code 1' },
+    { address: `0x${'a'.repeat(40)}`, name: null },
+  ])
+  assert.equal(parseAddress({ implementations: [1, 2, 3, 4, 5, 6, 7].map(target) }).implementations.length, 5)
+  assert.deepEqual(parseAddress({ implementations: 'none' }).implementations, [])
 })
 
 test('the address: a scam mark, by the flag or by the reputation', () => {
@@ -223,7 +238,7 @@ test('each lookup: 404 of Blockscout is an unknown address, other errors give a 
   const notFound: Fetch = async () => answer(404, { message: 'Not found' })
   assert.deepEqual(await blockscoutAddress(API, USDT, notFound), {
     ok: true,
-    value: { creator: null, creationTransaction: null, name: null, scam: false, isContract: null },
+    value: { creator: null, creationTransaction: null, name: null, scam: false, isContract: null, implementations: [] },
     notFound: true,
   })
   assert.deepEqual(await blockscoutTokens(API, USDT, notFound), {

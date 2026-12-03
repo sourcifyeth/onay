@@ -120,7 +120,8 @@ export function dollars(amount: bigint, decimals: number, price: number): number
   const negative = amount < 0n
   const size = negative ? -amount : amount
   const scale = 10n ** BigInt(decimals)
-  // Six decimals of the token are enough for a dollar value.
-  const whole = Number(size / scale) + Number(((size % scale) * 1_000_000n) / scale) / 1_000_000
+  // The whole part and the part under one token apart, so that neither
+  // loses its digits: a pool token can cost billions of dollars.
+  const whole = Number(size / scale) + Number(size % scale) / Number(scale)
   return (negative ? -whole : whole) * price
 }

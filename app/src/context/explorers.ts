@@ -101,7 +101,8 @@ export function linkable(url: string): boolean {
 
 // What an explorer says about the source code of a contract.
 export type ExplorerStatus =
-  | { kind: 'verified'; name: string | null; partial: boolean }
+  // `compiler` is set when the explorer names the compiler version.
+  | { kind: 'verified'; name: string | null; partial: boolean; compiler?: string }
   | { kind: 'not verified' }
   // No answer that says either. `limited` is set when the explorer
   // refused for its rate limit.
@@ -129,6 +130,11 @@ export const record = (value: unknown): Record<string, unknown> | null =>
 
 const nameOf = (value: unknown) => (typeof value === 'string' && value.trim() !== '' ? value.trim().slice(0, 80) : null)
 
+const compilerOf = (value: unknown): { compiler?: string } => {
+  const compiler = nameOf(value)
+  return compiler ? { compiler } : {}
+}
+
 // The error texts of Etherscan, in short words. Etherscan answers each
 // error with HTTP 200, `status: "0"` and the text as the result.
 export function etherscanError(text: string): ExplorerStatus {
@@ -149,7 +155,9 @@ export function parseEtherscanAnswer(body: unknown): ExplorerStatus {
   if (answer.status !== '1' || !first || typeof first.SourceCode !== 'string') {
     return { kind: 'unknown', reason: 'an answer that does not read' }
   }
-  if (first.SourceCode !== '') return { kind: 'verified', name: nameOf(first.ContractName), partial: false }
+  if (first.SourceCode !== '') {
+    return { kind: 'verified', name: nameOf(first.ContractName), partial: false, ...compilerOf(first.CompilerVersion) }
+  }
   if (first.ABI === 'Contract source code not verified') return { kind: 'not verified' }
   return { kind: 'unknown', reason: 'an answer that does not read' }
 }
@@ -164,7 +172,7 @@ export function parseBlockscoutContract(body: unknown): ExplorerStatus {
   if (!answer) return { kind: 'unknown', reason: 'an answer that does not read' }
   if (answer.is_verified === true) {
     const partial = answer.is_partially_verified === true && answer.is_fully_verified !== true
-    return { kind: 'verified', name: nameOf(answer.name), partial }
+    return { kind: 'verified', name: nameOf(answer.name), partial, ...compilerOf(answer.compiler_version) }
   }
   if (answer.is_verified === false) return { kind: 'not verified' }
   if (

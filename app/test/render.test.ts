@@ -20,6 +20,7 @@ import {
   inputOf,
   reasonOf,
   render,
+  baseType,
   encodeType,
   rendered,
   typedDataPath,
@@ -518,4 +519,24 @@ test('an execTransaction of a Safe: the inner transaction renders as a call of t
   // Any other call has no inner transaction.
   const plain = await render(inputOf(request('eth_sendTransaction', [{ to: USDC, data: TRANSFER }])), options())
   assert.equal(plain.kind === 'transaction' && plain.call.inner, null)
+})
+
+test('baseType: a type without the array parts at its end', () => {
+  assert.equal(baseType('Item'), 'Item')
+  assert.equal(baseType('Item[]'), 'Item')
+  assert.equal(baseType('Item[2][]'), 'Item')
+  assert.equal(baseType('[]x'), '[]x')
+})
+
+test('encodeType: a type text or a chain of types from the site does not stop the page', () => {
+  // A pattern with a group in a loop takes hours for this text.
+  const started = Date.now()
+  const hostile = `${'[]'.repeat(5000)}x`
+  assert.equal(encodeType({ A: [{ name: 'a', type: hostile }] }, 'A'), `A(${hostile} a)`)
+  assert.ok(Date.now() - started < 1000)
+  // Each type names the next one. A function that calls itself has no room for this chain.
+  const chain: Record<string, { name: string; type: string }[]> = {}
+  for (let index = 0; index < 20000; index++) chain[`T${index}`] = [{ name: 'next', type: `T${index + 1}` }]
+  chain.T20000 = [{ name: 'end', type: 'uint256' }]
+  assert.equal(encodeType(chain, 'T0')?.startsWith('T0(T1 next)T1(T2 next)'), true)
 })

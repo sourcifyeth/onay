@@ -214,10 +214,18 @@ test('parseBlockscoutContract reads verified, partial, and no sources', () => {
     kind: 'verified',
     name: 'FiatTokenProxy',
     partial: true,
+    compiler: 'v0.4.24+commit.e67f0147',
   })
   assert.deepEqual(parseBlockscoutContract({ ...BLOCKSCOUT_VERIFIED, is_fully_verified: true }), {
     kind: 'verified',
     name: 'FiatTokenProxy',
+    partial: false,
+    compiler: 'v0.4.24+commit.e67f0147',
+  })
+  // An answer without a compiler version has no compiler field.
+  assert.deepEqual(parseBlockscoutContract({ is_verified: true, name: 'A' }), {
+    kind: 'verified',
+    name: 'A',
     partial: false,
   })
   assert.deepEqual(parseBlockscoutContract(BLOCKSCOUT_NO_SOURCES), { kind: 'not verified' })

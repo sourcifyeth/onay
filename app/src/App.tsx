@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import type { ConnectionInfo, SigningRequest, Snapshot } from './messages.ts'
-import { GatePage } from './GatePage.tsx'
+import { ReviewBoundary } from './review/ReviewBoundary.tsx'
+import { ReviewPage } from './review/ReviewPage.tsx'
 import { Legend } from './Legend.tsx'
 import { PasteCard } from './PasteCard.tsx'
 import { SettingsPage } from './SettingsPage.tsx'
@@ -182,6 +183,21 @@ export default function App() {
   const connected = snapshot?.connections.some((c) => c.pairingCode === null) ?? false
   const opened = requests.find((request) => requestKey(request) === openKey)
 
+  // The review has its own header and fills the window.
+  if (opened && !settings) {
+    return (
+      <OpenSettings.Provider value={(field) => setSettings({ field })}>
+        <ReviewBoundary key={openKey} onBack={() => setOpenKey(null)}>
+          <ReviewPage
+            request={opened}
+            onBack={() => setOpenKey(null)}
+            onSettings={() => setSettings({ field: null })}
+          />
+        </ReviewBoundary>
+      </OpenSettings.Provider>
+    )
+  }
+
   return (
     <main className="flex min-h-screen flex-col p-6 font-sans text-sm">
       <div className="flex items-baseline justify-between">
@@ -194,7 +210,7 @@ export default function App() {
             </span>
           )}
         </div>
-        {!opened && !settings && (
+        {!settings && (
           <button
             onClick={() => setSettings({ field: null })}
             className="font-mono text-xs text-gray-400 hover:text-gray-600"
@@ -217,10 +233,6 @@ export default function App() {
       {settings ? (
         // Back returns to the review that opened the settings, if any.
         <SettingsPage snapshot={snapshot} field={settings.field} onBack={() => setSettings(null)} />
-      ) : opened ? (
-        <OpenSettings.Provider value={(field) => setSettings({ field })}>
-          <GatePage key={openKey} request={opened} onBack={() => setOpenKey(null)} />
-        </OpenSettings.Provider>
       ) : (
         <>
           <UpdateNotice />

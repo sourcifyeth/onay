@@ -31,6 +31,9 @@ const deps: Deps = {
   now: () => performance.now(),
 }
 
+// The real gates of a chain, for a check outside the run of a request.
+export const gatesFor = deps.gatesFor
+
 export function requestKey(request: SigningRequest): string {
   return `${request.connection}:${request.id}`
 }

@@ -12,6 +12,7 @@ import type { Hex } from '../messages.ts'
 import {
   FEW_TRANSACTIONS,
   type BlockscoutAddress,
+  type ProxyTarget,
   type BlockscoutClaims,
   type FirstTransaction,
   type TransactionPage,
@@ -115,6 +116,9 @@ export type Profile = Activity & {
   address: Hex
   chainId: number
   name: Fact<string | null>
+  // The contracts whose code this one runs as a proxy. A claim of
+  // Blockscout. Empty: it sees no proxy.
+  implementations: Fact<ProxyTarget[]>
   deployment: Fact<Deployment>
   // Milliseconds since 1970.
   deployedAt: Fact<number>
@@ -562,6 +566,9 @@ export function buildProfile(reads: ProfileReads): Profile {
     address: reads.address,
     chainId: reads.chainId,
     name: fromLookup(blockscoutAddress, reads.done, 'Blockscout', (claim) => known(claim.name, false, 'Blockscout')),
+    implementations: fromLookup(blockscoutAddress, reads.done, 'Blockscout', (claim) =>
+      known(claim.implementations, false, 'Blockscout'),
+    ),
     deployment,
     deployedAt,
     deployer: deployerProfile,

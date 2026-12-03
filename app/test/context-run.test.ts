@@ -33,7 +33,7 @@ const NOW = Date.parse('2026-10-27T12:00:00Z')
 
 const MAINNET: ChainConfig = {
   id: 1,
-  name: 'Ethereum mainnet',
+  name: 'Ethereum Mainnet',
   mode: 'helios',
   executionRpc: 'https://rpc.example',
   etherscan: 'https://etherscan.io',

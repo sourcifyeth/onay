@@ -335,22 +335,33 @@ export async function render(input: Input, options: RenderOptions): Promise<Rend
   }
 }
 
+// A type without the array parts at its end: "Item[2][]" is "Item". The
+// site gives the text, so the function uses no pattern that can try
+// the same text many times.
+export function baseType(type: string): string {
+  const start = type.indexOf('[')
+  return start >= 0 && type.endsWith(']') ? type.slice(0, start) : type
+}
+
 // The EIP-712 encoding of a type, as the library computes it: the
 // primary type first, then the types it references, sorted by name.
 // Types that it does not reference are left out. Null if the primary
 // type is not in the types.
 export function encodeType(types: TypedData['types'], primary: string): string | null {
   if (!Object.hasOwn(types, primary)) return null
-  const referenced = new Set<string>()
-  const collect = (name: string) => {
-    if (referenced.has(name)) return
-    referenced.add(name)
+  const referenced = new Set<string>([primary])
+  // A list of the types to read, not a function that calls itself: the
+  // site gives the types, and a long chain of them must not end the page.
+  const open = [primary]
+  for (let name = open.pop(); name !== undefined; name = open.pop()) {
     for (const member of types[name]) {
-      const base = member.type.replace(/(\[.*?\])+$/, '')
-      if (Object.hasOwn(types, base)) collect(base)
+      const base = baseType(member.type)
+      if (Object.hasOwn(types, base) && !referenced.has(base)) {
+        referenced.add(base)
+        open.push(base)
+      }
     }
   }
-  collect(primary)
   referenced.delete(primary)
   return [primary, ...[...referenced].sort()]
     .map((name) => `${name}(${types[name].map((member) => `${member.type} ${member.name}`).join(',')})`)

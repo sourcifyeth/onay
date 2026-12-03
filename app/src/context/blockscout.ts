@@ -8,6 +8,13 @@ import type { Fetch, Log } from '../gates/gate.ts'
 import type { Hex } from '../messages.ts'
 import { fetchJson, record, type Lookup } from './explorers.ts'
 
+// A contract whose code a proxy runs, as Blockscout names it.
+export type ProxyTarget = { address: Hex; name: string | null }
+
+// A proxy with more targets than this is a diamond: the page lists the
+// first ones.
+export const MAX_PROXY_TARGETS = 5
+
 export type BlockscoutAddress = {
   creator: Hex | null
   creationTransaction: Hex | null
@@ -15,6 +22,8 @@ export type BlockscoutAddress = {
   // True when the instance marks the address as a scam.
   scam: boolean
   isContract: boolean | null
+  // Empty if Blockscout does not see a proxy.
+  implementations: ProxyTarget[]
 }
 
 export type TokenClaim = {
@@ -99,6 +108,18 @@ function asCount(value: unknown): number | null {
   return amount !== null && amount <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(amount) : null
 }
 
+function proxyTargets(value: unknown): ProxyTarget[] {
+  const targets: ProxyTarget[] = []
+  for (const item of Array.isArray(value) ? value : []) {
+    const entry = record(item)
+    const address = asAddress(entry?.address_hash ?? entry?.address)
+    if (!address || targets.some((target) => target.address === address)) continue
+    targets.push({ address, name: asText(entry?.name, 80) })
+    if (targets.length === MAX_PROXY_TARGETS) break
+  }
+  return targets
+}
+
 // A field with a bad value is left out, not the whole answer.
 export function parseAddress(body: unknown): BlockscoutAddress {
   const answer = record(body)
@@ -109,6 +130,7 @@ export function parseAddress(body: unknown): BlockscoutAddress {
     name: asText(answer.name, 80),
     scam: answer.is_scam === true || answer.reputation === 'scam',
     isContract: typeof answer.is_contract === 'boolean' ? answer.is_contract : null,
+    implementations: proxyTargets(answer.implementations),
   }
 }
 
@@ -118,6 +140,7 @@ const UNKNOWN_ADDRESS: BlockscoutAddress = {
   name: null,
   scam: false,
   isContract: null,
+  implementations: [],
 }
 
 // A token with a bad address or amount is skipped.

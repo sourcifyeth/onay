@@ -49,6 +49,7 @@ const blockscoutAddress = (change: Partial<BlockscoutAddress> = {}) => ({
     name: 'TetherToken',
     scam: false,
     isContract: true,
+    implementations: [],
     ...change,
   },
 })

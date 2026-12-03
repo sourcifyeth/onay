@@ -51,6 +51,9 @@ export type Found = {
   // The kind of proxy, if Sourcify detected one.
   proxyType: string | null
   implementations: Implementation[]
+  // When Sourcify verified the contract, in milliseconds since 1970.
+  // Null if the answer has no date that reads.
+  verifiedAt: number | null
 }
 
 const FIELDS = [
@@ -226,7 +229,15 @@ export function parseLookup(body: unknown): Found {
     stdJsonInput: { language: asString(stdJsonInput.language, 'stdJsonInput.language'), sources, settings },
     deployment: record.deployment == null ? null : parseDeployment(record.deployment),
     ...parseProxy(record.proxyResolution),
+    verifiedAt: parseDate(record.verifiedAt),
   }
+}
+
+// The date is a hint, so a malformed one does not fail the lookup.
+function parseDate(value: unknown): number | null {
+  if (typeof value !== 'string' || value.length > 40) return null
+  const time = Date.parse(value)
+  return Number.isNaN(time) ? null : time
 }
 
 // Absent or null when Sourcify did not look, or found no proxy. The
