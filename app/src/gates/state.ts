@@ -212,6 +212,13 @@ export class ChainStateManager implements StateManagerInterface {
     const id = `${address.toString()}:${slot}`
     const kept = this.origin.slots.get(id)
     if (kept !== undefined) return kept
+    // An address without an account has no storage. A light client cannot
+    // prove a slot of it.
+    if ((await this.chainAccount(address)) === null) {
+      const none = new Uint8Array(0)
+      this.origin.slots.set(id, none)
+      return none
+    }
     this.origin.reads.slots++
     const { read, block } = this.origin
     const value = asHex(await read('eth_getStorageAt', [address.toString(), slot, block]), 'eth_getStorageAt')
