@@ -151,3 +151,29 @@ export function loadChains(stored: string | null): ChainConfig[] {
   const custom = saved.filter((chain) => chain.custom && !DEFAULT_CHAINS.some((other) => other.id === chain.id))
   return [...builtIn, ...custom]
 }
+
+// The built-in settings of a chain, or undefined for a chain of the user.
+export function builtInChain(chain: ChainConfig): ChainConfig | undefined {
+  if (chain.custom) return undefined
+  return DEFAULT_CHAINS.find((other) => other.id === chain.id)
+}
+
+export type ResettableField = 'executionRpc' | 'consensusRpc' | (typeof EXPLORER_FIELDS)[number]
+
+// True if the field differs from the built-in setting. A field that is not
+// set means the built-in setting. A chain of the user gives false.
+export function differsFromBuiltIn(chain: ChainConfig, field: ResettableField): boolean {
+  const builtIn = builtInChain(chain)
+  if (!builtIn) return false
+  return (chain[field] ?? builtIn[field] ?? '') !== (builtIn[field] ?? '')
+}
+
+// The chain with the field set back to the built-in setting.
+export function resetField(chain: ChainConfig, field: ResettableField): ChainConfig {
+  const builtIn = builtInChain(chain)
+  if (!builtIn) return chain
+  const result = { ...chain }
+  if (builtIn[field] === undefined) delete result[field]
+  else result[field] = builtIn[field]
+  return result
+}

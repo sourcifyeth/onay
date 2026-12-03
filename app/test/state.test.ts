@@ -53,6 +53,20 @@ test('an address the chain does not know has no account', async () => {
   assert.equal(state.reads.accounts, 1)
 })
 
+test('an unknown address has no account also when the node gives hashes of zeros', async () => {
+  const zeros = `0x${'00'.repeat(32)}`
+  const read: ChainRead = async () => ({ nonce: '0x0', balance: '0x0', codeHash: zeros, storageHash: zeros })
+  assert.equal(await new ChainStateManager(read, 1).getAccount(B), undefined)
+})
+
+test('a slot of an unknown address is empty, and the chain is not asked for it', async () => {
+  const read = chain()
+  const state = new ChainStateManager(read, 1)
+  assert.equal((await state.getStorage(B, SLOT)).length, 0)
+  assert.ok(!read.calls.some((call) => call.startsWith('eth_getStorageAt')))
+  assert.equal(state.reads.slots, 0)
+})
+
 test('the code is read once, and remembered as the chain gave it', async () => {
   const read = chain()
   const state = new ChainStateManager(read, 1)
@@ -76,7 +90,7 @@ test('a storage slot comes without leading zeros, and is read once', async () =>
   const state = new ChainStateManager(read, 1)
   assert.equal(bytesToHex(await state.getStorage(A, SLOT)), '0x2a')
   assert.equal(bytesToHex(await state.getStorage(A, SLOT)), '0x2a')
-  assert.deepEqual(read.calls, [`eth_getStorageAt ${A} ${bytesToHex(SLOT)} 0x1`])
+  assert.deepEqual(read.calls, [`eth_getProof ${A}  0x1`, `eth_getStorageAt ${A} ${bytesToHex(SLOT)} 0x1`])
   assert.equal(state.reads.slots, 1)
   await assert.rejects(state.getStorage(A, hexToBytes('0x01')), /32 bytes/)
 })
@@ -113,7 +127,11 @@ test('an answer of another shape is refused', async () => {
   const state = new ChainStateManager(bad, 1)
   await assert.rejects(state.getAccount(A), /eth_getProof gave an unexpected answer/)
   await assert.rejects(state.getCode(A), /eth_getCode gave an unexpected answer/)
-  await assert.rejects(state.getStorage(A, SLOT), /eth_getStorageAt gave an unexpected answer/)
+  const badSlot: ChainRead = async (method, params) => (method === 'eth_getProof' ? chain()(method, params) : 42)
+  await assert.rejects(
+    new ChainStateManager(badSlot, 1).getStorage(A, SLOT),
+    /eth_getStorageAt gave an unexpected answer/,
+  )
 })
 
 test('the diff: each changed balance, nonce and slot, with the value of the chain', async () => {
