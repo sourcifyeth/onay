@@ -1,0 +1,395 @@
+{
+  "id": "lido-stake",
+  "order": 1,
+  "title": "Stake ETH with Lido",
+  "group": "Clear Signing, short to long",
+  "tags": [
+    "1 field",
+    "proxy"
+  ],
+  "purpose": "A short form. The token that comes in is not the token that goes out.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x0bdb66687b0e86f7add9c39529e451840cff9e13a522c435f584e2b250c467cc",
+    "block": 26548925,
+    "blockHash": "0x7986dc33174e7404b67b061bb60c3e9767264f8bf59a604e045b3f621fce663d",
+    "time": "2026-12-03T10:10:11.000Z",
+    "explorer": "https://etherscan.io/tx/0x0bdb66687b0e86f7add9c39529e451840cff9e13a522c435f584e2b250c467cc",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:43:10.503Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "stake.lido.fi",
+    "state": "known",
+    "icon": "https://stake.lido.fi/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x4C49d4Bd6a571827B4A556a0e1e3071DA6231B9D",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+    "value": "0.4491043 ETH",
+    "valueHex": "0x63b89fb3c99b800",
+    "calldata": "0xa1903eab0000000000000000000000004c49d4bd6a571827b4a556a0e1e3071da6231b9d",
+    "digest": "0xe3f3824582e1db644047c667f3a80341ec3ec0127c12e4d314594a3064d0df92"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "0.4491043",
+      "symbol": "ETH",
+      "usd": 690.52,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+    },
+    {
+      "sign": "+",
+      "amount": "0.44910429",
+      "symbol": "stETH",
+      "token": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+      "usd": 690.13,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84/logo.png",
+      "name": "Liquid staked Ether 2.0",
+      "lists": [
+        "CoinGecko"
+      ]
+    }
+  ],
+  "allowances": [],
+  "clearSigning": {
+    "intent": "Stake ETH",
+    "sentence": "Stake 0.4491043 ETH",
+    "owner": "Lido DAO",
+    "template": null,
+    "contractName": "stETH",
+    "fields": [
+      {
+        "label": "Amount",
+        "value": "0.4491043 ETH",
+        "format": "amount"
+      }
+    ]
+  },
+  "decoded": {
+    "selector": "0xa1903eab",
+    "signature": "submit(address _referral)",
+    "args": [
+      {
+        "name": "_referral",
+        "type": "address",
+        "value": "0x4C49d4Bd6a571827B4A556a0e1e3071DA6231B9D"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+    "name": "AppProxyUpgradeable",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "AppProxyUpgradeable.sol:AppProxyUpgradeable"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.4.24+commit.e67f0147"
+      ],
+      [
+        "Optimizer",
+        "on, 10000 runs"
+      ],
+      [
+        "EVM version",
+        "byzantium"
+      ]
+    ],
+    "interactions": 27944,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "17 December 2020",
+    "deployedBlock": 11473216,
+    "creationTx": "0x3feabd79e8549ad68d1827c074fa7123815c80206498946293d5373a160fd866",
+    "balance": "34,502.92 ETH",
+    "deployer": {
+      "address": "0x55Bc991b2edF3DDb4c520B222bE4F378418ff0fA",
+      "isContract": false,
+      "sent": 235,
+      "first": "17 December 2020",
+      "balance": "10.2136 ETH"
+    },
+    "proxy": {
+      "type": "AragonAppProxy",
+      "implementations": [
+        {
+          "address": "0x028271E30a695c0527A0C50cA30603feD004cDb0",
+          "name": "Lido",
+          "used": true
+        }
+      ]
+    }
+  },
+  "others": [
+    {
+      "name": "KernelProxy",
+      "address": "0xb8FFC3Cd6e7Cf5a098A1c92F48009765B24088Dc",
+      "verified": true,
+      "compiler": "0.4.24+commit.e67f0147"
+    },
+    {
+      "name": "Kernel",
+      "address": "0x2b33CF282f867A7FF693A66e11B0FcC5552e4425",
+      "verified": true,
+      "compiler": "0.4.24+commit.e67f0147"
+    },
+    {
+      "name": "Lido",
+      "address": "0x028271E30a695c0527A0C50cA30603feD004cDb0",
+      "verified": true,
+      "compiler": "0.4.24+commit.e67f0147"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0x705f4937a70614b25f5781927d9f9e4e103b8b7ab5393d6844da0aef5146cc59",
+    "code": [
+      {
+        "name": "Lido (proxy)",
+        "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+        "bytes": 1035
+      },
+      {
+        "name": "KernelProxy",
+        "address": "0xb8FFC3Cd6e7Cf5a098A1c92F48009765B24088Dc",
+        "bytes": 898
+      },
+      {
+        "name": "Kernel",
+        "address": "0x2b33CF282f867A7FF693A66e11B0FcC5552e4425",
+        "bytes": 12028
+      },
+      {
+        "name": "Lido",
+        "address": "0x028271E30a695c0527A0C50cA30603feD004cDb0",
+        "bytes": 23855
+      }
+    ],
+    "read": {
+      "accounts": 6,
+      "slots": 9
+    },
+    "changes": [
+      {
+        "name": "you",
+        "address": "0x4C49d4Bd6a571827B4A556a0e1e3071DA6231B9D",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "3.885613",
+            "to": "3.436509",
+            "delta": "− 0.4491043 ETH"
+          },
+          {
+            "label": "nonce",
+            "from": "28472",
+            "to": "28473"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "Lido (proxy)",
+        "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+        "implementation": {
+          "name": "Lido",
+          "address": "0x028271E30a695c0527A0C50cA30603feD004cDb0"
+        },
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "34,502.92",
+            "to": "34,503.37",
+            "delta": "+ 0.4491043 ETH"
+          }
+        ],
+        "slots": [
+          {
+            "slot": "0x6038150aecaa250d524370a0fdcdec13f2690e0723eaf277f41d7cae26b359e6",
+            "from": "0x00000000000000f49611ebaba9baff450000000000066a141d6076bbf542fa88",
+            "to": "0x00000000000000f49611ebaba9baff450000000000066a14225c34289df0f205"
+          },
+          {
+            "slot": "0x81a11fa1111afa59b50051f60ccf604a39d96acb484dc467ad8eadb4a63f0a5f",
+            "from": "0x000000000000001bc16d674ec8000000000000000000074e685368122ed77637",
+            "to": "0x000000000000001bc16d674ec8000000000000000000074e6e8ef20d6b712e37"
+          },
+          {
+            "slot": "0xa3678de4a579be090bed1177e0a24f77cc29d181ac22fd7688aca344d8938015",
+            "from": "0x00001fc3842bd1f071c000000000190000001980312ad1d906052e9601951ab4",
+            "to": "0x00001fc3842bd1f071c00000000019000000198b9a47d2858661369601951abd"
+          },
+          {
+            "slot": "0xb9b6c2140ed4d191c332f824b69a858aa25543efbffd93fc24558c9d289c7c86",
+            "from": "0x0000000000000000000000000000000000000000000000022527262a1ca2af87",
+            "to": "0x0000000000000000000000000000000000000000000000022a22e396c550a704"
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "Lido (proxy)",
+        "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+        "name": "Submitted",
+        "args": [
+          [
+            "sender",
+            "you"
+          ],
+          [
+            "amount",
+            "449104300000000000"
+          ],
+          [
+            "referral",
+            "you"
+          ]
+        ]
+      },
+      {
+        "contract": "Lido (proxy)",
+        "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "value",
+            "449104299999999999"
+          ]
+        ]
+      },
+      {
+        "contract": "Lido (proxy)",
+        "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+        "name": "TransferShares",
+        "args": [
+          [
+            "from",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "sharesValue",
+            "359088869690177405"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+        "name": "Lido (proxy)",
+        "selector": "0xa1903eab",
+        "value": "0.4491043 ETH"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0xb8FFC3Cd6e7Cf5a098A1c92F48009765B24088Dc",
+        "name": "KernelProxy",
+        "selector": "0xbe00bbd8"
+      },
+      {
+        "depth": 2,
+        "type": "delegatecall",
+        "address": "0x2b33CF282f867A7FF693A66e11B0FcC5552e4425",
+        "name": "Kernel",
+        "selector": "0xbe00bbd8"
+      },
+      {
+        "depth": 1,
+        "type": "delegatecall",
+        "address": "0x028271E30a695c0527A0C50cA30603feD004cDb0",
+        "name": "Lido",
+        "selector": "0xa1903eab",
+        "value": "0.4491043 ETH"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

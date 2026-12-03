@@ -1,0 +1,508 @@
+{
+  "rpc": "eth.drpc.org",
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0x4bb5…16a9",
+      "head is recent · block 26,549,775 · under 60 s old",
+      "eth_getCode 0x0000000000000068f116a894984e2db1123eb395 · 23981 bytes · merkle proof verified",
+      "creation transaction 0x926e…c6a0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "eth_getCode 0x1e0049783f008a0085193e00003d00cd54003c71 · 3190 bytes · read by the simulation",
+      "eth_getCode 0xbd3531da5cf5857e7cfaa92426877b022e612cf8 · 18878 bytes · read by the simulation",
+      "eth_getCode 0x0000a26b00c1f0df003000390027140000faa719 · 1250 bytes · read by the simulation",
+      "creation transaction 0x59ce…4be0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0xe632…81d4 · block 12,876,179 · block hash and receipts root verified",
+      "3/4 contracts verified"
+    ],
+    "simulation": [
+      "block 26,549,775 · header verified",
+      "call 0x0000000000000068f116a894984e2db1123eb395 · 0x00000000 · 2.01 ETH",
+      "  call 0x1e0049783f008a0085193e00003d00cd54003c71 · 0x4ce34aa2",
+      "    call 0xbd3531da5cf5857e7cfaa92426877b022e612cf8 · 0x23b872dd",
+      "  call 0x0000a26b00c1f0df003000390027140000faa719 · 0.0201 ETH",
+      "  call 0x52d1a431cf8b6811a987104fd4938f026319f6d1 · 1.9899 ETH",
+      "executed · 5 messages · 3 events",
+      "effects · 2 asset changes · 0 allowances · 7 probes",
+      "state read · 7 accounts · 14 storage slots · merkle proofs verified",
+      "call tree · 4 contracts"
+    ]
+  },
+  "site": {
+    "host": "opensea.io",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/opensea-seaport",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ],
+    "blockLists": []
+  },
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "2.01",
+      "symbol": "ETH",
+      "usd": 3034.39,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+    },
+    {
+      "sign": "+",
+      "amount": "#985",
+      "symbol": "PPG",
+      "name": "PudgyPenguins",
+      "token": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+      "nft": true,
+      "usd": null,
+      "icon": ""
+    }
+  ],
+  "allowanceAmounts": [],
+  "eventWarnings": [],
+  "decoded": {
+    "selector": "0x00000000",
+    "signature": "fulfillBasicOrder_efficient_6GL6yc((address considerationToken, uint256 considerationIdentifier, uint256 considerationAmount, address offerer, address zone, address offerToken, uint256 offerIdentifier, uint256 offerAmount, uint8 basicOrderType, uint256 startTime, uint256 endTime, bytes32 zoneHash, uint256 salt, bytes32 offererConduitKey, bytes32 fulfillerConduitKey, uint256 totalOriginalAdditionalRecipients, (uint256 amount, address recipient)[] additionalRecipients, bytes signature))",
+    "args": [
+      {
+        "name": "arg0.considerationToken",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "name": "arg0.considerationIdentifier",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "name": "arg0.considerationAmount",
+        "type": "uint256",
+        "value": "1989900000000000000"
+      },
+      {
+        "name": "arg0.offerer",
+        "type": "address",
+        "value": "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
+      },
+      {
+        "name": "arg0.zone",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "name": "arg0.offerToken",
+        "type": "address",
+        "value": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8"
+      },
+      {
+        "name": "arg0.offerIdentifier",
+        "type": "uint256",
+        "value": "985"
+      },
+      {
+        "name": "arg0.offerAmount",
+        "type": "uint256",
+        "value": "1"
+      },
+      {
+        "name": "arg0.basicOrderType",
+        "type": "uint8",
+        "value": "0"
+      },
+      {
+        "name": "arg0.startTime",
+        "type": "uint256",
+        "value": "1796302218"
+      },
+      {
+        "name": "arg0.endTime",
+        "type": "uint256",
+        "value": "1796388618"
+      },
+      {
+        "name": "arg0.zoneHash",
+        "type": "bytes32",
+        "value": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "name": "arg0.salt",
+        "type": "uint256",
+        "value": "27855337018906766782546881864045825683096516384821792734235839816322926017998"
+      },
+      {
+        "name": "arg0.offererConduitKey",
+        "type": "bytes32",
+        "value": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
+      },
+      {
+        "name": "arg0.fulfillerConduitKey",
+        "type": "bytes32",
+        "value": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
+      },
+      {
+        "name": "arg0.totalOriginalAdditionalRecipients",
+        "type": "uint256",
+        "value": "1"
+      },
+      {
+        "name": "arg0.additionalRecipients[0].amount",
+        "type": "uint256",
+        "value": "20100000000000000"
+      },
+      {
+        "name": "arg0.additionalRecipients[0].recipient",
+        "type": "address",
+        "value": "0x0000a26b00c1F0DF003000390027140000fAa719"
+      },
+      {
+        "name": "arg0.signature",
+        "type": "bytes",
+        "value": "0x4ab3b01513faa55491b26c128f6be70778721c08c056f034082ce6da7aadbbed73a9d4de1dca0d9d3d66c80464c08d995cbe4f25984e1d891b0990ef817b0fa71c"
+      }
+    ],
+    "more": 0,
+    "by": null
+  },
+  "trustedLists": [
+    "Clear Signing registry"
+  ],
+  "blockLists": [],
+  "contract": {
+    "name": "Seaport",
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "what": "partial match",
+        "url": "https://eth.blockscout.com/address/0x0000000000000068f116a894984e2db1123eb395?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x0000000000000068f116a894984e2db1123eb395#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 26 March 2025",
+        "url": "https://repo.sourcify.dev/1/0x0000000000000068F116a894984e2DB1123eB395"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "src/Seaport.sol:Seaport"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.8.24+commit.e11b9ed9"
+      ],
+      [
+        "Optimizer",
+        "on, 9999999 runs"
+      ],
+      [
+        "EVM version",
+        "cancun"
+      ]
+    ],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployerBlocks": [],
+    "deployed": "15 March 2024",
+    "deployedBlock": 19442152,
+    "creationTx": "0x926e958d5919f0089f47a353b0a8a211bd858abb20348261d41672d77fa7c6a0",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x939C8d89EBC11fA45e576215E2353673AD0bA18A",
+      "isContract": false,
+      "sent": "91",
+      "first": "30 January 2022",
+      "balance": "2.958337 ETH"
+    }
+  },
+  "others": [
+    {
+      "name": "Conduit",
+      "address": "0x1E0049783F008A0085193E00003D00cd54003c71",
+      "state": "verified",
+      "by": []
+    },
+    {
+      "name": "PudgyPenguins",
+      "address": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+      "state": "verified",
+      "by": []
+    },
+    {
+      "name": "PayableProxy",
+      "address": "0x0000a26b00c1F0DF003000390027140000fAa719",
+      "state": "remote",
+      "by": [
+        "Blockscout",
+        "Etherscan"
+      ]
+    }
+  ],
+  "details": {
+    "code": [
+      {
+        "name": "Seaport",
+        "address": "0x0000000000000068F116a894984e2DB1123eB395",
+        "bytes": 23981
+      },
+      {
+        "name": "Conduit",
+        "address": "0x1E0049783F008A0085193E00003D00cd54003c71",
+        "bytes": 3190
+      },
+      {
+        "name": "PudgyPenguins",
+        "address": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+        "bytes": 18878
+      },
+      {
+        "name": "PayableProxy",
+        "address": "0x0000a26b00c1F0DF003000390027140000fAa719",
+        "bytes": 1250
+      }
+    ],
+    "read": {
+      "accounts": 7,
+      "slots": 14
+    },
+    "changes": [
+      {
+        "name": "Seaport",
+        "address": "0x0000000000000068F116a894984e2DB1123eB395",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x928d636e6fded921398f4131784d96969dfce65b0cbf9d24088b0731639d6f9a",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0000000000000000000000000000010000000000000000000000000000010001",
+            "variables": []
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "PayableProxy",
+        "address": "0x0000a26b00c1F0DF003000390027140000fAa719",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "7.619038",
+            "to": "7.639138",
+            "delta": "+ 0.0201 ETH"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "account",
+        "address": "0x52d1a431cf8B6811A987104fD4938f026319f6d1",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "0.01774411",
+            "to": "2.007644",
+            "delta": "+ 1.9899 ETH"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "PudgyPenguins",
+        "address": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x5c301d39264e0f0600ff9e0fffbdd673cc65d3a8c53a8d99351766745a1949b2",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000002",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "variables": []
+          },
+          {
+            "slot": "0x851d3c1d0af6556e9819d38344efeb787d2aefb82e19b2489735b3a071376cb1",
+            "from": "0x00000000000000000000000000000000000000000000000000000000000003d9",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "variables": []
+          },
+          {
+            "slot": "0xc2faa4ee19ae63ec89bc04c4775f8719fa597c1574e200e735c651f2bcc98f61",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x00000000000000000000000000000000000000000000000000000000000003d9",
+            "variables": []
+          },
+          {
+            "slot": "0xd03fb2b840a87bb820acfa247ecf9d3f865e3c7d32971c7b48cea51ee3c2d742",
+            "from": "0x00000000000000000000000052d1a431cf8b6811a987104fd4938f026319f6d1",
+            "to": "0x000000000000000000000000e6ae6c02e1995e3a4adae798dd207ff03dc6d723",
+            "variables": []
+          },
+          {
+            "slot": "0xe488b0c427f1c8456a9a2c603bb64a46bbd6319f77e516a56a63bf12ee4981aa",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000001",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000000002",
+            "variables": []
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0xE6Ae6C02e1995E3a4aDaE798dD207ff03dC6D723",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "2.046989",
+            "to": "0.03698909",
+            "delta": "− 2.01 ETH"
+          },
+          {
+            "label": "nonce",
+            "from": "25",
+            "to": "26"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "Seaport",
+        "address": "0x0000000000000068F116a894984e2DB1123eB395",
+        "name": "OrderFulfilled",
+        "args": [
+          [
+            "orderHash",
+            "0xb702d0dc734b94dfef5312858612e40b4c2c5c4dd364762c43b07ff373378f43"
+          ],
+          [
+            "offerer",
+            "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
+          ],
+          [
+            "zone",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          [
+            "recipient",
+            "you"
+          ],
+          [
+            "offer",
+            "[{ itemType: 2, token: 0xBd3531dA5CF5857e7CfAA92426877b022e612cf8, identifier: 985, amount: 1 }]"
+          ],
+          [
+            "consideration",
+            "[{ itemType: 0, token: 0x0000000000000000000000000000000000000000, identifier: 0, amount: 1989900000000000000, recipient: 0x52d1a431cf8B6811A987104fD4938f026319f6d1 }, { itemType: 0, token: 0x0000000000000000000000000000000000000000, identifier: 0, amount: 20100000000000000, recipient: 0x0000a26b00c1F0DF003000390027140000fAa719 }]"
+          ]
+        ]
+      },
+      {
+        "contract": "PudgyPenguins",
+        "address": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+        "name": "Approval",
+        "args": [
+          [
+            "owner",
+            "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
+          ],
+          [
+            "approved",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          [
+            "tokenId",
+            "985"
+          ]
+        ]
+      },
+      {
+        "contract": "PudgyPenguins",
+        "address": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "tokenId",
+            "985"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x0000000000000068F116a894984e2DB1123eB395",
+        "name": "Seaport",
+        "selector": "0x00000000",
+        "value": "2.01 ETH"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x1E0049783F008A0085193E00003D00cd54003c71",
+        "name": "Conduit",
+        "selector": "0x4ce34aa2"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+        "name": "PudgyPenguins",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x0000a26b00c1F0DF003000390027140000fAa719",
+        "name": "PayableProxy",
+        "selector": "",
+        "value": "0.0201 ETH"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x52d1a431cf8B6811A987104fD4938f026319f6d1",
+        "name": "account",
+        "selector": "",
+        "value": "1.9899 ETH"
+      }
+    ],
+    "moreCalls": 0
+  }
+}

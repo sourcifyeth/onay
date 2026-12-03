@@ -1,0 +1,516 @@
+{
+  "id": "uniswap-v2-swap",
+  "order": 3,
+  "title": "Swap on the Uniswap V2 router",
+  "group": "Clear Signing, short to long",
+  "tags": [
+    "4 fields"
+  ],
+  "purpose": "Four fields, one token out and one token in.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x89755dac6c94b5bbf6c9007941fa5a787ff87a07d1aec669c7d41624d6efc926",
+    "block": 26548785,
+    "blockHash": "0x50233ed23815612d1989cca08cbb53fc7e3e9e12cd8008544f383f7e5af43fd5",
+    "time": "2026-12-03T09:41:59.000Z",
+    "explorer": "https://etherscan.io/tx/0x89755dac6c94b5bbf6c9007941fa5a787ff87a07d1aec669c7d41624d6efc926",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:43:38.670Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.uniswap.org",
+    "state": "known",
+    "icon": "https://app.uniswap.org/favicon.png",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [
+    "Uniswap deployments"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0xb834bDe4252F78a6257431e634170352b1DA0228",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "value": "0.62496482 ETH",
+    "valueHex": "0x8ac5232b4e4eb00",
+    "calldata": "0x7ff36ab5000000000000000000000000000000000000000000000000000000003943a74d0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000b834bde4252f78a6257431e634170352b1da0228000000000000000000000000000000000000000000000000000000006b1139a30000000000000000000000000000000000000000000000000000000000000002000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7",
+    "digest": "0x26cdebd04be15d9bdc56572bc41a7c2585ddc5ff3e30a13a088944d53afa4cf1"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "0.62496482",
+      "symbol": "ETH",
+      "usd": 964.38,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+    },
+    {
+      "sign": "+",
+      "amount": "963.0933",
+      "symbol": "USDT",
+      "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "usd": 961.63,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xdAC17F958D2ee523a2206206994597C13D831ec7/logo.png",
+      "name": "Tether USD",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ]
+    }
+  ],
+  "allowances": [],
+  "clearSigning": {
+    "intent": "Swap",
+    "sentence": "Swap 0.6249648260344 ETH for at least 960.735053 USDT",
+    "owner": "Uniswap Labs",
+    "template": null,
+    "contractName": "Uniswap v2 Router 2",
+    "fields": [
+      {
+        "label": "Amount to Send",
+        "value": "0.6249648260344 ETH",
+        "format": "amount"
+      },
+      {
+        "label": "Minimum to Receive",
+        "value": "960.735053 USDT",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Recipient",
+        "value": "0xb834bDe4252F78a6257431e634170352b1DA0228",
+        "format": "addressName",
+        "warning": "Address name could not be resolved"
+      },
+      {
+        "label": "Deadline",
+        "value": "2026-12-03 09:42:59Z",
+        "format": "date"
+      }
+    ]
+  },
+  "decoded": {
+    "selector": "0x7ff36ab5",
+    "signature": "swapExactETHForTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline)",
+    "args": [
+      {
+        "name": "amountOutMin",
+        "type": "uint256",
+        "value": "960735053"
+      },
+      {
+        "name": "path[0]",
+        "type": "address",
+        "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+      },
+      {
+        "name": "path[1]",
+        "type": "address",
+        "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+      },
+      {
+        "name": "to",
+        "type": "address",
+        "value": "0xb834bDe4252F78a6257431e634170352b1DA0228"
+      },
+      {
+        "name": "deadline",
+        "type": "uint256",
+        "value": "1796290979"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "name": "UniswapV2Router02",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "UniswapV2Router02.sol:UniswapV2Router02"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.6.6+commit.6c089d02"
+      ],
+      [
+        "Optimizer",
+        "on, 999999 runs"
+      ],
+      [
+        "EVM version",
+        "istanbul"
+      ]
+    ],
+    "interactions": 0,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "5 June 2020",
+    "deployedBlock": 10207858,
+    "creationTx": "0x4fc1580e7f66c58b7c26881cce0aab9c3509afe6e507527f30566fbf8039bcd0",
+    "balance": "0.025 ETH",
+    "deployer": {
+      "address": "0x9C33eaCc2F50E39940D3AfaF2c7B8246B681A374",
+      "isContract": false,
+      "sent": 5,
+      "first": "4 May 2020",
+      "balance": "0.35331868 ETH"
+    },
+    "proxy": null
+  },
+  "others": [
+    {
+      "name": "UniswapV2Pair",
+      "address": "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852",
+      "verified": true,
+      "compiler": "0.5.16+commit.9c3226ce"
+    },
+    {
+      "name": "WETH9",
+      "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "verified": true,
+      "compiler": "0.4.19+commit.c4cbbb05"
+    },
+    {
+      "name": "TetherToken",
+      "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "verified": true,
+      "compiler": "0.4.18+commit.9cf6e910"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0x2730fbdac3caa03a2e0b66c81b45f92907e88e70099132220d44af225e7a6866",
+    "code": [
+      {
+        "name": "UniswapV2Router02",
+        "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+        "bytes": 21943
+      },
+      {
+        "name": "UniswapV2Pair",
+        "address": "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852",
+        "bytes": 11293
+      },
+      {
+        "name": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "bytes": 3124
+      },
+      {
+        "name": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "bytes": 11075
+      }
+    ],
+    "read": {
+      "accounts": 6,
+      "slots": 15
+    },
+    "changes": [
+      {
+        "name": "UniswapV2Pair",
+        "address": "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+            "from": "0x6b11395b000000000000000005441074927f0000000000cb07c0e6b8a0fa42cc",
+            "to": "0x6b11396700000000000000000543d70ceefc0000000000cb106d38eb55df2dcc"
+          },
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+            "from": "0x000000000000000000000000000000000000789cbabe4525fdcf258bb601d378",
+            "to": "0x000000000000000000000000000000000000789cbb0df25e595dc36d31fc7254"
+          },
+          {
+            "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+            "from": "0x0000000000000000000001faf6b1eb0414c2bf2da85579add3dcce96095977a7",
+            "to": "0x0000000000000000000001faf6b3b9afa0cda61e59180204a3a7e683fa09a7bf"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0xb834bDe4252F78a6257431e634170352b1DA0228",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "0.66699687",
+            "to": "0.04203204",
+            "delta": "− 0.62496482 ETH"
+          },
+          {
+            "label": "nonce",
+            "from": "2",
+            "to": "3"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "2,310,074.71",
+            "to": "2,310,075.34",
+            "delta": "+ 0.62496482 ETH"
+          }
+        ],
+        "slots": [
+          {
+            "slot": "0xaced72359d8708e95d2112ba70e71fa267967a5588d15e7c78c1904e0debe410",
+            "from": "0x0000000000000000000000000000000000000000000000cb07c0e6b8a0fa42cc",
+            "to": "0x0000000000000000000000000000000000000000000000cb106d38eb55df2dcc"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x45b1147656da4d940c556082f0e09e91e3d046c1c84468f8ead64d8fdc1c749a",
+            "from": "0x000000000000000000000000000000000000000000000000000005441074927f",
+            "to": "0x00000000000000000000000000000000000000000000000000000543d70ceefc"
+          },
+          {
+            "slot": "0x916f7665cc4372acecdeb82bda41514b8d0e7aa64938aead6c620e2326999db8",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x000000000000000000000000000000000000000000000000000000003967a383"
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "Deposit",
+        "args": [
+          [
+            "dst",
+            "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          ],
+          [
+            "wad",
+            "624964826034400000"
+          ]
+        ]
+      },
+      {
+        "contract": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "Transfer",
+        "args": [
+          [
+            "src",
+            "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          ],
+          [
+            "dst",
+            "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852"
+          ],
+          [
+            "wad",
+            "624964826034400000"
+          ]
+        ]
+      },
+      {
+        "contract": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "value",
+            "963093379"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852",
+        "name": "Sync",
+        "args": [
+          [
+            "reserve0",
+            "3745872711823516446156"
+          ],
+          [
+            "reserve1",
+            "5788928896764"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852",
+        "name": "Swap",
+        "args": [
+          [
+            "sender",
+            "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          ],
+          [
+            "amount0In",
+            "624964826034400000"
+          ],
+          [
+            "amount1In",
+            "0"
+          ],
+          [
+            "amount0Out",
+            "0"
+          ],
+          [
+            "amount1Out",
+            "963093379"
+          ],
+          [
+            "to",
+            "you"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+        "name": "UniswapV2Router02",
+        "selector": "0x7ff36ab5",
+        "value": "0.62496482 ETH"
+      },
+      {
+        "depth": 1,
+        "type": "staticcall",
+        "address": "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852",
+        "name": "UniswapV2Pair",
+        "selector": "0x0902f1ac"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "WETH9",
+        "selector": "0xd0e30db0",
+        "value": "0.62496482 ETH"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "WETH9",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x0d4a11d5EEaaC28EC3F61d100daF4d40471f1852",
+        "name": "UniswapV2Pair",
+        "selector": "0x022c0d9f"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "WETH9",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0x70a08231"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

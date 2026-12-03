@@ -1,0 +1,116 @@
+{
+  "rpc": "eth.drpc.org",
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0xb624…2d81",
+      "head is recent · block 26,550,407 · under 60 s old",
+      "eth_getCode 0x000000000022d473030f116ddee9f6b43ac78ba3 · 9152 bytes · merkle proof verified",
+      "creation transaction 0xf2f1…d377 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "1/1 contracts verified"
+    ],
+    "simulation": [
+      "not simulated · a signature · what it allows on chain later is not simulated"
+    ]
+  },
+  "site": {
+    "host": "app.uniswap.org",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/uniswap-v3",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "Safe",
+        "what": "list of Safe Apps"
+      }
+    ],
+    "blockLists": []
+  },
+  "trustedLists": [
+    "Uniswap deployments",
+    "Clear Signing registry"
+  ],
+  "blockLists": [],
+  "contract": {
+    "name": "Permit2",
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "what": "partial match",
+        "url": "https://eth.blockscout.com/address/0x000000000022d473030f116ddee9f6b43ac78ba3?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x000000000022d473030f116ddee9f6b43ac78ba3#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0x000000000022D473030F116dDEE9F6B43aC78BA3"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "src/Permit2.sol:Permit2"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.8.17+commit.8df45f5f"
+      ],
+      [
+        "Optimizer",
+        "on, 1000000 runs"
+      ],
+      [
+        "EVM version",
+        "london"
+      ]
+    ],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployerBlocks": [],
+    "deployed": "17 November 2022",
+    "deployedBlock": 15986406,
+    "creationTx": "0xf2f1fe96c16ee674bb7fcee166be52465a418927d124f5f1d231b36eae65d377",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0xD32Ff78579352cA78f416120A9f68b65c410871b",
+      "isContract": false,
+      "sent": "6",
+      "first": "17 November 2022",
+      "balance": "0.0453103 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "code": [
+      {
+        "name": "Permit2",
+        "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "bytes": 9152
+      }
+    ]
+  }
+}

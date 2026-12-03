@@ -1,0 +1,26 @@
+{
+  "rpc": null,
+  "logs": {
+    "chain": [],
+    "simulation": []
+  },
+  "site": {
+    "host": "opensea.io",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/opensea-seaport",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ],
+    "blockLists": []
+  },
+  "details": {
+    "code": []
+  }
+}

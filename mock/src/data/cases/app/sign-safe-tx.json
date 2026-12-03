@@ -1,0 +1,103 @@
+{
+  "rpc": "eth.drpc.org",
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0xae20…1404",
+      "head is recent · block 26,549,012 · under 60 s old",
+      "eth_getCode 0xa7466ab98bcc9a6dac2de6972a6a09551916e79a · 171 bytes · merkle proof verified",
+      "0/1 contracts verified"
+    ],
+    "simulation": [
+      "not simulated · a signature · what it allows on chain later is not simulated"
+    ]
+  },
+  "site": {
+    "host": "app.safe.global",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/safe",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      }
+    ],
+    "blockLists": []
+  },
+  "trustedLists": [],
+  "blockLists": [],
+  "contract": {
+    "name": "SafeProxy",
+    "proxy": {
+      "type": null,
+      "implementations": [
+        {
+          "address": "0x41675C099F32341bf84BFc5382aF534df5C7461a",
+          "name": "Safe",
+          "used": false
+        }
+      ]
+    },
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0xa7466ab98bcc9a6dac2de6972a6a09551916e79a?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xa7466ab98bcc9a6dac2de6972a6a09551916e79a#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": false,
+        "url": "https://repo.sourcify.dev/1/0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "SafeProxy"
+      ],
+      [
+        "Compiler",
+        "v0.7.6+commit.7338295f"
+      ]
+    ],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployerBlocks": [],
+    "deployed": "24 August 2026",
+    "deployedBlock": 25823781,
+    "creationTx": "0xb1cb9494a59c8e78471989c59ef90c87db0aa3f4a051284ee0ee0a3bc6c55a55",
+    "balance": "77.5797 ETH",
+    "deployer": {
+      "address": "0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67",
+      "isContract": true,
+      "sent": null,
+      "first": "9 June 2023",
+      "balance": "0 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "code": [
+      {
+        "name": "SafeProxy",
+        "address": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+        "bytes": 171
+      }
+    ]
+  }
+}

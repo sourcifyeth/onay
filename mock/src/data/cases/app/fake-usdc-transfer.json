@@ -1,0 +1,151 @@
+{
+  "rpc": "eth.drpc.org",
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0x9a29…3450",
+      "head is recent · block 26,539,536 · under 60 s old",
+      "eth_getCode 0x44d280a4cf39ce417a7c2b36695f95c6d80e5a57 · 1227 bytes · merkle proof verified",
+      "0/1 contracts verified"
+    ],
+    "simulation": [
+      "block 26,539,536 · header verified",
+      "call 0x44d280a4cf39ce417a7c2b36695f95c6d80e5a57 · 0xa9059cbb",
+      "executed · 1 message · 1 event",
+      "effects · 0 asset changes · 0 allowances · 1 event without a balance change · 5 probes",
+      "state read · 2 accounts · 4 storage slots · merkle proofs verified",
+      "call tree · 1 contract"
+    ]
+  },
+  "site": {
+    "host": "app.safe.global",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/safe",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      }
+    ],
+    "blockLists": []
+  },
+  "changes": [],
+  "allowanceAmounts": [],
+  "eventWarnings": [
+    {
+      "title": "An event says that you send 696 USDC, but your balance does not change",
+      "contract": "0x44d2…5a57",
+      "unverified": true
+    }
+  ],
+  "decoded": null,
+  "trustedLists": [],
+  "blockLists": [],
+  "contract": {
+    "name": "USD Coin",
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": false,
+        "url": "https://eth.blockscout.com/address/0x44d280a4cf39ce417a7c2b36695f95c6d80e5a57?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": false,
+        "url": "https://etherscan.io/address/0x44d280a4cf39ce417a7c2b36695f95c6d80e5a57#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": false,
+        "url": "https://repo.sourcify.dev/1/0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57"
+      }
+    ],
+    "source": [],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployerBlocks": [],
+    "deployed": "10 November 2026",
+    "deployedBlock": 26387680,
+    "creationTx": "0xb7bde3978ca99765e04dcad9b1da8d75555c7f2bab01974e105d99988c4ec5c6",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x82ce4e89b1f15d8b8519aAaf41E5d615DcbEeb6B",
+      "isContract": false,
+      "sent": "43,187",
+      "first": "8 November 2026",
+      "balance": "0.00001525 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "code": [
+      {
+        "name": "USD Coin",
+        "address": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+        "bytes": 1227
+      }
+    ],
+    "read": {
+      "accounts": 2,
+      "slots": 4
+    },
+    "changes": [
+      {
+        "name": "you",
+        "address": "0x3b81e87B5Ff2B45b9E6A1E84F6de5D33c747Dc93",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "2",
+            "to": "3"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "USD Coin",
+        "address": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "you"
+          ],
+          [
+            "to",
+            "0x075FB0c28315288cF4DAad5E0BfF6eddCE9C94b1"
+          ],
+          [
+            "value",
+            "696000000"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+        "name": "USD Coin",
+        "selector": "0xa9059cbb"
+      }
+    ],
+    "moreCalls": 0
+  }
+}

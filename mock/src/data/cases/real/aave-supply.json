@@ -1,0 +1,658 @@
+{
+  "id": "aave-supply",
+  "order": 4,
+  "title": "Supply to Aave V3",
+  "group": "Clear Signing, short to long",
+  "tags": [
+    "2 fields",
+    "proxy"
+  ],
+  "purpose": "A short form on a proxy contract. A receipt token comes in.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0xd4c435626c5a1ee7d7863d29aa2ee5474a5a6fe6268bf1a3d6031da5c5075907",
+    "block": 26548984,
+    "blockHash": "0xcb453a396e43cf6e8a3c1519d662a70691adc204b7df43a0968d4a996b06c540",
+    "time": "2026-12-03T10:22:11.000Z",
+    "explorer": "https://etherscan.io/tx/0xd4c435626c5a1ee7d7863d29aa2ee5474a5a6fe6268bf1a3d6031da5c5075907",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:43:44.723Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.aave.com",
+    "state": "known",
+    "icon": "https://app.aave.com/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x1b2642e3e880381cD159759Ac5A264Fa19f5f69A",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0x617ba0370000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c59900000000000000000000000000000000000000000000000000000000000c35000000000000000000000000001b2642e3e880381cd159759ac5a264fa19f5f69a0000000000000000000000000000000000000000000000000000000000000000",
+    "digest": "0x93cc4073af510eec2664ed521772c3d23a4aef4a54a2bba25966adada21d0a5f"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "0.008",
+      "symbol": "WBTC",
+      "token": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+      "usd": 428.32,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599/logo.png",
+      "name": "Wrapped BTC",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ]
+    },
+    {
+      "sign": "+",
+      "amount": "0.00800009",
+      "symbol": "aEthWBTC",
+      "token": "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8",
+      "usd": 428.33,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8/logo.png",
+      "name": "Aave Ethereum WBTC",
+      "lists": [
+        "CoinGecko"
+      ]
+    }
+  ],
+  "allowances": [],
+  "clearSigning": {
+    "intent": "Supply",
+    "sentence": null,
+    "owner": "Aave DAO",
+    "template": null,
+    "contractName": "PoolInstance",
+    "fields": [
+      {
+        "label": "Amount to supply",
+        "value": "0.008 WBTC",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Collateral recipient",
+        "value": "0x1b2642e3e880381cD159759Ac5A264Fa19f5f69A",
+        "format": "addressName",
+        "warning": "Address name could not be resolved"
+      }
+    ]
+  },
+  "decoded": {
+    "selector": "0x617ba037",
+    "signature": "supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)",
+    "args": [
+      {
+        "name": "asset",
+        "type": "address",
+        "value": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "value": "800000"
+      },
+      {
+        "name": "onBehalfOf",
+        "type": "address",
+        "value": "0x1b2642e3e880381cD159759Ac5A264Fa19f5f69A"
+      },
+      {
+        "name": "referralCode",
+        "type": "uint16",
+        "value": "0"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+    "name": "InitializableImmutableAdminUpgradeabilityProxy",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "exact match, since 18 May 2025",
+        "url": "https://repo.sourcify.dev/1/0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "@aave/core-v3/contracts/protocol/libraries/aave-upgradeability/InitializableImmutableAdminUpgradeabilityProxy.sol:InitializableImmutableAdminUpgradeabilityProxy"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.8.10+commit.fc410830"
+      ],
+      [
+        "Optimizer",
+        "on, 100000 runs"
+      ],
+      [
+        "EVM version",
+        "berlin"
+      ]
+    ],
+    "interactions": 13,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "29 December 2022",
+    "deployedBlock": 16291127,
+    "creationTx": "0xf2089a3c2a24f512214691c5a51dd57d1a5545758486360f3a1e24547723525d",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0xb90594ea5128a8178e132286DC2B7fBaC7d7266c",
+      "isContract": false,
+      "sent": 77,
+      "first": "12 December 2022",
+      "balance": "0.36937829 ETH"
+    },
+    "proxy": {
+      "type": "EIP1967Proxy",
+      "implementations": [
+        {
+          "address": "0x4295Fe69b3e978Eb511e4558B4407AD871612fCb",
+          "name": "PoolInstance",
+          "used": true
+        }
+      ]
+    }
+  },
+  "others": [
+    {
+      "name": "PoolInstance",
+      "address": "0x4295Fe69b3e978Eb511e4558B4407AD871612fCb",
+      "verified": true,
+      "compiler": "0.8.27+commit.40a35a09"
+    },
+    {
+      "name": "SupplyLogic",
+      "address": "0x584C7d8c4cb05304FE5Ac7fbc97f20A10Fb07564",
+      "verified": true,
+      "compiler": "0.8.27+commit.40a35a09"
+    },
+    {
+      "name": "VariableDebtTokenInstance (proxy)",
+      "address": "0x40aAbEf1aa8f0eEc637E0E7d92fbfFB2F26A8b7B",
+      "verified": true,
+      "compiler": "0.8.10+commit.fc410830"
+    },
+    {
+      "name": "VariableDebtTokenInstance",
+      "address": "0xb27C52c7f84819e3157993489741cB60786aE330",
+      "verified": true,
+      "compiler": "0.8.27+commit.40a35a09"
+    },
+    {
+      "name": "ATokenInstance (proxy)",
+      "address": "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8",
+      "verified": true,
+      "compiler": "0.8.10+commit.fc410830"
+    },
+    {
+      "name": "ATokenInstance",
+      "address": "0xadC45Df3cf1584624C97338BEF33363BF5b97AdA",
+      "verified": true,
+      "compiler": "0.8.27+commit.40a35a09"
+    },
+    {
+      "name": "DefaultReserveInterestRateStrategyV2",
+      "address": "0x9ec6F08190DeA04A54f8Afc53Db96134e5E3FdFB",
+      "verified": true,
+      "compiler": "0.8.20+commit.a1b79de6"
+    },
+    {
+      "name": "WBTC",
+      "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+      "verified": true,
+      "compiler": "0.4.24+commit.e67f0147"
+    },
+    {
+      "name": "RewardsController (proxy)",
+      "address": "0x8164Cc65827dcFe994AB23944CBC90e0aa80bFcb",
+      "verified": true,
+      "compiler": "0.8.10+commit.fc410830"
+    },
+    {
+      "name": "RewardsController",
+      "address": "0xE7B67F44eA304DD7f6d215b13686637ff64CD2B2",
+      "verified": true,
+      "compiler": "0.8.10+commit.fc410830"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0x327f6ed9c2bec60d4298a231656fe7176214c4c690abca171a679ad2084fe646",
+    "code": [
+      {
+        "name": "PoolInstance (proxy)",
+        "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+        "bytes": 2400
+      },
+      {
+        "name": "PoolInstance",
+        "address": "0x4295Fe69b3e978Eb511e4558B4407AD871612fCb",
+        "bytes": 21814
+      },
+      {
+        "name": "SupplyLogic",
+        "address": "0x584C7d8c4cb05304FE5Ac7fbc97f20A10Fb07564",
+        "bytes": 10302
+      },
+      {
+        "name": "VariableDebtTokenInstance (proxy)",
+        "address": "0x40aAbEf1aa8f0eEc637E0E7d92fbfFB2F26A8b7B",
+        "bytes": 2400
+      },
+      {
+        "name": "VariableDebtTokenInstance",
+        "address": "0xb27C52c7f84819e3157993489741cB60786aE330",
+        "bytes": 7198
+      },
+      {
+        "name": "ATokenInstance (proxy)",
+        "address": "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8",
+        "bytes": 2400
+      },
+      {
+        "name": "ATokenInstance",
+        "address": "0xadC45Df3cf1584624C97338BEF33363BF5b97AdA",
+        "bytes": 10477
+      },
+      {
+        "name": "DefaultReserveInterestRateStrategyV2",
+        "address": "0x9ec6F08190DeA04A54f8Afc53Db96134e5E3FdFB",
+        "bytes": 4038
+      },
+      {
+        "name": "WBTC",
+        "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+        "bytes": 4582
+      },
+      {
+        "name": "RewardsController (proxy)",
+        "address": "0x8164Cc65827dcFe994AB23944CBC90e0aa80bFcb",
+        "bytes": 2400
+      },
+      {
+        "name": "RewardsController",
+        "address": "0xE7B67F44eA304DD7f6d215b13686637ff64CD2B2",
+        "bytes": 18645
+      }
+    ],
+    "read": {
+      "accounts": 13,
+      "slots": 21
+    },
+    "changes": [
+      {
+        "name": "you",
+        "address": "0x1b2642e3e880381cD159759Ac5A264Fa19f5f69A",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "63",
+            "to": "64"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "WBTC",
+        "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x27c2deffbb26b065ceaf72cfd8b35377673ecf69559365e86408d9dacce982ad",
+            "from": "0x00000000000000000000000000000000000000000000000000000000000c3500",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "slot": "0x5e28a61d6be15a2d05de6b26753e8283e60686ea4b3da0d40c3eec8c2dd881f8",
+            "from": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "to": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3caff"
+          },
+          {
+            "slot": "0xe1895f1d4a5bd2b3df7a639e575fcbd7de014b6c8ea7d177285000226e39db32",
+            "from": "0x000000000000000000000000000000000000000000000000000003479ab8216e",
+            "to": "0x000000000000000000000000000000000000000000000000000003479ac4566e"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "ATokenInstance (proxy)",
+        "address": "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8",
+        "implementation": {
+          "name": "ATokenInstance",
+          "address": "0xadC45Df3cf1584624C97338BEF33363BF5b97AdA"
+        },
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000036",
+            "from": "0x000000000000000000000000000000000000000000000000000003567e5e9cce",
+            "to": "0x000000000000000000000000000000000000000000000000000003567e6ac713"
+          },
+          {
+            "slot": "0x7f57355ec44c04a8819dea5c9ada205d147b46d2ed4c4e09465f1e2b322618d5",
+            "from": "0x00000000033e079909fda80f1981fb9100000000000000000000000000b14ab5",
+            "to": "0x00000000033e07c704604c511054ff6800000000000000000000000000bd74fa"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "PoolInstance (proxy)",
+        "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+        "implementation": {
+          "name": "PoolInstance",
+          "address": "0x4295Fe69b3e978Eb511e4558B4407AD871612fCb"
+        },
+        "values": [],
+        "slots": [
+          {
+            "slot": "0xd0684f4db7c2f2e52cb69cf1a0bfb094fb45c257ee5dcc06511d6d99da0411e6",
+            "from": "0x00000000000006efcc8f037ad8f4917e00000000033e07c70433dc83ee157f59",
+            "to": "0x00000000000006efcc70ae461f589ca600000000033e07c704604c511054ff68"
+          },
+          {
+            "slot": "0xd0684f4db7c2f2e52cb69cf1a0bfb094fb45c257ee5dcc06511d6d99da0411e7",
+            "from": "0x0000000000029b07cd5ae3b408578e250000000003524e838578c00d9c64797a",
+            "to": "0x0000000000029b07cb67fbf4d41121990000000003524e8396922477e11d30e5"
+          },
+          {
+            "slot": "0xd0684f4db7c2f2e52cb69cf1a0bfb094fb45c257ee5dcc06511d6d99da0411e8",
+            "from": "0x0000000000000000000002006b1142c700000000000000000000000000023c49",
+            "to": "0x0000000000000000000002006b1142d300000000000000000000000000023c49"
+          },
+          {
+            "slot": "0xd0684f4db7c2f2e52cb69cf1a0bfb094fb45c257ee5dcc06511d6d99da0411ed",
+            "from": "0x0000000000000000000003479aa98cb00000000000000000000000000015724c",
+            "to": "0x0000000000000000000003479ab5c1b000000000000000000000000000157279"
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "PoolInstance (proxy)",
+        "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+        "name": "ReserveDataUpdated",
+        "args": [
+          [
+            "reserve",
+            "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+          ],
+          [
+            "liquidityRate",
+            "32757702196831779855526"
+          ],
+          [
+            "stableBorrowRate",
+            "0"
+          ],
+          [
+            "variableBorrowRate",
+            "3149962228243110573449625"
+          ],
+          [
+            "liquidityIndex",
+            "1003445158062928855689396072"
+          ],
+          [
+            "variableBorrowIndex",
+            "1027957718631346836363620581"
+          ]
+        ]
+      },
+      {
+        "contract": "WBTC",
+        "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "you"
+          ],
+          [
+            "to",
+            "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8"
+          ],
+          [
+            "value",
+            "800000"
+          ]
+        ]
+      },
+      {
+        "contract": "ATokenInstance (proxy)",
+        "address": "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "value",
+            "800009"
+          ]
+        ]
+      },
+      {
+        "contract": "ATokenInstance (proxy)",
+        "address": "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8",
+        "name": "Mint",
+        "args": [
+          [
+            "caller",
+            "you"
+          ],
+          [
+            "onBehalfOf",
+            "you"
+          ],
+          [
+            "value",
+            "800009"
+          ],
+          [
+            "balanceIncrease",
+            "10"
+          ],
+          [
+            "index",
+            "1003445158062928855689396072"
+          ]
+        ]
+      },
+      {
+        "contract": "PoolInstance (proxy)",
+        "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+        "name": "Supply",
+        "args": [
+          [
+            "reserve",
+            "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+          ],
+          [
+            "user",
+            "you"
+          ],
+          [
+            "onBehalfOf",
+            "you"
+          ],
+          [
+            "amount",
+            "800000"
+          ],
+          [
+            "referralCode",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+        "name": "PoolInstance (proxy)",
+        "selector": "0x617ba037"
+      },
+      {
+        "depth": 1,
+        "type": "delegatecall",
+        "address": "0x4295Fe69b3e978Eb511e4558B4407AD871612fCb",
+        "name": "PoolInstance",
+        "selector": "0x617ba037"
+      },
+      {
+        "depth": 2,
+        "type": "delegatecall",
+        "address": "0x584C7d8c4cb05304FE5Ac7fbc97f20A10Fb07564",
+        "name": "SupplyLogic",
+        "selector": "0x66656e4e"
+      },
+      {
+        "depth": 3,
+        "type": "staticcall",
+        "address": "0x40aAbEf1aa8f0eEc637E0E7d92fbfFB2F26A8b7B",
+        "name": "VariableDebtTokenInstance (proxy)",
+        "selector": "0xb1bf962d"
+      },
+      {
+        "depth": 4,
+        "type": "delegatecall",
+        "address": "0xb27C52c7f84819e3157993489741cB60786aE330",
+        "name": "VariableDebtTokenInstance",
+        "selector": "0xb1bf962d"
+      },
+      {
+        "depth": 3,
+        "type": "staticcall",
+        "address": "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8",
+        "name": "ATokenInstance (proxy)",
+        "selector": "0xb1bf962d"
+      },
+      {
+        "depth": 4,
+        "type": "delegatecall",
+        "address": "0xadC45Df3cf1584624C97338BEF33363BF5b97AdA",
+        "name": "ATokenInstance",
+        "selector": "0xb1bf962d"
+      },
+      {
+        "depth": 3,
+        "type": "staticcall",
+        "address": "0x9ec6F08190DeA04A54f8Afc53Db96134e5E3FdFB",
+        "name": "DefaultReserveInterestRateStrategyV2",
+        "selector": "0xb90db31b"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+        "name": "WBTC",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0x5Ee5bf7ae06D1Be5997A1A72006FE6C607eC6DE8",
+        "name": "ATokenInstance (proxy)",
+        "selector": "0xb3f1c93d"
+      },
+      {
+        "depth": 4,
+        "type": "delegatecall",
+        "address": "0xadC45Df3cf1584624C97338BEF33363BF5b97AdA",
+        "name": "ATokenInstance",
+        "selector": "0xb3f1c93d"
+      },
+      {
+        "depth": 5,
+        "type": "call",
+        "address": "0x8164Cc65827dcFe994AB23944CBC90e0aa80bFcb",
+        "name": "RewardsController (proxy)",
+        "selector": "0x31873e2e"
+      },
+      {
+        "depth": 6,
+        "type": "delegatecall",
+        "address": "0xE7B67F44eA304DD7f6d215b13686637ff64CD2B2",
+        "name": "RewardsController",
+        "selector": "0x31873e2e"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

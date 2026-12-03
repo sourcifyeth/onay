@@ -1,0 +1,99 @@
+{
+  "id": "sign-message",
+  "order": 22,
+  "title": "Sign in to OpenSea",
+  "group": "Signatures",
+  "tags": [
+    "message",
+    "sign-in"
+  ],
+  "purpose": "A plain message, in the Sign-In with Ethereum form. It has no contract and no network.",
+  "source": {
+    "chainId": 1,
+    "txHash": null,
+    "block": 26549774,
+    "blockHash": "0x0e88498c21b8a5d246ee8b14e63073d58568a3ac0790ad1208ef556b192cb399",
+    "time": "2026-12-03T13:00:23.000Z",
+    "explorer": null,
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T15:32:27.986Z"
+  },
+  "handSet": [
+    "the whole message (a plain message is not on the chain; the text follows the Sign-In with Ethereum form, ERC-4361)",
+    "the site and its lists"
+  ],
+  "site": {
+    "host": "opensea.io",
+    "state": "known",
+    "icon": "https://opensea.io/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0xE6Ae6C02e1995E3a4aDaE798dD207ff03dC6D723",
+    "name": null
+  },
+  "request": {
+    "method": "personal_sign",
+    "to": null,
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0x6f70656e7365612e696f2077616e747320796f7520746f207369676e20696e207769746820796f757220457468657265756d206163636f756e743a0a3078453641653643303265313939354533613461446145373938644432303766663033644336443732330a0a436c69636b20746f207369676e20696e20616e642061636365707420746865204f70656e536561205465726d73206f662053657276696365202868747470733a2f2f6f70656e7365612e696f2f746f732920616e64205072697661637920506f6c696379202868747470733a2f2f6f70656e7365612e696f2f70726976616379292e0a0a5552493a2068747470733a2f2f6f70656e7365612e696f2f0a56657273696f6e3a20310a436861696e2049443a20310a4e6f6e63653a20386632633164376139623365346636300a4973737565642041743a20323032362d31322d30335431323a35383a31312e3030305a",
+    "digest": "0x0d07e92408c525ede1742aa49fb9bcca4efc0dde4b64622d73d8166f7e1e9168"
+  },
+  "signature": {
+    "form": "message",
+    "text": "opensea.io wants you to sign in with your Ethereum account:\n0xE6Ae6C02e1995E3a4aDaE798dD207ff03dC6D723\n\nClick to sign in and accept the OpenSea Terms of Service (https://opensea.io/tos) and Privacy Policy (https://opensea.io/privacy).\n\nURI: https://opensea.io/\nVersion: 1\nChain ID: 1\nNonce: 8f2c1d7a9b3e4f60\nIssued At: 2026-12-03T12:58:11.000Z",
+    "digest": "0x0d07e92408c525ede1742aa49fb9bcca4efc0dde4b64622d73d8166f7e1e9168",
+    "recognised": "Sign-In with Ethereum",
+    "signIn": {
+      "domain": "opensea.io",
+      "sameSite": true,
+      "sameAccount": true
+    },
+    "usedBy": null,
+    "order": null,
+    "safeTx": null
+  },
+  "reverted": null,
+  "changes": [],
+  "allowances": [],
+  "clearSigning": null,
+  "decoded": null,
+  "contract": null,
+  "others": [],
+  "details": {
+    "beaconRoot": "0x15856bbad61dc911150f4f7da32db199f0f3b045b6aa2c0a1bb911d919059991",
+    "code": [],
+    "read": {
+      "accounts": 1,
+      "slots": 0
+    },
+    "changes": [],
+    "events": [],
+    "moreEvents": 0,
+    "calls": [],
+    "moreCalls": 0
+  }
+}

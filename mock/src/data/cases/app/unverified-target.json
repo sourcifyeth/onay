@@ -1,0 +1,155 @@
+{
+  "rpc": "eth.drpc.org",
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0x322c…a694",
+      "head is recent · block 26,549,015 · under 60 s old",
+      "eth_getCode 0x10e1a2b624e14ac59426199e520320313a98b0be · 21746 bytes · merkle proof verified",
+      "0/1 contracts verified"
+    ],
+    "simulation": [
+      "block 26,549,015 · header verified",
+      "call 0x10e1a2b624e14ac59426199e520320313a98b0be · 0xacee8aab",
+      "executed · 1 message · 1 event",
+      "effects · 0 asset changes · 0 allowances · 2 probes",
+      "state read · 2 accounts · 4 storage slots · merkle proofs verified",
+      "call tree · 1 contract"
+    ]
+  },
+  "site": {
+    "host": "app.fastswap.xyz",
+    "state": "unknown",
+    "lists": [],
+    "blockLists": []
+  },
+  "changes": [],
+  "allowanceAmounts": [],
+  "eventWarnings": [],
+  "decoded": null,
+  "trustedLists": [],
+  "blockLists": [],
+  "contract": {
+    "name": null,
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": false,
+        "url": "https://eth.blockscout.com/address/0x10e1a2b624e14ac59426199e520320313a98b0be?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": false,
+        "url": "https://etherscan.io/address/0x10e1a2b624e14ac59426199e520320313a98b0be#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": false,
+        "url": "https://repo.sourcify.dev/1/0x10e1A2b624e14ac59426199E520320313a98b0bE"
+      }
+    ],
+    "source": [],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployerBlocks": [],
+    "deployed": "12 November 2026",
+    "deployedBlock": 26397678,
+    "creationTx": "0xfc74687d4395cd6da17b312bf91093a161a7896011820e80a93f79c80c023c9e",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0xFF67d7211d4837607D601e65F27B97622540c47f",
+      "isContract": false,
+      "sent": "8,640",
+      "first": "23 February 2026",
+      "balance": "0.91205757 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "code": [
+      {
+        "name": "Unknown contract",
+        "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+        "bytes": 21746
+      }
+    ],
+    "read": {
+      "accounts": 2,
+      "slots": 4
+    },
+    "changes": [
+      {
+        "name": "Unknown contract",
+        "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x7edcbfd13f488aa506084460af62070c2c56a0e4b660f321d2d0f3b89222c5ba",
+            "from": "0x000000000000000000000000000000000000000000000000000004e1c42320e9",
+            "to": "0x000000000000000000000000000000000000000000000000000004e005350a2d",
+            "variables": []
+          },
+          {
+            "slot": "0x7edcbfd13f488aa506084460af62070c2c56a0e4b660f321d2d0f3b89222c5bb",
+            "from": "0x00000000000007d0000000000000000006f05b59d3b200000000000001951b16",
+            "to": "0x00000000000007d0000000000000000006f05b59d3b200000000000001951b17",
+            "variables": []
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0x47667E5C897DfdE871b4833f4Ae7DEF39526E897",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "20176",
+            "to": "20177"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "Unknown contract",
+        "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+        "name": "no ABI",
+        "args": [
+          [
+            "topic0",
+            "0x9c0210b76059007a29793536185cabba646316ffba304182459b5e2b7c00b48b"
+          ],
+          [
+            "data",
+            "0x000000000000000000000000000000000000000000000000000004e005350a2d0000000000000000000000000000000000000000000000000000000001951b17"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+        "name": "Unknown contract",
+        "selector": "0xacee8aab"
+      }
+    ],
+    "moreCalls": 0
+  }
+}

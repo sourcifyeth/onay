@@ -1,0 +1,537 @@
+{
+  "id": "unverified-inner",
+  "order": 25,
+  "title": "Swap that buys a token with no verified source code",
+  "group": "Threats",
+  "tags": [
+    "4 fields",
+    "unverified inner contract"
+  ],
+  "purpose": "The router is trusted, but the transaction also runs token code that nobody can read.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0xb7d107875a929a3c1dc911aa88a410ef69cf0fad522bc3acfe58ea8f512ca9b5",
+    "block": 26547498,
+    "blockHash": "0x5e1e7da8aa5fde2c6f379efeb3ab6a11017b4147c2fb8fe02b10f5aeb2e625c1",
+    "time": "2026-12-03T05:24:11.000Z",
+    "explorer": "https://etherscan.io/tx/0xb7d107875a929a3c1dc911aa88a410ef69cf0fad522bc3acfe58ea8f512ca9b5",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:45:35.325Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.uniswap.org",
+    "state": "known",
+    "icon": "https://app.uniswap.org/favicon.png",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [
+    "Uniswap deployments"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0xfdb6d218197448441Cba17aE6E56944ff306C3c3",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "value": "0.1 ETH",
+    "valueHex": "0x16345785d8a0000",
+    "calldata": "0xb6f9de9500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000fdb6d218197448441cba17ae6e56944ff306c3c3000000000000000000000000000000000000000000000000000000006b10fcfb0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000089e4c24538e81604e9d927b1c1b3bf74566f41a1",
+    "digest": "0x9f5e255ed12a3d043e9800c21992a98972309e0e5024e90f95ad0b176519aa8e"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "0.1",
+      "symbol": "ETH",
+      "usd": 162.95,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+    },
+    {
+      "sign": "+",
+      "amount": "3,284,321.25",
+      "symbol": "PQC",
+      "token": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+      "usd": null,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x89E4c24538e81604e9d927B1c1b3bF74566f41A1/logo.png",
+      "name": "Post-Quantum Cryptography",
+      "lists": []
+    }
+  ],
+  "allowances": [],
+  "clearSigning": {
+    "intent": "Swap",
+    "sentence": "Swap 0.1 ETH for at least 0 PQC",
+    "owner": "Uniswap Labs",
+    "template": null,
+    "contractName": "Uniswap v2 Router 2",
+    "fields": [
+      {
+        "label": "Amount to Send",
+        "value": "0.1 ETH",
+        "format": "amount"
+      },
+      {
+        "label": "Minimum to Receive",
+        "value": "0 PQC",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Recipient",
+        "value": "0xfdb6d218197448441Cba17aE6E56944ff306C3c3",
+        "format": "addressName",
+        "warning": "Address name could not be resolved"
+      },
+      {
+        "label": "Deadline",
+        "value": "2026-12-03 05:24:11Z",
+        "format": "date"
+      }
+    ]
+  },
+  "decoded": {
+    "selector": "0xb6f9de95",
+    "signature": "swapExactETHForTokensSupportingFeeOnTransferTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline)",
+    "args": [
+      {
+        "name": "amountOutMin",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "name": "path[0]",
+        "type": "address",
+        "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+      },
+      {
+        "name": "path[1]",
+        "type": "address",
+        "value": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1"
+      },
+      {
+        "name": "to",
+        "type": "address",
+        "value": "0xfdb6d218197448441Cba17aE6E56944ff306C3c3"
+      },
+      {
+        "name": "deadline",
+        "type": "uint256",
+        "value": "1796275451"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "name": "UniswapV2Router02",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "UniswapV2Router02.sol:UniswapV2Router02"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.6.6+commit.6c089d02"
+      ],
+      [
+        "Optimizer",
+        "on, 999999 runs"
+      ],
+      [
+        "EVM version",
+        "istanbul"
+      ]
+    ],
+    "interactions": 8,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "5 June 2020",
+    "deployedBlock": 10207858,
+    "creationTx": "0x4fc1580e7f66c58b7c26881cce0aab9c3509afe6e507527f30566fbf8039bcd0",
+    "balance": "0.025 ETH",
+    "deployer": {
+      "address": "0x9C33eaCc2F50E39940D3AfaF2c7B8246B681A374",
+      "isContract": false,
+      "sent": 5,
+      "first": "4 May 2020",
+      "balance": "0.35331868 ETH"
+    },
+    "proxy": null
+  },
+  "others": [
+    {
+      "name": "WETH9",
+      "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "verified": true,
+      "compiler": "0.4.19+commit.c4cbbb05"
+    },
+    {
+      "name": "Unknown contract",
+      "address": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+      "verified": false,
+      "compiler": null
+    },
+    {
+      "name": "UniswapV2Pair",
+      "address": "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7",
+      "verified": true,
+      "compiler": "0.5.16+commit.9c3226ce"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0xfeacdbae0687cef38bc4426ef3744a297d4e5b41b9bd42f190936ddeb2538639",
+    "code": [
+      {
+        "name": "UniswapV2Router02",
+        "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+        "bytes": 21943
+      },
+      {
+        "name": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "bytes": 3124
+      },
+      {
+        "name": "Unknown contract",
+        "address": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+        "bytes": 7112
+      },
+      {
+        "name": "UniswapV2Pair",
+        "address": "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7",
+        "bytes": 11293
+      }
+    ],
+    "read": {
+      "accounts": 6,
+      "slots": 21
+    },
+    "changes": [
+      {
+        "name": "UniswapV2Pair",
+        "address": "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+            "from": "0x6b10fcfb0000000000004b309a4b511100000000000000000285c1a7d4b61612",
+            "to": "0x6b10fcfb0000000000004c93dfc3ae9b0000000000000000027a16953330c2f9"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "Unknown contract",
+        "address": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x000000000000000000000000000000000000000000000000000000000000000e",
+            "from": "0x000000000000000000000000000000000000000000000000000000000000001a",
+            "to": "0x000000000000000000000000000000000000000000000000000000000000001b"
+          },
+          {
+            "slot": "0xcbb804de2a283e39655f5c286a3506cc19587abe5638ddb7640bd6c03ee02351",
+            "from": "0x0000000000000000000000000000000000000000000000000285c1a7d4b61612",
+            "to": "0x000000000000000000000000000000000000000000000000027a16953330c2f9"
+          },
+          {
+            "slot": "0x8e97a12bf8b6e1bcbe6e63b9ec9baa4ff10a40b28f6930c2814f7812f4b698e0",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x000000000000000000000000000000000000000000000000000bab12a1855319"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "2,333,118.63",
+            "to": "2,333,118.73",
+            "delta": "+ 0.1 ETH"
+          }
+        ],
+        "slots": [
+          {
+            "slot": "0x8e207b8a6ae77ab5c54663b20a0b5b5e7432619d1072dfbd21d7ee9783543173",
+            "from": "0x0000000000000000000000000000000000000000000000004b309a4b51110000",
+            "to": "0x0000000000000000000000000000000000000000000000004c93dfc3ae9b0000"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0xfdb6d218197448441Cba17aE6E56944ff306C3c3",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "0.17808013",
+            "to": "0.07808013",
+            "delta": "− 0.1 ETH"
+          },
+          {
+            "label": "nonce",
+            "from": "29",
+            "to": "30"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "Deposit",
+        "args": [
+          [
+            "dst",
+            "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          ],
+          [
+            "wad",
+            "100000000000000000"
+          ]
+        ]
+      },
+      {
+        "contract": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "Transfer",
+        "args": [
+          [
+            "src",
+            "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          ],
+          [
+            "dst",
+            "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7"
+          ],
+          [
+            "wad",
+            "100000000000000000"
+          ]
+        ]
+      },
+      {
+        "contract": "Unknown contract",
+        "address": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "value",
+            "3284321251447577"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7",
+        "name": "Sync",
+        "args": [
+          [
+            "reserve0",
+            "178479965299327737"
+          ],
+          [
+            "reserve1",
+            "5518000000000000000"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7",
+        "name": "Swap",
+        "args": [
+          [
+            "sender",
+            "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          ],
+          [
+            "amount0In",
+            "0"
+          ],
+          [
+            "amount1In",
+            "100000000000000000"
+          ],
+          [
+            "amount0Out",
+            "3284321251447577"
+          ],
+          [
+            "amount1Out",
+            "0"
+          ],
+          [
+            "to",
+            "you"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+        "name": "UniswapV2Router02",
+        "selector": "0xb6f9de95",
+        "value": "0.1 ETH"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "WETH9",
+        "selector": "0xd0e30db0",
+        "value": "0.1 ETH"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "WETH9",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 1,
+        "type": "staticcall",
+        "address": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+        "name": "Unknown contract",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 1,
+        "type": "staticcall",
+        "address": "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7",
+        "name": "UniswapV2Pair",
+        "selector": "0x0902f1ac"
+      },
+      {
+        "depth": 1,
+        "type": "staticcall",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "WETH9",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7",
+        "name": "UniswapV2Pair",
+        "selector": "0x022c0d9f"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+        "name": "Unknown contract",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+        "name": "Unknown contract",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 3,
+        "type": "staticcall",
+        "address": "0x806587AF27FeB51DA0F90922cAFFAb1155c409A7",
+        "name": "UniswapV2Pair",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "WETH9",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 1,
+        "type": "staticcall",
+        "address": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1",
+        "name": "Unknown contract",
+        "selector": "0x70a08231"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

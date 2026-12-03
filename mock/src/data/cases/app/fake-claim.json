@@ -1,0 +1,191 @@
+{
+  "rpc": "eth.drpc.org",
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0x8c9f…2600",
+      "head is recent · block 17,026,942 · under 60 s old",
+      "eth_getCode 0x101ce0cedd142f199c9ef61739ae59b6611a0fc0 · 778 bytes · merkle proof verified",
+      "creation transaction 0xbdb8…f54f · block 16,834,458 · block hash and receipts root verified",
+      "1/1 contracts verified"
+    ],
+    "simulation": [
+      "block 17,026,942 · header verified",
+      "call 0x101ce0cedd142f199c9ef61739ae59b6611a0fc0 · 0xf472eedf · 0.013903 ETH",
+      "executed · 1 message · 0 events",
+      "effects · 1 asset change · 0 allowances · 2 probes",
+      "state read · 2 accounts · 0 storage slots · merkle proofs verified",
+      "call tree · 1 contract"
+    ]
+  },
+  "site": {
+    "host": "claim.airdrop20.click",
+    "state": "scam",
+    "lists": [],
+    "blockLists": [
+      {
+        "name": "MetaMask",
+        "what": "block list of sites"
+      },
+      {
+        "name": "ScamSniffer",
+        "what": "block list of sites"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "0.01390332",
+      "symbol": "ETH",
+      "usd": 26.58,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+    }
+  ],
+  "allowanceAmounts": [],
+  "eventWarnings": [],
+  "decoded": {
+    "selector": "0xf472eedf",
+    "signature": "SafeClaim()",
+    "args": [],
+    "more": 0,
+    "by": null
+  },
+  "trustedLists": [],
+  "blockLists": [
+    "ScamSniffer"
+  ],
+  "contract": {
+    "name": "ClaimAirdrops",
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "what": "partial match",
+        "url": "https://eth.blockscout.com/address/0x101ce0cedd142f199c9ef61739ae59b6611a0fc0?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x101ce0cedd142f199c9ef61739ae59b6611a0fc0#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 3 January 2026",
+        "url": "https://repo.sourcify.dev/1/0x101cE0cedD142f199C9Ef61739ae59b6611a0fC0"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "ClaimAirdrops.sol:ClaimAirdrops"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.4.26+commit.4563c3fc"
+      ],
+      [
+        "Optimizer",
+        "off"
+      ],
+      [
+        "EVM version",
+        "byzantium"
+      ]
+    ],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "phishing · suspected, on a block list",
+        "state": "bad"
+      }
+    ],
+    "deployerBlocks": [
+      "ScamSniffer reports the deployer of this contract: scam address."
+    ],
+    "deployed": "15 March 2023",
+    "deployedBlock": 16834458,
+    "creationTx": "0xbdb88c04ecfd0bab5dbd0a9fcc2c561f5cabf7cac9d4787982fe943910d4f54f",
+    "balance": "0.03097272 ETH",
+    "deployer": {
+      "address": "0x97B08c191a98Be172314234938300AfA9A035399",
+      "isContract": false,
+      "sent": "58",
+      "first": "9 March 2023",
+      "balance": "0.00038639 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "code": [
+      {
+        "name": "ClaimAirdrops",
+        "address": "0x101cE0cedD142f199C9Ef61739ae59b6611a0fC0",
+        "bytes": 778
+      }
+    ],
+    "read": {
+      "accounts": 2,
+      "slots": 0
+    },
+    "changes": [
+      {
+        "name": "ClaimAirdrops",
+        "address": "0x101cE0cedD142f199C9Ef61739ae59b6611a0fC0",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "0.03097272",
+            "to": "0.04487604",
+            "delta": "+ 0.01390332 ETH"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0x9E22cEE0F5134FfdF5CE31a22b22873E6A495a08",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "0.01974454",
+            "to": "0.00584121",
+            "delta": "− 0.01390332 ETH"
+          },
+          {
+            "label": "nonce",
+            "from": "4",
+            "to": "5"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x101cE0cedD142f199C9Ef61739ae59b6611a0fC0",
+        "name": "ClaimAirdrops",
+        "selector": "0xf472eedf",
+        "value": "0.01390332 ETH"
+      }
+    ],
+    "moreCalls": 0
+  }
+}

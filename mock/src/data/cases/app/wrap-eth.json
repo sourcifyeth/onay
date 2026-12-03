@@ -1,0 +1,229 @@
+{
+  "rpc": "eth.drpc.org",
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0xa5ce…2f97",
+      "head is recent · block 26,548,975 · under 60 s old",
+      "eth_getCode 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 · 3124 bytes · merkle proof verified",
+      "creation transaction 0xb953…2fa3 · block 4,719,568 · block hash and receipts root verified",
+      "1/1 contracts verified"
+    ],
+    "simulation": [
+      "block 26,548,975 · header verified",
+      "call 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 · 0xd0e30db0 · 9.9998 ETH",
+      "executed · 1 message · 1 event",
+      "effects · 2 asset changes · 0 allowances · 6 probes",
+      "state read · 2 accounts · 4 storage slots · merkle proofs verified",
+      "call tree · 1 contract"
+    ]
+  },
+  "site": {
+    "host": "app.uniswap.org",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/uniswap-v3",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "Safe",
+        "what": "list of Safe Apps"
+      }
+    ],
+    "blockLists": []
+  },
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "9.9998",
+      "symbol": "ETH",
+      "usd": 15314.71,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+    },
+    {
+      "sign": "+",
+      "amount": "9.9998",
+      "symbol": "WETH",
+      "name": "Wrapped Ether",
+      "token": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ],
+      "usd": 15324.33,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png"
+    }
+  ],
+  "allowanceAmounts": [],
+  "eventWarnings": [],
+  "decoded": {
+    "selector": "0xd0e30db0",
+    "signature": "deposit()",
+    "args": [],
+    "more": 0,
+    "by": null
+  },
+  "trustedLists": [
+    "PQ1 token list",
+    "Clear Signing registry",
+    "Uniswap Labs Default token list",
+    "CoinGecko token list"
+  ],
+  "blockLists": [],
+  "contract": {
+    "name": "WETH9",
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "what": "partial match",
+        "url": "https://eth.blockscout.com/address/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "WETH9.sol:WETH9"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.4.19+commit.c4cbbb05"
+      ],
+      [
+        "Optimizer",
+        "off"
+      ],
+      [
+        "EVM version",
+        "default"
+      ]
+    ],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployerBlocks": [],
+    "deployed": "12 December 2017",
+    "deployedBlock": 4719568,
+    "creationTx": "0xb95343413e459a0f97461812111254163ae53467855c0d73e0f1e7c5b8442fa3",
+    "balance": "2,305,731.5 ETH",
+    "deployer": {
+      "address": "0x4F26FfBe5F04ED43630fdC30A87638d53D0b0876",
+      "isContract": false,
+      "sent": "617",
+      "first": "22 May 2017",
+      "balance": "2.351959 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "code": [
+      {
+        "name": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "bytes": 3124
+      }
+    ],
+    "read": {
+      "accounts": 2,
+      "slots": 4
+    },
+    "changes": [
+      {
+        "name": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "2,305,731.5",
+            "to": "2,305,741.5",
+            "delta": "+ 9.9998 ETH"
+          }
+        ],
+        "slots": [
+          {
+            "slot": "0x7cddd9eca5d37aa4604478a5353487e08fd9ccfc87d1368a54785ff3a4cacbec",
+            "from": "0x0000000000000000000000000000000000000000000000023569b8dbd463605c",
+            "to": "0x000000000000000000000000000000000000000000000002c03025fa3d56e05c",
+            "variables": []
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0xE83F75907Fb4c575414FA6F5cfe8cef24Dc5870C",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "15.6173",
+            "to": "5.617544",
+            "delta": "− 9.9998 ETH"
+          },
+          {
+            "label": "nonce",
+            "from": "97696",
+            "to": "97697"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "WETH9",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "Deposit",
+        "args": [
+          [
+            "dst",
+            "you"
+          ],
+          [
+            "wad",
+            "9999800000000000000"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "name": "WETH9",
+        "selector": "0xd0e30db0",
+        "value": "9.9998 ETH"
+      }
+    ],
+    "moreCalls": 0
+  }
+}
