@@ -235,3 +235,8 @@ web page -> extension -> Chrome -> relay -> app
 ## User experience mock
 
 The `mock/` folder holds a clickable mock of the first release with fake data. It is live at [sourcifyeth.github.io/onay](https://sourcifyeth.github.io/onay/). To run it locally: `pnpm --filter mock dev`.
+
+The review page of the mock is `mock/swap.html`. It shows cases: real transactions from Ethereum mainnet, and signature requests that are rebuilt from the transaction that used the signature. Two scripts in `mock/tools/` keep it honest. Both read their keys from the environment (`DRPC_API_KEY`, `ETHERSCAN_API_KEY`, and `BLOCKSCOUT_PRO_API_KEY` for the first one), and both keep the answers of the network in a `.cache` folder.
+
+- `node mock/tools/cases/make.mjs [case id ...]` makes the data file of each case in `mock/src/data/cases/real/` from the chain and the public services. `mock/tools/cases/definitions.mjs` lists the cases.
+- `node mock/tools/compare/run.mjs [case id ...]` runs the page of the app on the request of each case, with the chain as it was at the block of the case, and compares the text of the page of the app with the text of the mock. It needs both dev servers (`pnpm --filter app dev` on port 1420, and `pnpm --filter mock dev --port 5199`), an archive RPC, and a headless Chromium with `playwright-core`, which are not packages of this repo (`PLAYWRIGHT_DIR`, `CHROME_BIN`). The texts, the screenshots and the differences go to `mock/tools/compare/.out/`. With `--adopt` it also writes the values that only a run of the app gives into `mock/src/data/cases/app/`, and the mock lays them over the case.
