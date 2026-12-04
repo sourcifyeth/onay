@@ -12,8 +12,8 @@
       "eth_getCode 0x58d97b57bb95320f9a05dc918aef65434969c2b2 · 141 bytes · read by the simulation",
       "eth_getCode 0x4364fd2371b6318159366abfa51f190df5c24852 · 14215 bytes · read by the simulation",
       "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
-      "creation transaction 0x1a8d…96e9 · block 21,157,386 · block hash and receipts root verified",
       "creation transaction 0x06f7…44bd · block 21,157,385 · block hash and receipts root verified",
+      "creation transaction 0x1a8d…96e9 · block 21,157,386 · block hash and receipts root verified",
       "4/5 contracts verified · 1 not verified on Sourcify"
     ],
     "simulation": [
@@ -34,6 +34,18 @@
       "effects · 2 asset changes · 0 allowances · 14 probes",
       "state read · 6 accounts · 27 storage slots · merkle proofs verified",
       "call tree · 5 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0x111111125421ca6dc452d289314280a0f8842a65 · 24294 bytes · merkle proof verified",
+      "sourcify · looking up 0x111111125421ca6dc452d289314280a0f8842a65",
+      "sourcify · AggregationRouterV6 · Solidity 0.8.23+commit.f704f362 · 1 file",
+      "sourcify · claims runtime exact match · creation exact match · not trusted, reproduced next",
+      "helios · creation transaction 0x044b…5f71 · block 19,212,918 · block hash and receipts root verified",
+      "solc · compiling AggregationRouterV6 · 0.8.23+commit.f704f362",
+      "solc · downloading solc-emscripten-wasm32-v0.8.23+commit.f704f362.js",
+      "solc · 0.8.23+commit.f704f362 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · exact match",
+      "sourcify · creation bytecode compare · exact match"
     ]
   },
   "site": {

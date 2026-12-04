@@ -25,6 +25,18 @@
       "effects · 2 asset changes · 0 allowances · 6 probes",
       "state read · 3 accounts · 9 storage slots · merkle proofs verified",
       "call tree · 4 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 · 1035 bytes · merkle proof verified",
+      "sourcify · looking up 0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+      "sourcify · AppProxyUpgradeable · Solidity 0.4.24+commit.e67f0147 · 1 file",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "sourcify · claims a AragonAppProxy proxy · implementation 0x028271e30a695c0527a0c50ca30603fed004cdb0 (Lido)",
+      "helios · creation transaction 0x3fea…d866 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "solc · compiling AppProxyUpgradeable · 0.4.24+commit.e67f0147",
+      "solc · downloading solc-emscripten-wasm32-v0.4.24+commit.e67f0147.js",
+      "solc · 0.4.24+commit.e67f0147 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {

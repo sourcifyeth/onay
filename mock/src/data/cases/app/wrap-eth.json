@@ -16,6 +16,18 @@
       "effects · 2 asset changes · 0 allowances · 6 probes",
       "state read · 2 accounts · 4 storage slots · merkle proofs verified",
       "call tree · 1 contract"
+    ],
+    "source": [
+      "helios · eth_getCode 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 · 3124 bytes · merkle proof verified",
+      "sourcify · looking up 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "sourcify · WETH9 · Solidity 0.4.19+commit.c4cbbb05 · 1 file",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0xb953…2fa3 · block 4,719,568 · block hash and receipts root verified",
+      "solc · compiling WETH9 · 0.4.19+commit.c4cbbb05",
+      "solc · downloading solc-emscripten-wasm32-v0.4.19+commit.c4cbbb05.js",
+      "solc · 0.4.19+commit.c4cbbb05 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs",
+      "sourcify · creation bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {

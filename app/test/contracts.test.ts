@@ -3,8 +3,10 @@ import { test } from 'node:test'
 
 import type { Hex } from '../src/messages.ts'
 import {
+  abiOf,
   add,
   addImplementation,
+  claimedBy,
   grow,
   initial,
   runVerdict,
@@ -17,6 +19,7 @@ import {
 } from '../src/gates/contracts.ts'
 import type { GateState } from '../src/gates/gate.ts'
 import type { Simulation, Touched } from '../src/gates/simulation.ts'
+import type { Found } from '../src/gates/sourcify.ts'
 import type { Verified } from '../src/gates/verify.ts'
 
 const A: Hex = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
@@ -272,4 +275,49 @@ test('runVerdict: a simulation that was skipped or failed flags a transaction, n
     reason: 'a signature · what it allows on chain later is not simulated',
   } as const
   assert.deepEqual(runVerdict([verifiedContract(A)], signature, false), { status: 'passed', notes: [] })
+})
+
+const FOUND = { name: 'Token', abi: [{ type: 'function', name: 'pause' }] } as unknown as Found
+const withClaim = (sourcify: Contract['sourcify'], claim?: Found | null): Contract => ({
+  address: A,
+  foundBy: 'request',
+  helios: waiting,
+  sourcify,
+  claim,
+})
+
+test('claimedBy: the answer of Sourcify while the check runs, then only what the check gives', () => {
+  assert.equal(claimedBy(withClaim(waiting, FOUND)), FOUND)
+  assert.equal(claimedBy(withClaim({ status: 'running' }, FOUND)), FOUND)
+  // No answer yet, and the answer that Sourcify has nothing.
+  assert.equal(claimedBy(withClaim(waiting)), null)
+  assert.equal(claimedBy(withClaim(waiting, null)), null)
+  const checked = { ...FOUND, name: 'Checked' }
+  assert.equal(claimedBy(withClaim({ status: 'passed', value: { ...verified, claim: checked } }, FOUND)), checked)
+  const differs = { status: 'failed', reason: 'differs', cause: { kind: 'not reproduced', claim: checked } } as const
+  assert.equal(claimedBy(withClaim(differs, FOUND)), checked)
+  // A check that failed for another reason, or was skipped, shows no claim.
+  assert.equal(claimedBy(withClaim({ status: 'failed', reason: 'HTTP 500' }, FOUND)), null)
+  assert.equal(claimedBy(withClaim({ status: 'skipped', reason: 'not a contract' }, FOUND)), null)
+})
+
+test('abiOf: the claimed ABI only while the check runs, the verified ABI after it', () => {
+  assert.deepEqual(abiOf(withClaim(waiting, FOUND)), { name: 'Token', abi: FOUND.abi, claim: FOUND, claimed: true })
+  assert.equal(abiOf(withClaim({ status: 'running' }, FOUND))?.claimed, true)
+  assert.equal(abiOf(withClaim(waiting)), null)
+  assert.equal(abiOf(withClaim(waiting, null)), null)
+  // Sourcify gave no ABI.
+  assert.equal(abiOf(withClaim(waiting, { ...FOUND, abi: null })), null)
+  const checked = { ...FOUND, name: 'Checked' }
+  const value = { ...verified, claim: checked, abi: [] }
+  assert.deepEqual(abiOf(withClaim({ status: 'passed', value }, FOUND)), {
+    name: 'Checked',
+    abi: [],
+    claim: checked,
+    claimed: false,
+  })
+  // The check ended without a result: the claimed ABI decodes nothing.
+  const differs = { status: 'failed', reason: 'differs', cause: { kind: 'not reproduced', claim: checked } } as const
+  assert.equal(abiOf(withClaim(differs, FOUND)), null)
+  assert.equal(abiOf(withClaim({ status: 'failed', reason: 'HTTP 500' }, FOUND)), null)
 })

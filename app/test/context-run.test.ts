@@ -12,6 +12,7 @@ import type { Verification } from '../src/gates/run.ts'
 import type { Hex } from '../src/messages.ts'
 import { RATE_LIMITED, type ExplorerStatus } from '../src/context/explorers.ts'
 import {
+  contextStep,
   changeAction,
   CLAIMS_TTL,
   ETHERSCAN_GAP,
@@ -888,4 +889,32 @@ test('a request that waits in the Blockscout queue starts no timer before it goe
   } finally {
     AbortSignal.timeout = timeout
   }
+})
+
+test('contextStep: a new text when the named contracts have code, when all have, and when the run ends', () => {
+  const running = (contracts: Contract[], simulation: Verification['simulation']): Verification => ({
+    ...verification(contracts),
+    simulation,
+    status: 'running',
+  })
+  const skipped = { status: 'skipped', reason: 'test' } as const
+  const compiling: Contract = { ...contract(A, '0x60'), sourcify: { status: 'running' } }
+  const unread = (address: Hex, foundBy: Contract['foundBy']): Contract => ({
+    ...contract(address, '0x60', foundBy),
+    helios: { status: 'running' },
+  })
+  // The code of a named contract is not read yet.
+  assert.equal(contextStep(running([unread(A, 'request')], { status: 'running' })), '')
+  assert.equal(contextStep(running([compiling, unread(B, 'request')], skipped)), '')
+  // The simulation and the compile of the source code do not hold the lookups.
+  assert.equal(contextStep(running([compiling], { status: 'running' })), A)
+  assert.equal(contextStep(running([compiling], { status: 'waiting' })), A)
+  // The simulation found a contract: its code is on the way, then it is there.
+  assert.equal(contextStep(running([compiling, unread(B, 'simulation')], skipped)), A)
+  assert.equal(contextStep(running([compiling, called(B)], skipped)), `${A},${B}`)
+  // A simulation that found nothing gives no new step.
+  assert.equal(contextStep(running([compiling], skipped)), A)
+  // A run that ended, also early, before the chain gate.
+  assert.equal(contextStep(verification([contract(A)])), 'ended')
+  assert.equal(contextStep({ ...running([unread(A, 'request')], { status: 'waiting' }), status: 'failed' }), 'ended')
 })

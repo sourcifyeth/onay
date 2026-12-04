@@ -55,23 +55,26 @@ export function useErrorNames(data: Hex | null, wanted: boolean): string[] | nul
 // The prices of some tokens. Null while they load, if the price source
 // is off, or if it has no answer. Nothing goes to the price source while
 // its switch is off.
-export function usePrices(chainId: number | null, tokens: Hex[]): Prices | null {
+// `asking` is true until DefiLlama answered or the request failed, so
+// that the page does not say "no price" before it knows.
+export function usePrices(chainId: number | null, tokens: Hex[]): { prices: Prices | null; asking: boolean } {
   const { prices: on } = useSyncExternalStore(contextSettingsStore.subscribe, contextSettingsStore.getSnapshot)
   const key = tokens.join(',')
-  const [state, setState] = useState<{ key: string; prices: Prices } | null>(null)
+  const [state, setState] = useState<{ key: string; prices: Prices | null } | null>(null)
   const wanted = on && chainId !== null && hasPrices(chainId) && tokens.length > 0
   useEffect(() => {
     if (!wanted || chainId === null) return
     let live = true
     cachedPrices(chainId, key.split(',') as Hex[]).then(
       (prices) => live && setState({ key, prices }),
-      () => live && setState(null),
+      () => live && setState({ key, prices: null }),
     )
     return () => {
       live = false
     }
   }, [wanted, chainId, key])
-  return wanted && state?.key === key ? state.prices : null
+  const answered = state?.key === key
+  return { prices: wanted && answered ? state.prices : null, asking: wanted && !answered }
 }
 
 // The token lists of the user: which list holds which token on this

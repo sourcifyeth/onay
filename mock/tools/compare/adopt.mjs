@@ -26,9 +26,10 @@ async function readReview(request) {
   const { checkSite } = await load('/src/review/site.ts')
   const { checksum } = await load('/src/review/words.ts')
 
-  const verification = verificationFor(request).getSnapshot()
-  const context = contextFor(request, verification).getSnapshot()
-  const clearSigning = verification.chain ? clearSigningFor(request, verification).getSnapshot() : null
+  const run = verificationFor(request)
+  const verification = run.getSnapshot()
+  const context = contextFor(request, run).getSnapshot()
+  const clearSigning = verification.chain ? clearSigningFor(request, run).getSnapshot() : null
   const { contracts, chain, chainId } = verification
   const simulation = verification.simulation.status === 'passed' ? verification.simulation.value : null
   const you = accountOf(request) ?? '0x0000000000000000000000000000000000000000'
@@ -170,6 +171,7 @@ async function readReview(request) {
 
   // ----- the contract of the request -----
   const named = contracts.find((item) => item.foundBy === 'request' && !item.implementationOf)
+  if (named) out.logs.source = contract.checkLines(verification.lines, named.address)
   const code = named?.helios.status === 'passed' ? named.helios.value.code : '0x'
   if (named && code !== '0x' && !code.startsWith('0xef0100')) {
     const target = contract.targetOf(named, verification, context, you)

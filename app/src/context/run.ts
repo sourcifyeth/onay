@@ -12,7 +12,7 @@ import type { CreationReader } from '../gates/creation.ts'
 import { errorText, type Fetch, type Log } from '../gates/gate.ts'
 import type { TimedLine, Verification } from '../gates/run.ts'
 import { delegateOf } from '../gates/simulation.ts'
-import { claimOf } from '../gates/sourcify.ts'
+import { claimedBy } from '../gates/contracts.ts'
 import type { Hex } from '../messages.ts'
 import {
   dayText,
@@ -222,6 +222,22 @@ function queueOf(gap: number, wait: (ms: number) => Promise<void>, stop?: AbortS
       }
     },
   }
+}
+
+// The step of the run that the lookups follow, as text. The lookups run
+// again when the text changes, so they wait neither for the simulation
+// nor for the compile of the source code. Empty until each contract
+// that the request names has its code. Then the named contracts, while
+// the simulation can still find more. Then all contracts. Then the end
+// of the run, which has the results of the source code checks.
+export function contextStep(verification: Verification): string {
+  if (verification.status !== 'running') return 'ended'
+  const waits = (status: string) => status === 'waiting' || status === 'running'
+  const { contracts, simulation } = verification
+  const named = contracts.filter((contract) => contract.foundBy === 'request')
+  if (named.some((contract) => waits(contract.helios.status))) return ''
+  const open = waits(simulation.status) || contracts.some((contract) => waits(contract.helios.status))
+  return (open ? named : contracts).map((contract) => contract.address).join(',')
 }
 
 // The contracts that the explorers know: an address with code. An
@@ -600,7 +616,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     const profileOf = async (address: Hex) => {
       const log = logFor(address)
       const contract = verification.contracts.find((item) => item.address === address)
-      const found = contract ? claimOf(contract.sourcify) : null
+      const found = contract ? claimedBy(contract) : null
       const passed = contract?.sourcify.status === 'passed' ? contract.sourcify.value : null
       const reads: ProfileReads = {
         address,

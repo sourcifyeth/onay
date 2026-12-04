@@ -36,12 +36,15 @@ export function ChangeColumn({
   sign,
   changes,
   asked,
+  asking = false,
   align = 'left',
 }: {
   title: string
   sign: ChangeView['sign']
   changes: ChangeView[]
   asked: string[]
+  // True while the prices are on the way.
+  asking?: boolean
   // The side of a row that the details of its token line up with.
   align?: 'left' | 'right'
 }) {
@@ -69,7 +72,15 @@ export function ChangeColumn({
               title={change.usd !== null ? PRICE_SOURCE : undefined}
               className="ml-auto shrink-0 text-sm leading-6 text-gray-500"
             >
-              {change.usd !== null ? `≈ ${dollarText(change.usd)}` : change.token.nft ? 'NFT' : 'no price'}
+              {change.usd !== null ? (
+                `≈ ${dollarText(change.usd)}`
+              ) : change.token.nft ? (
+                'NFT'
+              ) : asking ? (
+                <Spinner />
+              ) : (
+                'no price'
+              )}
             </span>
           </li>
         ))}
@@ -77,7 +88,7 @@ export function ChangeColumn({
       </ul>
       <p className="flex items-baseline justify-between border-t border-gray-200 pt-2.5 text-sm">
         <span className="text-gray-500">Total {title.toLowerCase()}</span>
-        <span className="font-semibold text-gray-900">{totalText(rows, dollarText)}</span>
+        <span className="font-semibold text-gray-900">{asking ? <Spinner /> : totalText(rows, dollarText)}</span>
       </p>
     </div>
   )
@@ -189,7 +200,7 @@ function Effect({
   verification: Verification
   sources: TokenSources & { asked: string[] }
 }) {
-  const prices = usePrices(sources.chainId, pricedTokens(effects))
+  const { prices, asking } = usePrices(sources.chainId, pricedTokens(effects))
   const changes = changesOf(effects, sources, prices)
   const allowances = allowancesOf(effects, sources)
   const facts = useAddressFacts(
@@ -231,8 +242,8 @@ function Effect({
         </p>
       ) : (
         <div className="grid gap-x-10 gap-y-5 @min-[620px]:grid-cols-2">
-          <ChangeColumn title="Out" sign="−" changes={changes} asked={sources.asked} />
-          <ChangeColumn title="In" sign="+" changes={changes} asked={sources.asked} align="right" />
+          <ChangeColumn title="Out" sign="−" changes={changes} asked={sources.asked} asking={asking} />
+          <ChangeColumn title="In" sign="+" changes={changes} asked={sources.asked} asking={asking} align="right" />
         </div>
       )}
       {allowances.length > 0 && (

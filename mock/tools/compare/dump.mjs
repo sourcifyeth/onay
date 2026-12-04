@@ -9,6 +9,27 @@ const clean = (text) =>
     .filter((line) => line !== '')
     .join('\n')
 
+// Two things in a log differ from run to run, and the walk takes them out on both pages. The checks
+// of the contracts run at the same time, so the order of their creation reads differs: each run of
+// such lines is sorted. And the compiler comes from the network or from the cache of the webview,
+// as it happens: the lines that say which are left out.
+const CREATION = 'creation transaction '
+const COMPILER = /^solc · (downloading |.* · (downloaded|from the cache) · )/
+function stable(all) {
+  const lines = all.filter((line) => !COMPILER.test(line))
+  const result = []
+  for (let at = 0; at < lines.length;) {
+    let end = at
+    while (end < lines.length && lines[end].startsWith(CREATION)) end++
+    if (end === at) result.push(lines[at++])
+    else {
+      result.push(...lines.slice(at, end).sort())
+      at = end
+    }
+  }
+  return result
+}
+
 /**
  * @param page the Playwright page
  * @param root a CSS selector for the window content: the element that holds the review
@@ -114,5 +135,5 @@ export async function dumpPage(page, root) {
     }
     await panels(section, title)
   }
-  return out.join('\n') + '\n'
+  return stable(out.join('\n').split('\n')).join('\n') + '\n'
 }

@@ -8,7 +8,8 @@ import { isFieldGroup, type DisplayModel, type Warning } from '@ethereum-sourcif
 import { Interface, type InterfaceAbi, type ParamType } from 'ethers'
 import { rendered, type Call, type DescriptorSource } from '../clear-signing/render.ts'
 import type { CallFields, Fields } from '../compare/fields.ts'
-import type { Contract } from '../gates/contracts.ts'
+import { abiOf, type Contract } from '../gates/contracts.ts'
+import type { Verification } from '../gates/run.ts'
 import type { Hex } from '../messages.ts'
 
 export type FieldView = {
@@ -158,11 +159,31 @@ export function argRows(abi: unknown[], data: Hex): ArgRows | null {
 }
 
 // The ABI that decoded a call: the one of the contract that `decodedBy`
-// names, from the verification on this machine.
+// names, from the verification on this machine. While that check runs,
+// it is the ABI that Sourcify gives.
 export function abiOfCall(call: Call, contracts: Contract[]): unknown[] | null {
   const address = call.decodedBy?.address
   const contract = contracts.find((item) => item.address === address)
-  return contract?.sourcify.status === 'passed' ? contract.sourcify.value.abi : null
+  return contract ? (abiOf(contract)?.abi ?? null) : null
+}
+
+// Where the ABI of a call that is not decoded stands while the run goes
+// on. 'pending': an ABI can still come, from the simulation, which finds
+// the code that runs as the contract, or from Sourcify, which did not
+// answer yet. 'claimed': Sourcify gave an ABI, it does not decode the
+// call, and the check of the source code still runs. 'final': nothing
+// more comes before the end of the run.
+export function abiState(call: Call, verification: Verification): 'pending' | 'claimed' | 'final' {
+  if (call.decoded || call.to === null || call.data === '0x' || verification.status !== 'running') return 'final'
+  const waits = (status: string) => status === 'waiting' || status === 'running'
+  if (waits(verification.simulation.status)) return 'pending'
+  const sources = verification.contracts.filter(
+    (contract) =>
+      (contract.address === call.to || contract.implementationOf === call.to) && waits(contract.sourcify.status),
+  )
+  // Null is the answer that Sourcify has nothing: no ABI comes.
+  if (sources.some((contract) => contract.claim === undefined || contract.claim?.abi === null)) return 'pending'
+  return sources.some((contract) => contract.claim) ? 'claimed' : 'final'
 }
 
 const hexOf = (value: bigint | null) => (value === null ? null : `0x${value.toString(16)}`)

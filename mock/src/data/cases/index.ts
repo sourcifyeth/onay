@@ -14,7 +14,7 @@ type Generated = Omit<RealCase, 'site' | 'others' | 'rpc' | 'eventWarnings'> & {
 /** the values of one run of the app */
 interface FromApp {
   rpc: string | null
-  logs: { chain: string[]; simulation: string[] }
+  logs: { chain: string[]; simulation: string[]; source?: string[] }
   site?: Site
   changes?: RealCase['changes']
   /** the amount of each allowance, in the order of the allowances of the case */

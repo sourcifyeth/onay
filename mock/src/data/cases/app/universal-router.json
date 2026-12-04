@@ -12,7 +12,8 @@
       "eth_getCode 0x163dc10445f9c5187c7ddf1c16c7a27c99d08001 · 1180 bytes · read by the simulation",
       "creation transaction 0x747e…8528 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0x384e…7acc · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "3/4 contracts verified · 1 not verified on Sourcify"
+      "creation transaction 0x384e…7acc · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "4/4 contracts verified"
     ],
     "simulation": [
       "block 26,548,979 · header verified",
@@ -31,6 +32,17 @@
       "effects · 2 asset changes · 0 allowances · 10 probes",
       "state read · 5 accounts · 6 storage slots · merkle proofs verified",
       "call tree · 4 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0x66a9893cc07d91d95644aedd05d03f95e1dba8af · 19499 bytes · merkle proof verified",
+      "sourcify · looking up 0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+      "sourcify · UniversalRouter · Solidity 0.8.26+commit.8a97fa7a · 93 files",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0x7e77…c6e0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "solc · compiling UniversalRouter · 0.8.26+commit.8a97fa7a",
+      "solc · downloading solc-emscripten-wasm32-v0.8.26+commit.8a97fa7a.js",
+      "solc · 0.8.26+commit.8a97fa7a · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {
@@ -174,11 +186,8 @@
     {
       "name": "Hook",
       "address": "0xfe0f9e3B2d1C0A8798428235CF9e0c63eEC76145",
-      "state": "remote",
-      "by": [
-        "Blockscout",
-        "Etherscan"
-      ]
+      "state": "verified",
+      "by": []
     },
     {
       "name": "Token",

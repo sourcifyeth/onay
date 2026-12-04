@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { UNKNOWN, type Simulation } from '../gates/simulation.ts'
 import type { Hex } from '../messages.ts'
 import { Address, ChainMark, Heading, Logs } from './ChainData.tsx'
-import { basisOf, chainStateOf, TONE_CLASS } from './chainState.ts'
+import { basisOf, TONE_CLASS } from './chainState.ts'
 import { remoteNameOf } from './contract.ts'
 import { useReview } from './context.ts'
 import { accountRows, callRows, changedContracts, eventViews } from './details.ts'
@@ -19,7 +19,8 @@ function Details({ simulation }: { simulation: Simulation }) {
   const { verification, context } = useReview()
   const { contracts } = verification
   const you = simulation.calls[0]?.call.from ?? UNKNOWN
-  const state = chainStateOf(verification)
+  // The simulation ran, so its reads ended well.
+  const tone = verification.chain?.mode === 'helios' ? 'proven' : 'warn'
   const block = simulation.header.number.toLocaleString('en-US')
   const remote = (address: Hex) => remoteNameOf(context, address)
   const accounts = accountRows(simulation, contracts, you, remote)
@@ -30,9 +31,9 @@ function Details({ simulation }: { simulation: Simulation }) {
   return (
     <div>
       <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <span className={`flex items-center gap-2 text-base font-semibold ${TONE_CLASS[state.tone]}`}>
+        <span className={`flex items-center gap-2 text-base font-semibold ${TONE_CLASS[tone]}`}>
           <span className="flex scale-110">
-            <ChainMark tone={state.tone} />
+            <ChainMark tone={tone} />
           </span>
           {basisOf(verification)}
         </span>

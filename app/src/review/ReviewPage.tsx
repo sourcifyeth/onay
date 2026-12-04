@@ -79,11 +79,11 @@ export function ReviewPage({
 }) {
   const store = verificationFor(request)
   const verification = useSyncExternalStore(store.subscribe, store.getSnapshot)
-  // Clear Signing and the lookups take the result of the run, so they
-  // start when the run ends.
+  // Clear Signing and the lookups follow the run. They do not wait for
+  // the compile of the source code.
   const done = verification.status !== 'running'
-  const clearStore = done && verification.chain ? clearSigningFor(request, verification) : NOTHING
-  const contextStore = done ? contextFor(request, verification) : NOTHING
+  const clearStore = verification.chain ? clearSigningFor(request, store) : NOTHING
+  const contextStore = contextFor(request, store) ?? NOTHING
   const clearSigning = useSyncExternalStore<ClearSigning | null>(clearStore.subscribe, clearStore.getSnapshot)
   const context = useSyncExternalStore<Context | null>(contextStore.subscribe, contextStore.getSnapshot)
   const review: Review = { request, verification, clearSigning, context }

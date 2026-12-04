@@ -9,10 +9,10 @@ import { ERC7730_NAME, type Hit } from '../context/lists.ts'
 import type { AccountProfile, Fact, GoPlusFact, Profile } from '../context/profile.ts'
 import type { Context, ExplorerRow } from '../context/run.ts'
 import { EXPLORER_NAMES } from '../context/explorers.ts'
-import type { Contract } from '../gates/contracts.ts'
+import { claimedBy, type Contract } from '../gates/contracts.ts'
 import type { Simulation } from '../gates/simulation.ts'
-import { claimOf, claimText, failureOf, type Found } from '../gates/sourcify.ts'
-import type { Verification } from '../gates/verification.ts'
+import { claimText, failureOf, type Found } from '../gates/sourcify.ts'
+import type { TimedLine, Verification } from '../gates/verification.ts'
 import type { Hex } from '../messages.ts'
 import { implementationsOf } from '../simulationCard.ts'
 import { amountText, checksum, dayText } from './words.ts'
@@ -77,14 +77,18 @@ function remoteOf(row: ExplorerRow): RemoteView {
 
 function sourcifyRemote(contract: Contract, chainId: number): RemoteView {
   const url = sourcifyLink(chainId, checksum(contract.address) as Hex)
-  const claim = claimOf(contract.sourcify)
+  const claim = claimedBy(contract)
   if (claim) {
     const match = claimText(claim.runtimeMatch ?? claim.creationMatch)
     const since = claim.verifiedAt === null ? '' : `, since ${dayText(claim.verifiedAt)}`
     return { name: 'Sourcify', state: 'verified', what: `${match}${since}`, url }
   }
   const { status } = contract.sourcify
-  if (status === 'waiting' || status === 'running') return { name: 'Sourcify', state: 'running', what: null, url }
+  if (status === 'waiting' || status === 'running') {
+    // Sourcify answered already that it has nothing.
+    if (contract.claim === null) return { name: 'Sourcify', state: 'not verified', what: null, url }
+    return { name: 'Sourcify', state: 'running', what: null, url }
+  }
   if (failureOf(contract.sourcify)?.kind === 'not verified') {
     return { name: 'Sourcify', state: 'not verified', what: null, url }
   }
@@ -95,7 +99,9 @@ function sourcifyRemote(contract: Contract, chainId: number): RemoteView {
 function sourceStateOf(contract: Contract, remote: RemoteView[]): SourceState {
   const { status } = contract.sourcify
   if (status === 'passed') return 'local'
-  if (status === 'waiting' || status === 'running') return 'compiling'
+  // Sourcify has nothing, so this machine has nothing to compile.
+  const nothing = contract.claim === null
+  if ((status === 'waiting' || status === 'running') && !nothing) return 'compiling'
   if (failureOf(contract.sourcify)?.kind === 'not reproduced') return 'differs'
   return remote.some((place) => place.state === 'verified') ? 'remote' : 'none'
 }
@@ -118,9 +124,12 @@ function factsOf(claim: Found): [string, string][] {
   ]
 }
 
+// The name in the source code of a contract: the one that this machine
+// verified, or the one that Sourcify claims while the check runs.
 const verifiedName = (address: Hex, contracts: Contract[]) => {
-  const state = contracts.find((contract) => contract.address === address)?.sourcify
-  return state?.status === 'passed' ? state.value.claim.name : null
+  const contract = contracts.find((item) => item.address === address)
+  if (!contract || contract.sourcify.status === 'failed' || contract.sourcify.status === 'skipped') return null
+  return claimedBy(contract)?.name ?? null
 }
 
 // The contracts whose code a proxy can run: the ones that Sourcify
@@ -184,10 +193,20 @@ export function remoteNameOf(context: Context | null, address: Hex): string | nu
   return profile?.name.state === 'known' ? profile.name.value : null
 }
 
+// The log of the check of one contract, as text: the read of its code,
+// the answer of Sourcify, the compiler, and the comparison. The read of
+// the code and the question to Sourcify run at the same time, so the
+// read of the code stands first for an order that does not change.
+export function checkLines(lines: TimedLine[], address: Hex): string[] {
+  const own = lines.filter((line) => line.address === address)
+  const isRead = (line: TimedLine) => line.text.startsWith('eth_getCode ')
+  return [...own.filter(isRead), ...own.filter((line) => !isRead(line))].map((line) => `${line.source} · ${line.text}`)
+}
+
 // The name of a contract for the page: the name of the source code that
 // this machine verified, else the name that a remote source claims.
 const nameOf = (contract: Contract, context: Context | null) =>
-  claimOf(contract.sourcify)?.name ?? remoteNameOf(context, contract.address)
+  claimedBy(contract)?.name ?? remoteNameOf(context, contract.address)
 
 export function targetOf(
   contract: Contract,
@@ -201,7 +220,7 @@ export function targetOf(
   // The order of the page: Blockscout, Etherscan, Sourcify.
   const explorers = [...rows].sort((a, b) => a.explorer.localeCompare(b.explorer)).map(remoteOf)
   const remote = [...explorers, sourcifyRemote(contract, chainId ?? 0)]
-  const claim = claimOf(contract.sourcify)
+  const claim = claimedBy(contract)
   const profile = context?.profiles[contract.address]
   const sorted = [...rows].sort((a, b) => a.explorer.localeCompare(b.explorer))
   const proxy = proxyOf(contract, claim, simulation, contracts, you, profile)

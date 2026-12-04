@@ -8,8 +8,10 @@ import type { Contract } from '../gates/contracts.ts'
 import { UNKNOWN } from '../gates/simulation.ts'
 import { WarningIcon } from '../Icons.tsx'
 import type { Hex } from '../messages.ts'
+import { Logs } from './ChainData.tsx'
 import {
   blockListsOf,
+  checkLines,
   deploymentOf,
   providersOf,
   targetOf,
@@ -23,7 +25,7 @@ import { PaneLink } from './Panel.tsx'
 import { usePanel } from './panelContext.ts'
 import { Alert, AlertMark, CheckMark, Fact, Hint, Negative, OutLink, Positive, Section, Spinner } from './parts.tsx'
 import { accountOf } from './request.ts'
-import { checksum, count, short } from './words.ts'
+import { checksum, short } from './words.ts'
 
 const OFAC = 'OFAC sanctions'
 
@@ -78,15 +80,17 @@ function SourceMark({ target }: { target: TargetView }) {
       </span>
     ) : (
       <span className="flex flex-wrap items-center gap-x-1.5 text-sm">
-        <Spinner />
-        <span className="text-gray-500">Compiling on this machine</span>
         {places.length > 0 && (
           <>
+            <CheckMark className="h-4 w-4 text-gray-400" />
+            <span className="font-medium text-gray-600">
+              Verified on {places.map((place) => place.name).join(' and ')}
+            </span>
             <span className="text-gray-300">·</span>
-            <CheckMark className="h-4 w-4 text-green-700" />
-            <span className="font-medium text-green-700">{count(places.length, 'remote source')}</span>
           </>
         )}
+        <Spinner />
+        <span className="text-gray-500">compiling on this machine</span>
       </span>
     )
   return (
@@ -148,102 +152,107 @@ function SourcePanel({ address }: { address: Hex }) {
   const target = targetOf(contract, verification, context, accountOf(request) ?? UNKNOWN)
   const implementations = [...(target.proxy?.implementations ?? [])].sort((a, b) => Number(b.used) - Number(a.used))
   return (
-    <dl>
-      <Fact label="This machine">
-        {target.source === 'local' ? (
-          <Positive>compiled the source code here, and the result is the code on the chain</Positive>
-        ) : target.source === 'compiling' ? (
-          <span className="flex items-center gap-2 text-gray-500">
-            <Spinner />
-            compiling the source code
-          </span>
-        ) : target.source === 'differs' ? (
-          <span className="flex items-start gap-2 text-light-coral-800">
-            <AlertMark className="mt-[3px] h-3.5 w-3.5 text-light-coral-600" />
-            <span className="min-w-0">
-              compiled the source code of Sourcify here, and the result is not the code on the chain
-              {target.sourceReason && <span className="block text-xs text-gray-600">{target.sourceReason}</span>}
-            </span>
-          </span>
-        ) : (
-          <Negative>no source code to compile</Negative>
-        )}
-      </Fact>
-      <Fact label="Remote sources">
-        {target.remote.map((place) =>
-          place.state === 'verified' ? (
-            <Positive key={place.name}>
-              <RemoteLink place={place} />
-              <span className="text-gray-500"> · {place.what ?? 'verified'}</span>
-            </Positive>
-          ) : place.state === 'running' ? (
-            <span key={place.name} className="flex items-center gap-2 py-0.5 text-gray-500">
+    <>
+      <dl>
+        <Fact label="This machine">
+          {target.source === 'local' ? (
+            <Positive>compiled the source code here, and the result is the code on the chain</Positive>
+          ) : target.source === 'compiling' ? (
+            <span className="flex items-center gap-2 text-gray-500">
               <Spinner />
-              <span>
-                <RemoteLink place={place} /> · asking
+              compiling the source code, to compare the result with the code on the chain
+            </span>
+          ) : target.source === 'differs' ? (
+            <span className="flex items-start gap-2 text-light-coral-800">
+              <AlertMark className="mt-[3px] h-3.5 w-3.5 text-light-coral-600" />
+              <span className="min-w-0">
+                compiled the source code of Sourcify here, and the result is not the code on the chain
+                {target.sourceReason && <span className="block text-xs text-gray-600">{target.sourceReason}</span>}
               </span>
             </span>
           ) : (
-            <Negative key={place.name}>
-              <RemoteLink place={place} /> ·{' '}
-              {place.state === 'not verified' ? 'not verified' : `unknown${place.what ? ` · ${place.what}` : ''}`}
-            </Negative>
-          ),
+            <Negative>no source code to compile</Negative>
+          )}
+        </Fact>
+        <Fact label="Remote sources">
+          {target.remote.map((place) =>
+            place.state === 'verified' ? (
+              <Positive key={place.name}>
+                <RemoteLink place={place} />
+                <span className="text-gray-500"> · {place.what ?? 'verified'}</span>
+              </Positive>
+            ) : place.state === 'running' ? (
+              <span key={place.name} className="flex items-center gap-2 py-0.5 text-gray-500">
+                <Spinner />
+                <span>
+                  <RemoteLink place={place} /> · asking
+                </span>
+              </span>
+            ) : (
+              <Negative key={place.name}>
+                <RemoteLink place={place} /> ·{' '}
+                {place.state === 'not verified' ? 'not verified' : `unknown${place.what ? ` · ${place.what}` : ''}`}
+              </Negative>
+            ),
+          )}
+        </Fact>
+        {target.proxy && (
+          <Fact label="Proxy for" sub={target.proxy.type ? `kind: ${target.proxy.type}` : undefined}>
+            {implementations.map((item) => (
+              <span key={item.address} className="block pb-2 last:pb-0">
+                <span className="flex flex-wrap items-center gap-x-2">
+                  <span className="font-medium">{item.name ?? 'Unknown contract'}</span>
+                  {item.used && (
+                    <span className="rounded bg-cerulean-blue-100 px-1.5 py-px text-[11px] font-medium text-cerulean-blue-700">
+                      runs in this transaction
+                    </span>
+                  )}
+                </span>
+                <span className="block font-mono text-xs break-all text-gray-500">{item.address}</span>
+              </span>
+            ))}
+          </Fact>
         )}
-      </Fact>
-      {target.proxy && (
-        <Fact label="Proxy for" sub={target.proxy.type ? `kind: ${target.proxy.type}` : undefined}>
-          {implementations.map((item) => (
-            <span key={item.address} className="block pb-2 last:pb-0">
-              <span className="flex flex-wrap items-center gap-x-2">
-                <span className="font-medium">{item.name ?? 'Unknown contract'}</span>
-                {item.used && (
-                  <span className="rounded bg-cerulean-blue-100 px-1.5 py-px text-[11px] font-medium text-cerulean-blue-700">
-                    runs in this transaction
-                  </span>
-                )}
+        {target.facts.map(([label, value]) => (
+          <Fact key={label} label={label}>
+            <span className="font-mono text-[13px] break-all">{value}</span>
+          </Fact>
+        ))}
+        {target.others.length > 0 && (
+          <Fact label="Other contracts called">
+            {target.others.map((other) => (
+              <span key={other.address} className="block pb-2 last:pb-0">
+                <span className="flex flex-wrap items-center gap-x-2">
+                  <span className="font-medium">{other.name}</span>
+                  {other.state === 'unverified' ? (
+                    <span className="flex items-center gap-1 text-xs font-medium text-amber-700">
+                      <WarningIcon className="h-3.5 w-3.5" />
+                      no verified source code
+                    </span>
+                  ) : other.state === 'verified' ? (
+                    <span className="flex items-center gap-1 text-xs text-green-700">
+                      <CheckMark className="h-3 w-3" />
+                      verified
+                    </span>
+                  ) : other.state === 'remote' ? (
+                    <span className="text-xs text-gray-500">
+                      verified on {other.by.join(' and ')}, not checked here
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 text-xs text-gray-400">
+                      <Spinner />
+                      checking the source code
+                    </span>
+                  )}
+                </span>
+                <span className="block font-mono text-xs break-all text-gray-500">{other.address}</span>
               </span>
-              <span className="block font-mono text-xs break-all text-gray-500">{item.address}</span>
-            </span>
-          ))}
-        </Fact>
-      )}
-      {target.facts.map(([label, value]) => (
-        <Fact key={label} label={label}>
-          <span className="font-mono text-[13px] break-all">{value}</span>
-        </Fact>
-      ))}
-      {target.others.length > 0 && (
-        <Fact label="Other contracts called">
-          {target.others.map((other) => (
-            <span key={other.address} className="block pb-2 last:pb-0">
-              <span className="flex flex-wrap items-center gap-x-2">
-                <span className="font-medium">{other.name}</span>
-                {other.state === 'unverified' ? (
-                  <span className="flex items-center gap-1 text-xs font-medium text-amber-700">
-                    <WarningIcon className="h-3.5 w-3.5" />
-                    no verified source code
-                  </span>
-                ) : other.state === 'verified' ? (
-                  <span className="flex items-center gap-1 text-xs text-green-700">
-                    <CheckMark className="h-3 w-3" />
-                    verified
-                  </span>
-                ) : other.state === 'remote' ? (
-                  <span className="text-xs text-gray-500">verified on {other.by.join(' and ')}, not checked here</span>
-                ) : (
-                  <span className="flex items-center gap-1.5 text-xs text-gray-400">
-                    <Spinner />
-                    checking the source code
-                  </span>
-                )}
-              </span>
-              <span className="block font-mono text-xs break-all text-gray-500">{other.address}</span>
-            </span>
-          ))}
-        </Fact>
-      )}
-    </dl>
+            ))}
+          </Fact>
+        )}
+      </dl>
+      <Logs lines={checkLines(verification.lines, address)} />
+    </>
   )
 }
 
@@ -604,7 +613,12 @@ export function ContractSection({ signature = false }: { signature?: boolean }) 
   )
   return named.map((contract) => {
     const { helios } = contract
-    if (helios.status === 'waiting' || helios.status === 'running') {
+    const reading = helios.status === 'waiting' || helios.status === 'running'
+    // Sourcify answered before the chain: the address is a contract.
+    if (reading && contract.claim) {
+      return <ContractCard key={contract.address} contract={contract} signature={signature} />
+    }
+    if (reading) {
       return (
         <Section key={contract.address} title="Contract">
           <p className="pb-2 font-mono text-base break-all text-gray-900">{checksum(contract.address)}</p>

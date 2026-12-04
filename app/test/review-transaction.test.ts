@@ -6,10 +6,13 @@ import { getAddress, Interface } from 'ethers'
 import type { Call, DescriptorSource } from '../src/clear-signing/render.ts'
 import type { CallFields, Fields } from '../src/compare/fields.ts'
 import type { Contract } from '../src/gates/contracts.ts'
+import type { Verification } from '../src/gates/run.ts'
+import type { Found } from '../src/gates/sourcify.ts'
 import type { Verified } from '../src/gates/verify.ts'
 import type { Hex } from '../src/messages.ts'
 import {
   abiOfCall,
+  abiState,
   actionOf,
   argRows,
   clearViewOf,
@@ -251,9 +254,48 @@ function contract(address: Hex, abi: unknown[] | null): Contract {
     sourcify:
       abi === null
         ? { status: 'failed', reason: 'not verified' }
-        : { status: 'passed', value: { abi } as unknown as Verified },
+        : { status: 'passed', value: { abi, claim: { name: 'Token' } } as unknown as Verified },
   }
 }
+
+test('abiOfCall: while the check of the contract runs, the ABI that Sourcify gives', () => {
+  const claim = { name: 'Token', abi: ERC20 } as unknown as Found
+  const running: Contract = { ...contract(IMPL, null), sourcify: { status: 'running' }, claim }
+  const by = callOf({ decodedBy: { address: IMPL, name: null, proxyType: null, claimed: true } })
+  assert.equal(abiOfCall(by, [running]), ERC20)
+  assert.equal(abiOfCall(by, [{ ...running, sourcify: { status: 'failed', reason: 'HTTP 500' } }]), null)
+})
+
+test('abiState: pending while an ABI can still come, claimed when the ABI of Sourcify does not decode the call', () => {
+  const waiting: Contract = { ...contract(ROUTER, null), sourcify: { status: 'waiting' } }
+  const claim = { name: 'Token', abi: ERC20 } as unknown as Found
+  const claimed: Contract = { ...waiting, sourcify: { status: 'running' }, claim }
+  const impl: Contract = { ...waiting, address: IMPL, implementationOf: ROUTER }
+  const call = callOf({ data: '0x1234' })
+  const run = (contracts: Contract[], simulation: Verification['simulation'], status = 'running') =>
+    ({ status, contracts, simulation }) as Verification
+  const passed = { status: 'passed', value: {} } as Verification['simulation']
+  // The simulation can still find the code that runs as the callee.
+  assert.equal(abiState(call, run([claimed], { status: 'running' })), 'pending')
+  // Sourcify did not answer yet, or it gave no ABI with its answer.
+  assert.equal(abiState(call, run([waiting], passed)), 'pending')
+  assert.equal(abiState(call, run([{ ...claimed, claim: { ...claim, abi: null } }], passed)), 'pending')
+  assert.equal(abiState(call, run([contract(ROUTER, null), impl], passed)), 'pending')
+  // Sourcify answered: the compile gives no other ABI.
+  assert.equal(abiState(call, run([claimed], passed)), 'claimed')
+  assert.equal(abiState(call, run([contract(ROUTER, null), { ...impl, claim }], passed)), 'claimed')
+  // Sourcify has nothing, so no ABI comes.
+  assert.equal(abiState(call, run([{ ...waiting, claim: null }], passed)), 'final')
+  assert.equal(abiState(call, run([contract(ROUTER, null), contract(IMPL, null)], passed)), 'final')
+  // Another contract that waits gives no ABI for this call.
+  assert.equal(abiState(call, run([contract(ROUTER, null), { ...waiting, address: IMPL }], passed)), 'final')
+  // Nothing to wait for: a decoded call, no data, no callee, or a run that ended.
+  const decoded = { name: 'transfer' } as unknown as Call['decoded']
+  assert.equal(abiState(callOf({ data: '0x1234', decoded }), run([waiting], passed)), 'final')
+  assert.equal(abiState(callOf(), run([waiting], passed)), 'final')
+  assert.equal(abiState(callOf({ data: '0x1234', to: null }), run([waiting], passed)), 'final')
+  assert.equal(abiState(call, run([waiting], passed, 'failed')), 'final')
+})
 
 test('abiOfCall: the verified ABI of the contract that decoded the call, such as an implementation', () => {
   const contracts = [contract(ROUTER, []), contract(IMPL, ERC20)]

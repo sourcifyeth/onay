@@ -540,3 +540,24 @@ test('encodeType: a type text or a chain of types from the site does not stop th
   chain.T20000 = [{ name: 'end', type: 'uint256' }]
   assert.equal(encodeType(chain, 'T0')?.startsWith('T0(T1 next)T1(T2 next)'), true)
 })
+
+test('an ABI that Sourcify gives while the check runs: the call decodes, marked as claimed', async () => {
+  const input = inputOf(request('eth_sendTransaction', [{ to: OTHER, data: TRANSFER }]))
+  const claimed = [{ address: OTHER, name: 'Token', abi: ABI, proxyType: null, claimed: true as const }]
+  const result = await render(input, options({ abis: () => claimed }))
+  if (result.kind !== 'transaction') return assert.fail(result.kind)
+  assert.equal(result.call.decoded?.name, 'transfer')
+  assert.deepEqual(result.call.decodedBy, { address: OTHER, name: 'Token', proxyType: null, claimed: true })
+  // No ABI of the callee is verified yet.
+  assert.equal(result.call.verified, false)
+  // One verified ABI that does not decode the call, and a claimed one that does.
+  const proxyAbi = JSON.parse(new Interface(['function upgradeTo(address impl)']).formatJson()) as unknown[]
+  const mixed = [
+    { address: OTHER, name: 'Proxy', abi: proxyAbi, proxyType: null },
+    { ...claimed[0], address: USDC },
+  ]
+  const both = await render(input, options({ abis: () => mixed }))
+  if (both.kind !== 'transaction') return assert.fail(both.kind)
+  assert.equal(both.call.verified, true)
+  assert.equal(both.call.decodedBy?.claimed, true)
+})

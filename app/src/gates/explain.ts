@@ -13,6 +13,11 @@ export function explainProofError(message: string, chain: ChainConfig): string {
   if (/proof window/i.test(message)) {
     return `${execution} serves proofs for its newest block only, and Helios is a few blocks behind it. Choose an execution endpoint that serves eth_getProof for recent blocks, in the settings.`
   }
+  // A review reads many accounts and slots, each with its proof. A public
+  // endpoint with no key refuses them after some requests.
+  if (/rate limit|too many requests|\b429\b/i.test(message)) {
+    return `${execution} limits the number of requests, and it refused the reads of this review. Choose an execution endpoint with your own key, in the settings, and send the request again. The endpoint says: ${message}`
+  }
   if (/archive/i.test(message)) {
     return `${execution} needs a key for this block. Choose another execution endpoint in the settings.`
   }

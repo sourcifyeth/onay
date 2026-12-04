@@ -131,6 +131,13 @@ function setup(world: World) {
       }
     },
   }
+  // The answer of Sourcify, before a gate compiled anything.
+  const claim = async (address: Hex) => {
+    await gate(`claim:${address}`)
+    const source = world.sources[address]
+    if (source === 'error') throw new Error('Sourcify answered HTTP 500')
+    return source === 'verified' || source === 'not reproduced' ? verified.claim : null
+  }
   const simulation: Gate<SimulationInput, Simulation> = {
     source: 'evm',
     async run({ calls, block }) {
@@ -145,7 +152,7 @@ function setup(world: World) {
       if (world.chainFails) throw new Error(world.chainFails)
       return HEAD
     },
-    gatesFor: () => ({ helios, sourcify: () => sourcify, simulation }),
+    gatesFor: () => ({ helios, claim, sourcify: () => sourcify, simulation }),
     now: () => 0,
   }
   const release = (key: string) => {
@@ -488,4 +495,39 @@ test('the run waits for the contracts the simulation finds, even after the named
   assert.equal(snapshot.status, 'running')
   release(`sourcify:${B}`)
   assert.equal((await run).status, 'passed')
+})
+
+test('the answer of Sourcify shows before the code is read and before the compile ends', async () => {
+  const world: World = {
+    codes: { [A]: '0x60', [B]: '0x61' },
+    sources: { [A]: 'verified' },
+    touched: [A, B],
+    hold: [`helios:${A}`, `sourcify:${A}`],
+  }
+  const { deps, release } = setup(world)
+  const run = ended(transaction(A), deps)
+  await tick()
+  // The chain did not give the code yet. Sourcify answered already.
+  let [named] = run.store.getSnapshot().contracts
+  assert.equal(named.helios.status, 'running')
+  assert.equal(named.sourcify.status, 'waiting')
+  assert.equal(named.claim, verified.claim)
+  release(`helios:${A}`)
+  await tick()
+  ;[named] = run.store.getSnapshot().contracts
+  assert.equal(named.sourcify.status, 'running')
+  assert.equal(named.claim, verified.claim)
+  // Sourcify has nothing for the found contract: null, not "no answer yet".
+  const found = run.store.getSnapshot().contracts.find((contract) => contract.address === B)
+  assert.equal(found?.claim, null)
+  assert.equal(run.store.getSnapshot().status, 'running')
+  release(`sourcify:${A}`)
+  assert.equal((await run).status, 'flagged')
+})
+
+test('an answer of Sourcify that fails leaves the claim open, and the gate reports the failure', async () => {
+  const world: World = { codes: { [A]: '0x60' }, sources: { [A]: 'error' }, touched: [A] }
+  const v = await ended(transaction(A), setup(world).deps)
+  assert.equal(v.contracts[0].claim, undefined)
+  assert.equal(v.contracts[0].sourcify.status, 'failed')
 })

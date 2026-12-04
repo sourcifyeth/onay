@@ -225,7 +225,7 @@ export interface RealCase {
   /** the host of the RPC that gives the chain data */
   rpc: string
   /** the lines of the logs of the app, if a run of the app gave them */
-  logs?: { chain: string[]; simulation: string[] }
+  logs?: { chain: string[]; simulation: string[]; source?: string[] }
   eventWarnings: EventWarning[]
   /** the account that the call makes run a transaction, with its effects */
   account?: { address: string; name: string | null; effects: AccountEffects | null }

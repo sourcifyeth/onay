@@ -32,6 +32,18 @@
       "effects · 2 asset changes · 0 allowances · 12 probes",
       "state read · 5 accounts · 23 storage slots · merkle proofs verified",
       "call tree · 4 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0x7a250d5630b4cf539739df2c5dacb4c659f2488d · 21943 bytes · merkle proof verified",
+      "sourcify · looking up 0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+      "sourcify · UniswapV2Router02 · Solidity 0.6.6+commit.6c089d02 · 1 file",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0x4fc1…bcd0 · block 10,207,858 · block hash and receipts root verified",
+      "solc · compiling UniswapV2Router02 · 0.6.6+commit.6c089d02",
+      "solc · downloading solc-emscripten-wasm32-v0.6.6+commit.6c089d02.js",
+      "solc · 0.6.6+commit.6c089d02 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs",
+      "sourcify · creation bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {

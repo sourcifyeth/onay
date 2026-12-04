@@ -140,13 +140,16 @@ export function ChainDataPanel() {
                 <span className="block">
                   <Address>{row.address}</Address>
                 </span>
+                {row.reason && (
+                  <span className="block pt-1 text-xs break-words text-light-coral-800">{row.reason}</span>
+                )}
               </>
             }
             right={
               row.state === 'read' ? (
                 <Result tone={good}>{helios ? 'proof checked' : 'no proof'}</Result>
               ) : row.state === 'failed' ? (
-                <Result tone="bad">{row.reason}</Result>
+                <Result tone="bad">not read</Result>
               ) : (
                 <Result tone="wait">{helios ? 'waiting for the proof' : 'waiting for the RPC'}</Result>
               )

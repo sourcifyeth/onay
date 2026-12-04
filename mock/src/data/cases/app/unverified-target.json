@@ -15,6 +15,11 @@
       "effects · 0 asset changes · 0 allowances · 2 probes",
       "state read · 2 accounts · 4 storage slots · merkle proofs verified",
       "call tree · 1 contract"
+    ],
+    "source": [
+      "helios · eth_getCode 0x10e1a2b624e14ac59426199e520320313a98b0be · 21746 bytes · merkle proof verified",
+      "sourcify · looking up 0x10e1a2b624e14ac59426199e520320313a98b0be",
+      "sourcify · not verified on Sourcify · nothing to compile"
     ]
   },
   "site": {

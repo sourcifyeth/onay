@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import type { Hex } from '../src/messages.ts'
 import type { Fetch, LogLine } from '../src/gates/gate.ts'
-import { describeCompiler, lookup, lookupUrl, parseLookup, SOURCIFY_SERVER } from '../src/gates/sourcify.ts'
+import { claimsFor, describeCompiler, lookup, lookupUrl, parseLookup, SOURCIFY_SERVER } from '../src/gates/sourcify.ts'
 
 const ADDRESS: Hex = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
 
@@ -100,6 +100,7 @@ test('lookupUrl asks only for the fields that the gates need', () => {
     'compilation.fullyQualifiedName',
     'deployment',
     'proxyResolution',
+    'abi',
   ])
 })
 
@@ -179,4 +180,31 @@ test('describeCompiler: the version, the optimizer and the EVM version', () => {
   assert.equal(describeCompiler(on), 'solc 0.4.24+commit.e67f0147 · optimizer 200 runs · shanghai')
   const bare = parseLookup({ ...FOUND, stdJsonInput: { language: 'Solidity', sources: {} } })
   assert.equal(describeCompiler(bare), 'solc 0.4.24+commit.e67f0147 · optimizer off')
+})
+
+test('parseLookup reads the ABI, and gives none if it is not a list', () => {
+  const abi = [{ type: 'function', name: 'pause', inputs: [] }]
+  assert.deepEqual(parseLookup({ ...FOUND, abi }).abi, abi)
+  assert.equal(parseLookup(FOUND).abi, null)
+  assert.equal(parseLookup({ ...FOUND, abi: 'junk' }).abi, null)
+})
+
+test('claimsFor: one request for each address, also when the answer failed, and a new one for each run', async () => {
+  const fetch = answering(200, FOUND)
+  const claims = claimsFor(1, fetch)
+  const { log } = collect()
+  const first = claims(ADDRESS, log)
+  assert.equal(claims(ADDRESS, log), first)
+  assert.equal((await first)?.name, 'FiatTokenProxy')
+  const other: Hex = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+  await claims(other, log)
+  assert.deepEqual(fetch.calls, [lookupUrl(1, ADDRESS), lookupUrl(1, other)])
+  // The next run asks again.
+  await claimsFor(1, fetch)(ADDRESS, log)
+  assert.equal(fetch.calls.length, 3)
+  const failing = answering(500, {})
+  const failed = claimsFor(1, failing)
+  await assert.rejects(failed(ADDRESS, log))
+  await assert.rejects(failed(ADDRESS, log))
+  assert.equal(failing.calls.length, 1)
 })

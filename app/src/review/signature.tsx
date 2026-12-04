@@ -107,7 +107,7 @@ function Order({ order, account }: { order: Known<'order'>; account: Hex }) {
   const block = verification.head?.block ?? null
   const sources = useTokenLists(verification.chainId ?? 0)
   const tokens = useTokens(verification.chain, block, tokensOf(order))
-  const prices = usePrices(verification.chainId, pricedOf(order))
+  const { prices, asking } = usePrices(verification.chainId, pricedOf(order))
   if (tokens?.state === 'running' || (tokens === null && verification.status === 'running')) {
     return <Loading>Reading the tokens of the order from the chain</Loading>
   }
@@ -129,8 +129,8 @@ function Order({ order, account }: { order: Known<'order'>; account: Hex }) {
         </Alert>
       ))}
       <div className="grid gap-x-10 gap-y-5 @min-[620px]:grid-cols-2">
-        <ChangeColumn title="Out" sign="−" changes={view.changes} asked={sources.asked} />
-        <ChangeColumn title="In" sign="+" changes={view.changes} asked={sources.asked} align="right" />
+        <ChangeColumn title="Out" sign="−" changes={view.changes} asked={sources.asked} asking={asking} />
+        <ChangeColumn title="In" sign="+" changes={view.changes} asked={sources.asked} asking={asking} align="right" />
       </div>
       <p className="pt-3 text-xs leading-relaxed text-gray-500">
         {view.fees.map((fee, index) => (
@@ -391,7 +391,7 @@ const AREA =
 function ClearTab() {
   const { verification, clearSigning } = useReview()
   const rendering = clearSigning?.rendering ?? null
-  if (!clearSigning || clearSigning.status === 'running') {
+  if (!clearSigning || (clearSigning.status === 'running' && rendering === null)) {
     if (verification.status !== 'running' && !verification.chain) {
       return (
         <p className="pt-5 text-sm text-gray-500">Onay did not check this request, so it shows no Clear Signing.</p>
@@ -400,7 +400,9 @@ function ClearTab() {
     return (
       <div className="pt-5">
         <Loading>
-          {verification.status === 'running' ? 'Waiting for the chain data' : 'Reading the Clear Signing registry'}
+          {verification.head === null && verification.status === 'running'
+            ? 'Waiting for the chain data'
+            : 'Reading the Clear Signing registry'}
         </Loading>
       </div>
     )

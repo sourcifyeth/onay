@@ -54,6 +54,9 @@ export type Found = {
   // When Sourcify verified the contract, in milliseconds since 1970.
   // Null if the answer has no date that reads.
   verifiedAt: number | null
+  // The ABI that Sourcify gives. The page decodes with it only while the
+  // check on this machine runs, and says so. Null if it does not read.
+  abi: unknown[] | null
 }
 
 const FIELDS = [
@@ -63,6 +66,7 @@ const FIELDS = [
   'compilation.fullyQualifiedName',
   'deployment',
   'proxyResolution',
+  'abi',
 ].join(',')
 
 export function lookupUrl(chainId: number, address: Hex): string {
@@ -96,9 +100,27 @@ export function claimOf(state: GateState<Verified>): Found | null {
 // many requests compiles once.
 const verified = new Map<string, Promise<Verified>>()
 
+// What Sourcify claims for an address. Null if it has nothing.
+export type Claims = (address: Hex, log: Log) => Promise<Found | null>
+
+// The answers of Sourcify to one run, one request for each address. The
+// page shows an answer at once, and the gate compiles the same answer.
+// The next run asks again, because an answer can change.
+export function claimsFor(chainId: number, fetch: Fetch): Claims {
+  const answers = new Map<Hex, Promise<Found | null>>()
+  return (address, log) => {
+    let answer = answers.get(address)
+    if (!answer) {
+      answer = lookup(chainId, address, fetch, log)
+      answers.set(address, answer)
+    }
+    return answer
+  }
+}
+
 export function sourcifyGateFor(
   chainId: number,
-  fetch: Fetch,
+  claims: Claims,
   solc: Solc,
   readCreation: CreationReader,
 ): Gate<{ address: Hex; code: Hex }, Verified> {
@@ -117,7 +139,7 @@ export function sourcifyGateFor(
         return result
       }
       result = (async () => {
-        const found = await lookup(chainId, address, fetch, log)
+        const found = await claims(address, log)
         if (!found) {
           const cause: SourcifyFailure = { kind: 'not verified' }
           throw new Error('not verified on Sourcify · nothing to compile', { cause })
@@ -230,6 +252,8 @@ export function parseLookup(body: unknown): Found {
     deployment: record.deployment == null ? null : parseDeployment(record.deployment),
     ...parseProxy(record.proxyResolution),
     verifiedAt: parseDate(record.verifiedAt),
+    // A hint for the time before the compiler gives the ABI.
+    abi: Array.isArray(record.abi) ? record.abi : null,
   }
 }
 

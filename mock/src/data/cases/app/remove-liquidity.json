@@ -12,11 +12,11 @@
       "eth_getCode 0x43506849d7c04f9138d1a2050bbf3a0c054402dd · 23464 bytes · read by the simulation",
       "eth_getCode 0xdac17f958d2ee523a2206206994597c13d831ec7 · 11075 bytes · read by the simulation",
       "eth_getCode 0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f · 13859 bytes · read by the simulation",
-      "creation transaction 0xfd54…e5a1 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0xe7e0…5895 · block 6,082,465 · block hash and receipts root verified",
       "creation transaction 0x8240…02e2 · block 18,921,498 · block hash and receipts root verified",
       "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
       "creation transaction 0xc31d…8396 · block 10,000,835 · block hash and receipts root verified",
+      "creation transaction 0xfd54…e5a1 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "6/6 contracts verified"
     ],
     "simulation": [
@@ -38,6 +38,18 @@
       "effects · 3 asset changes · 0 allowances · 20 probes",
       "state read · 6 accounts · 32 storage slots · merkle proofs verified",
       "call tree · 6 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0x7a250d5630b4cf539739df2c5dacb4c659f2488d · 21943 bytes · merkle proof verified",
+      "sourcify · looking up 0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+      "sourcify · UniswapV2Router02 · Solidity 0.6.6+commit.6c089d02 · 1 file",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0x4fc1…bcd0 · block 10,207,858 · block hash and receipts root verified",
+      "solc · compiling UniswapV2Router02 · 0.6.6+commit.6c089d02",
+      "solc · downloading solc-emscripten-wasm32-v0.6.6+commit.6c089d02.js",
+      "solc · 0.6.6+commit.6c089d02 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs",
+      "sourcify · creation bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {

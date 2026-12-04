@@ -9,11 +9,12 @@ import type { Context, ExplorerRow } from '../src/context/run.ts'
 import type { Contract } from '../src/gates/contracts.ts'
 import type { Frame, Simulation } from '../src/gates/simulation.ts'
 import type { Found } from '../src/gates/sourcify.ts'
-import type { Verification } from '../src/gates/verification.ts'
+import type { TimedLine, Verification } from '../src/gates/verification.ts'
 import type { Verified } from '../src/gates/verify.ts'
 import type { Hex } from '../src/messages.ts'
 import {
   blockListsOf,
+  checkLines,
   deploymentOf,
   providersOf,
   remoteNameOf,
@@ -38,6 +39,7 @@ const claim = (name: string, change: Partial<Found> = {}): Found => ({
   compilerVersion: '0.8.20+commit.a1b79de6',
   name,
   path: `src/${name}.sol`,
+  abi: null,
   stdJsonInput: { language: 'Solidity', sources: {}, settings: { optimizer: { enabled: true, runs: 200 } } },
   deployment: null,
   proxyType: null,
@@ -494,4 +496,45 @@ test('deploymentOf: running while the deployment, its day, the balance or the de
   assert.equal(running({ deployer: { ...profile().deployer, address: PENDING } }), true)
   // The facts about the deployer do not count.
   assert.equal(running({ deployer: { ...profile().deployer, eth: PENDING, kind: PENDING } }), false)
+})
+
+test('targetOf: while the check runs, the page shows the answer of Sourcify as a claim', () => {
+  const found = claim('Lido')
+  const running: Contract = { ...contract(PROXY, { status: 'running' }), claim: found }
+  const view = targetOf(running, verification([running]), null, YOU)
+  assert.equal(view.name, 'Lido')
+  assert.equal(view.source, 'compiling')
+  assert.equal(view.remote.at(-1)?.state, 'verified')
+  // Sourcify did not answer yet.
+  const asked = targetOf(contract(PROXY, { status: 'waiting' }), verification([]), null, YOU)
+  assert.equal(asked.name, null)
+  assert.equal(asked.source, 'compiling')
+  assert.equal(asked.remote.at(-1)?.state, 'running')
+  // Sourcify has nothing: there is nothing to compile.
+  const nothing: Contract = { ...contract(PROXY, { status: 'waiting' }), claim: null }
+  const none = targetOf(nothing, verification([nothing]), null, YOU)
+  assert.equal(none.source, 'none')
+  assert.equal(none.remote.at(-1)?.state, 'not verified')
+})
+
+test('checkLines: the lines of one contract, with the read of its code first', () => {
+  const line = (text: string, source: TimedLine['source'], address?: Hex): TimedLine => ({
+    text,
+    source,
+    at: 0,
+    address,
+  })
+  const lines = [
+    line(`looking up ${PROXY}`, 'sourcify', PROXY),
+    line('chain ready', 'helios'),
+    line(`eth_getCode ${POOL} · 10 bytes`, 'helios', POOL),
+    line(`eth_getCode ${PROXY} · 20 bytes`, 'helios', PROXY),
+    line('compiling', 'solc', PROXY),
+  ]
+  assert.deepEqual(checkLines(lines, PROXY), [
+    `helios · eth_getCode ${PROXY} · 20 bytes`,
+    `sourcify · looking up ${PROXY}`,
+    'solc · compiling',
+  ])
+  assert.deepEqual(checkLines(lines, YOU), [])
 })

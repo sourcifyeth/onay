@@ -10,8 +10,8 @@
       "eth_getCode 0x1e0049783f008a0085193e00003d00cd54003c71 · 3190 bytes · read by the simulation",
       "eth_getCode 0xbd3531da5cf5857e7cfaa92426877b022e612cf8 · 18878 bytes · read by the simulation",
       "eth_getCode 0x0000a26b00c1f0df003000390027140000faa719 · 1250 bytes · read by the simulation",
-      "creation transaction 0x59ce…4be0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0xe632…81d4 · block 12,876,179 · block hash and receipts root verified",
+      "creation transaction 0x59ce…4be0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "3/4 contracts verified"
     ],
     "simulation": [
@@ -25,6 +25,17 @@
       "effects · 2 asset changes · 0 allowances · 7 probes",
       "state read · 7 accounts · 14 storage slots · merkle proofs verified",
       "call tree · 4 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0x0000000000000068f116a894984e2db1123eb395 · 23981 bytes · merkle proof verified",
+      "sourcify · looking up 0x0000000000000068f116a894984e2db1123eb395",
+      "sourcify · Seaport · Solidity 0.8.24+commit.e11b9ed9 · 62 files",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0x926e…c6a0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "solc · compiling Seaport · 0.8.24+commit.e11b9ed9",
+      "solc · downloading solc-emscripten-wasm32-v0.8.24+commit.e11b9ed9.js",
+      "solc · 0.8.24+commit.e11b9ed9 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {

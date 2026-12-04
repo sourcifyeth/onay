@@ -16,6 +16,18 @@
       "effects · 0 asset changes · 1 allowance · 9 probes",
       "state read · 2 accounts · 5 storage slots · merkle proofs verified",
       "call tree · 1 contract"
+    ],
+    "source": [
+      "helios · eth_getCode 0x493da84a69005bccac84fc6ed872bef7b38abba1 · 15188 bytes · merkle proof verified",
+      "sourcify · looking up 0x493da84a69005bccac84fc6ed872bef7b38abba1",
+      "sourcify · StinkyPenguin · Solidity 0.8.24+commit.e11b9ed9 · 39 files",
+      "sourcify · claims runtime exact match · creation exact match · not trusted, reproduced next",
+      "helios · creation transaction 0x4f0e…eb1e · block 26,485,989 · block hash and receipts root verified",
+      "solc · compiling StinkyPenguin · 0.8.24+commit.e11b9ed9",
+      "solc · downloading solc-emscripten-wasm32-v0.8.24+commit.e11b9ed9.js",
+      "solc · 0.8.24+commit.e11b9ed9 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · exact match",
+      "sourcify · creation bytecode compare · exact match"
     ]
   },
   "site": {

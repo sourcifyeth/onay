@@ -8,7 +8,7 @@ import { chainReaderFor, chainReady, creationReaderFor, heliosGateFor } from './
 import { startVerification, type Deps, type VerificationStore } from './run.ts'
 import { simulationGateFor } from './simulation.ts'
 import { solcFor } from './solc.ts'
-import { sourcifyGateFor } from './sourcify.ts'
+import { claimsFor, sourcifyGateFor } from './sourcify.ts'
 
 export type { Status, TimedLine, Verification, VerificationStore } from './run.ts'
 
@@ -22,9 +22,11 @@ const deps: Deps = {
   chainReady,
   gatesFor(chain) {
     const read = chainReaderFor(chain)
+    const claims = claimsFor(chain.id, fetch)
     return {
       helios: heliosGateFor(chain, read),
-      sourcify: (log) => sourcifyGateFor(chain.id, fetch, solc, creationReaderFor(chain, read, log)),
+      claim: claims,
+      sourcify: (log) => sourcifyGateFor(chain.id, claims, solc, creationReaderFor(chain, read, log)),
       simulation: simulationGateFor(chain, read),
     }
   },

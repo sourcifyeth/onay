@@ -19,6 +19,19 @@
       "effects · 1 asset change · 0 allowances · 6 probes",
       "state read · 2 accounts · 8 storage slots · merkle proofs verified",
       "call tree · 2 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 · 2186 bytes · merkle proof verified",
+      "sourcify · looking up 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "sourcify · FiatTokenProxy · Solidity 0.4.24+commit.e67f0147 · 1 file",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "sourcify · claims a ZeppelinOSProxy proxy · implementation 0x43506849d7c04f9138d1a2050bbf3a0c054402dd (FiatTokenV2_2)",
+      "helios · creation transaction 0xe7e0…5895 · block 6,082,465 · block hash and receipts root verified",
+      "solc · compiling FiatTokenProxy · 0.4.24+commit.e67f0147",
+      "solc · downloading solc-emscripten-wasm32-v0.4.24+commit.e67f0147.js",
+      "solc · 0.4.24+commit.e67f0147 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs",
+      "sourcify · creation bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {

@@ -53,8 +53,49 @@ test('chainStateOf: a network that is not in the settings is not read', () => {
 test('chainStateOf: with a head, proven for Helios and a warning for one RPC', () => {
   assert.deepEqual(state({ chain: chain('helios') }), ['proven', 'Proven by Helios'])
   assert.deepEqual(state({ chain: chain('rpc') }), ['warn', 'One RPC, no proof'])
-  // The head counts, not the status of the run.
-  assert.deepEqual(state({ chain: chain('helios'), status: 'running' }), ['proven', 'Proven by Helios'])
+})
+
+const READ = { status: 'passed', value: { address: POOL, block: 100, code: '0x60' } } as const
+const contractWith = (helios: Contract['helios']): Contract => ({
+  address: POOL,
+  foundBy: 'request',
+  helios,
+  sourcify: { status: 'waiting' },
+})
+
+test('chainStateOf: not proven while a read of the review is on the way', () => {
+  const running = { status: 'running' } as const
+  assert.deepEqual(state({ ...running, simulation: { status: 'running' } }), ['wait', 'Helios is proving'])
+  assert.deepEqual(state({ ...running, chain: chain('rpc') }), ['wait', 'Reading the chain'])
+  const done = { status: 'skipped', reason: 'a signature' } as const
+  const reading = [contractWith({ status: 'running' })]
+  assert.deepEqual(state({ ...running, simulation: done, contracts: reading }), ['wait', 'Helios is proving'])
+  // Each read ended. The compile of the source code is not a read of the chain.
+  const read = [contractWith(READ)]
+  assert.deepEqual(state({ ...running, simulation: done, contracts: read }), ['proven', 'Proven by Helios'])
+  // A message has no simulation.
+  assert.deepEqual(state({ ...running, runs: false, contracts: read }), ['proven', 'Proven by Helios'])
+})
+
+test('chainStateOf: a read that failed is named, and the page does not say proven', () => {
+  const failed = [contractWith({ status: 'failed', reason: 'HTTP 429' }), contractWith(READ)]
+  const noCode = chainStateOf(verification({ contracts: failed, simulation: { status: 'skipped', reason: 'x' } }))
+  assert.equal(noCode.tone, 'bad')
+  assert.equal(noCode.short, 'Not complete')
+  assert.equal(noCode.title, 'Helios did not get all the chain data')
+  assert.match(noCode.explanation, /It did not get the code of 1 contract, so/)
+  // The failure shows at once, also while other reads run.
+  const both = chainStateOf(
+    verification({ status: 'running', contracts: failed, simulation: { status: 'failed', reason: 'HTTP 429' } }),
+  )
+  assert.equal(both.tone, 'bad')
+  assert.match(both.explanation, /the code of 1 contract and the state for the simulation, so/)
+  const rpc = chainStateOf(verification({ chain: chain('rpc'), simulation: { status: 'failed', reason: 'HTTP 429' } }))
+  assert.equal(rpc.title, 'The RPC did not give all the chain data')
+  assert.match(rpc.explanation, /with no proof\. It did not get the state for the simulation, so/)
+  // A message has no simulation to miss.
+  const message = { runs: false, simulation: { status: 'failed', reason: 'x' } } as const
+  assert.deepEqual(state(message), ['proven', 'Proven by Helios'])
 })
 
 test('chainStateOf: with no head, a run that still runs waits for Helios or for the RPC', () => {

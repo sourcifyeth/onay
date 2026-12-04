@@ -419,97 +419,103 @@ export function SourcePanel({ c, done }: { c: RealCase; done: boolean }) {
   if (!target?.isContract) return null
   const sourcify = target.remote?.find((place) => place.name === 'Sourcify')?.verified
   return (
-    <dl>
-      <Fact label="This machine">
-        {!sourcify ? (
-          <Negative>no source code to compile</Negative>
-        ) : done ? (
-          <Positive>compiled the source code here, and the result is the code on the chain</Positive>
-        ) : (
-          <span className="flex items-center gap-2 text-gray-500">
-            <Spinner />
-            compiling the source code
-          </span>
-        )}
-      </Fact>
-      <Fact label="Remote sources">
-        {target.remote?.map((place) => {
-          const link = (
-            <a
-              href={place.url}
-              target="_blank"
-              rel="noreferrer"
-              className="text-cerulean-blue-600 underline underline-offset-2 hover:text-cerulean-blue-700"
-            >
-              {place.name}
-            </a>
-          )
-          return place.verified ? (
-            <Positive key={place.name}>
-              {link}
-              <span className="text-gray-500"> · {place.what ?? 'verified'}</span>
-            </Positive>
+    <>
+      <dl>
+        <Fact label="This machine">
+          {!sourcify ? (
+            <Negative>no source code to compile</Negative>
+          ) : done ? (
+            <Positive>compiled the source code here, and the result is the code on the chain</Positive>
           ) : (
-            <Negative key={place.name}>{link} · not verified</Negative>
-          )
-        })}
-      </Fact>
-      {target.proxy && target.proxy.implementations.length > 0 && (
-        <Fact label="Proxy for" sub={target.proxy.type ? `kind: ${target.proxy.type}` : undefined}>
-          {/* the ones that this transaction runs come first */}
-          {[...target.proxy.implementations]
-            .sort((a, b) => Number(b.used) - Number(a.used))
-            .map((item) => (
-              <span key={item.address} className="block pb-2 last:pb-0">
+            <span className="flex items-center gap-2 text-gray-500">
+              <Spinner />
+              compiling the source code, to compare the result with the code on the chain
+            </span>
+          )}
+        </Fact>
+        <Fact label="Remote sources">
+          {target.remote?.map((place) => {
+            const link = (
+              <a
+                href={place.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-cerulean-blue-600 underline underline-offset-2 hover:text-cerulean-blue-700"
+              >
+                {place.name}
+              </a>
+            )
+            return place.verified ? (
+              <Positive key={place.name}>
+                {link}
+                <span className="text-gray-500"> · {place.what ?? 'verified'}</span>
+              </Positive>
+            ) : (
+              <Negative key={place.name}>{link} · not verified</Negative>
+            )
+          })}
+        </Fact>
+        {target.proxy && target.proxy.implementations.length > 0 && (
+          <Fact label="Proxy for" sub={target.proxy.type ? `kind: ${target.proxy.type}` : undefined}>
+            {/* the ones that this transaction runs come first */}
+            {[...target.proxy.implementations]
+              .sort((a, b) => Number(b.used) - Number(a.used))
+              .map((item) => (
+                <span key={item.address} className="block pb-2 last:pb-0">
+                  <span className="flex flex-wrap items-center gap-x-2">
+                    <span className="font-medium">{item.name ?? 'Unknown contract'}</span>
+                    {item.used && (
+                      <span className="rounded bg-cerulean-blue-100 px-1.5 py-px text-[11px] font-medium text-cerulean-blue-700">
+                        runs in this transaction
+                      </span>
+                    )}
+                  </span>
+                  <span className="block font-mono text-xs break-all text-gray-500">{item.address}</span>
+                </span>
+              ))}
+          </Fact>
+        )}
+        {target.source?.map(([label, value]) => (
+          <Fact key={label} label={label}>
+            <span className="font-mono text-[13px] break-all">{value}</span>
+          </Fact>
+        ))}
+        {c.others.length > 0 && (
+          <Fact label="Other contracts called">
+            {c.others.map((other, i) => (
+              <span key={other.address} className="block pb-2 last:pb-0">
                 <span className="flex flex-wrap items-center gap-x-2">
-                  <span className="font-medium">{item.name ?? 'Unknown contract'}</span>
-                  {item.used && (
-                    <span className="rounded bg-cerulean-blue-100 px-1.5 py-px text-[11px] font-medium text-cerulean-blue-700">
-                      runs in this transaction
+                  <span className="font-medium">{other.name}</span>
+                  {other.state === 'unverified' ? (
+                    <span className="flex items-center gap-1 text-xs font-medium text-amber-700">
+                      <WarningIcon className="h-3.5 w-3.5" />
+                      no verified source code
+                    </span>
+                  ) : other.state === 'remote' ? (
+                    <span className="text-xs text-gray-500">
+                      verified on {other.by.join(' and ')}, not checked here
+                    </span>
+                  ) : done || i < 1 ? (
+                    <span className="flex items-center gap-1 text-xs text-green-700">
+                      <CheckMark className="h-3 w-3" />
+                      verified
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 text-xs text-gray-400">
+                      <Spinner />
+                      checking the source code
                     </span>
                   )}
                 </span>
-                <span className="block font-mono text-xs break-all text-gray-500">{item.address}</span>
+                <span className="block font-mono text-xs break-all text-gray-500">{other.address}</span>
               </span>
             ))}
-        </Fact>
-      )}
-      {target.source?.map(([label, value]) => (
-        <Fact key={label} label={label}>
-          <span className="font-mono text-[13px] break-all">{value}</span>
-        </Fact>
-      ))}
-      {c.others.length > 0 && (
-        <Fact label="Other contracts called">
-          {c.others.map((other, i) => (
-            <span key={other.address} className="block pb-2 last:pb-0">
-              <span className="flex flex-wrap items-center gap-x-2">
-                <span className="font-medium">{other.name}</span>
-                {other.state === 'unverified' ? (
-                  <span className="flex items-center gap-1 text-xs font-medium text-amber-700">
-                    <WarningIcon className="h-3.5 w-3.5" />
-                    no verified source code
-                  </span>
-                ) : other.state === 'remote' ? (
-                  <span className="text-xs text-gray-500">verified on {other.by.join(' and ')}, not checked here</span>
-                ) : done || i < 1 ? (
-                  <span className="flex items-center gap-1 text-xs text-green-700">
-                    <CheckMark className="h-3 w-3" />
-                    verified
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1.5 text-xs text-gray-400">
-                    <Spinner />
-                    checking the source code
-                  </span>
-                )}
-              </span>
-              <span className="block font-mono text-xs break-all text-gray-500">{other.address}</span>
-            </span>
-          ))}
-        </Fact>
-      )}
-    </dl>
+          </Fact>
+        )}
+      </dl>
+      {/* the log of the check: the read of the code, Sourcify, the compiler */}
+      <Logs lines={c.logs?.source ?? []} />
+    </>
   )
 }
 

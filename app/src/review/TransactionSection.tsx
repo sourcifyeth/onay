@@ -8,8 +8,8 @@ import { reasonOf, type Call } from '../clear-signing/render.ts'
 import type { ClearSigning } from '../clear-signing/store.ts'
 import { fieldsOf } from '../compare/fields.ts'
 import { useReview } from './context.ts'
-import { Alert, Hint, InfoIcon, Loading, Note, Section, TabBar } from './parts.tsx'
-import { abiOfCall, argRows, clearViewOfCall, rawText, runsOf, type ClearView } from './transaction.ts'
+import { Alert, Hint, InfoIcon, Loading, Note, Section, Spinner, TabBar } from './parts.tsx'
+import { abiOfCall, abiState, argRows, clearViewOfCall, rawText, runsOf, type ClearView } from './transaction.ts'
 import { checksum } from './words.ts'
 
 type Tab = 'clear' | 'abi' | 'raw'
@@ -205,10 +205,28 @@ function ClearTab({ call, state }: { call: Call; state: ClearSigning }) {
 }
 
 function AbiTab({ call }: { call: Call }) {
-  const { contracts } = useReview().verification
+  const { verification } = useReview()
+  const { contracts } = verification
   const { decoded } = call
   const abi = abiOfCall(call, contracts)
   const args = decoded && abi ? argRows(abi, call.data) : null
+  const state = abiState(call, verification)
+  if ((!decoded || !args) && state === 'pending') {
+    return (
+      <div className="pt-5">
+        <Loading>Asking Sourcify for the ABI of the contract</Loading>
+      </div>
+    )
+  }
+  if ((!decoded || !args) && state === 'claimed') {
+    return (
+      <p className="flex items-center gap-1.5 pt-5 text-sm text-gray-500">
+        <InfoIcon />
+        The ABI that Sourcify gives for this contract has no function with the selector of this call. The check of the
+        source code on this machine still runs.
+      </p>
+    )
+  }
   if (!decoded || !args) {
     return (
       <p className="flex items-center gap-1.5 pt-5 text-sm text-gray-500">
@@ -237,6 +255,14 @@ function AbiTab({ call }: { call: Call }) {
           </>
         )}
       </p>
+      {by?.claimed && (
+        <p className="flex items-start gap-2 pb-3 text-xs leading-relaxed text-amber-700">
+          <span className="pt-px">
+            <Spinner />
+          </span>
+          Decoded with the ABI that Sourcify gives. The check of the source code on this machine still runs.
+        </p>
+      )}
       <dl className="border-t border-gray-100">
         {args.rows.length === 0 && <p className="py-2 text-sm text-gray-500">This function has no arguments.</p>}
         {args.rows.map((arg, index) => (
@@ -284,11 +310,11 @@ export function TransactionSection() {
         />
       ) : !clearSigning && verification.status !== 'running' && !verification.chain ? (
         <p className="pt-5 text-sm text-gray-500">Onay did not check this request, so it shows no decoded form.</p>
-      ) : !clearSigning || clearSigning.status === 'running' ? (
+      ) : !clearSigning || (clearSigning.status === 'running' && rendering === null) ? (
         <div className="pt-5">
           <Loading>
-            {verification.status === 'running'
-              ? 'Waiting for the source code check'
+            {verification.head === null && verification.status === 'running'
+              ? 'Waiting for the chain data'
               : 'Reading the Clear Signing registry'}
           </Loading>
         </div>

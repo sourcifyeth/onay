@@ -16,14 +16,14 @@
       "eth_getCode 0x000000000004444c5dc75cb358380d2e3de08a90 · 24009 bytes · read by the simulation",
       "eth_getCode 0x56534741cd8b152df6d48adf7ac51f75169a83b2 · 22142 bytes · read by the simulation",
       "eth_getCode 0xdac17f958d2ee523a2206206994597c13d831ec7 · 11075 bytes · read by the simulation",
-      "creation transaction 0x5f81…1495 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0xdaaa…2b81 · block 6,766,284 · block hash and receipts root verified",
-      "creation transaction 0xa9d6…08cb · block 24,420,911 · block hash and receipts root verified",
       "creation transaction 0xe7e0…5895 · block 6,082,465 · block hash and receipts root verified",
       "creation transaction 0x8240…02e2 · block 18,921,498 · block hash and receipts root verified",
-      "creation transaction 0x747e…8528 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "creation transaction 0xd77a…4842 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
+      "creation transaction 0xd77a…4842 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0xa9d6…08cb · block 24,420,911 · block hash and receipts root verified",
+      "creation transaction 0x5f81…1495 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0x747e…8528 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "9/10 contracts verified · 1 not verified on Sourcify"
     ],
     "simulation": [
@@ -87,6 +87,18 @@
       "effects · 2 asset changes · 0 allowances · 20 probes",
       "state read · 9 accounts · 55 storage slots · merkle proofs verified",
       "call tree · 10 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae · 5176 bytes · merkle proof verified",
+      "sourcify · looking up 0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
+      "sourcify · LiFiDiamond · Solidity 0.8.17+commit.8df45f5f · 6 files",
+      "sourcify · claims runtime exact match · creation exact match · not trusted, reproduced next",
+      "sourcify · claims a DiamondProxy proxy · implementation 0xf7993a8df974ad022647e63402d6315137c58abf (DiamondCutFacet), 0xf5ba8db6fea7af820de35c8d0c294e17dbc1b9d2 (DiamondLoupeFacet), 0x6faa6906b9e4a59020e673910105567e809789e0 (OwnershipFacet), 0x5e79e8c67cc7fed03b283e84a5e16500f094b6b5 (PolymerCCTPFacet), 0x2beef67989a236e9ca97e8f731050bf7e8039e90 (AcrossV4SwapFacet), 0x77a13abb679a0dafb4435d1fa4ccc95d1ab51cfc (AccessManagerFacet), 0x03f58dc7e2195a0c6f501bc4819066fd9dfe307f (SquidFacet), 0x108b0c3f20f266469fd2e98750926811ad632589 (DeBridgeDlnFacet), 0xe46e9a5ae71f1fb3ac59d09469830d6ecc1d21f2 (MegaETHBridgeFacet), 0x9a82bb477c30d92dab74875027e14d1de3510ef9 (GnosisBridgeFacet), 0xac82fa2d953ee5c61d87686ade620b0728f484e6 (ArbitrumBridgeFacet), 0xce52856e4d95220389350a822c60779d0d921e30 (EmergencyPauseFacet), 0x94a3edca65424775651e6fbce63c89c8cb69a66f (PaxosTransitFacet), 0x88e0dd83e6da24bf317323e5ca06842406d57ed0 (RelayDepositoryFacet), 0x7570e6b01e43df1b0c67f99c4156285adc36c360 (OmniBridgeFacet), 0x54678c366682a29112609882dc58def6753bfc27 (OptimismBridgeFacet), 0x99fb0babba2c437153d25aff79dc80b905a27a5a (PolygonBridgeFacet), 0x124aa9169e6c0851a4a54d0ebb9158f2313d9dd8 (MayanFacet), 0x69cb467efd8044ac9edb88f363309ab1cbfa0a15 (PeripheryRegistryFacet), 0xa0353221443ca4e2e6a040f30a57b47f5a6d479d (SymbiosisFacet), 0x0fc3045a569f55233ba26d92db2e7dbb47c30d76 (LiFiIntentEscrowFacetV2), 0x1841044080e6872c90ac5048f0d1954cc546e9b7 (WhitelistManagerFacet), 0x04e051d8e3627a79785f8e210b1d61a877aa737a (LayerSwapFacet), 0x989a7efabb9be76ac3424b940862d9cf55334873 (UnitFacet), 0x317d089bbe46aae816b27eeb1ac26cfb7ab1850d (AllBridgeFacet), 0xa20d724c81ddde4a65f682a766881970245b31af (GardenFacet), 0xb815b47ad429436892fc3c6ed1d401f515c7f763 (CelerCircleBridgeFacet), 0xfa93141130a11fdab7c6c800dfb93a5d19da6aa4 (ChainflipFacet), 0xbf4ad13fa0e6e05916a78c201f147c5152dbe1c9 (StargateFacetV2), 0x4b0ec145d216101844072bcee574a0e8873770b6 (CalldataVerificationFacet), 0x8f00e690a45e75d7a1a765163829ad33244a1c33 (NEARIntentsFacet), 0xcaefac1ea4dec8fd866cbc5b6dd3054f80d49b80 (ThorSwapFacet), 0x94ef6d1702ac7e30a5cef39dee26fab180c251fe (WithdrawFacet), 0x02db8a1c2170aee6cd17715ecd1c567c9b296e2c (GenericSwapFacetV3), 0x65d6b9a368be49bca4964b66e54f828cab64b8f9 (GasZipFacet), 0x8452788daad6af88fe88bc5dfc892974c11c32ad (FraxFacet), 0xd69e5ea7458abff098e9240f81f733898535c7a0 (GlacisFacet), 0xad3f1634a917924cbb54a0f76e43ca035d2b6bcd (AcrossFacetV4), 0x8cd89ea14345f24d0299c2180aec97a417ca34e3 (AcrossFacetPackedV4), 0x1221db5424dc22df9f426ec38a4f31950f6a5600 (EcoFacet), 0x6275c64c1da8919d1f7f5d558d36a6d750c74838 (CentrifugeFacet), 0x879d83eae7d13fcf7ffd931f211ef29f167d9d5c (M0Facet), 0x6f15d4d5b89c47e676f68cd656b3cce52419a5da (AttestedBridgeFacet)",
+      "helios · creation transaction 0x016d…7151 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "solc · compiling LiFiDiamond · 0.8.17+commit.8df45f5f",
+      "solc · downloading solc-emscripten-wasm32-v0.8.17+commit.8df45f5f.js",
+      "solc · 0.8.17+commit.8df45f5f · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · exact match"
     ]
   },
   "site": {

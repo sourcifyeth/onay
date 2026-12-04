@@ -21,6 +21,7 @@ import {
 import { errorText, runGate, type Gate, type GateState, type Log, type LogLine } from './gate.ts'
 import { delegateOf, type Simulation, type SimulationInput } from './simulation.ts'
 import { callsOf, chainOf, contractsOf, requestProblem, uncheckedPart } from './request.ts'
+import type { Found } from './sourcify.ts'
 import type { Verified } from './verify.ts'
 
 export type TimedLine = LogLine & {
@@ -67,6 +68,9 @@ export type VerificationStore = {
 // The gates of one chain.
 export type Gates = {
   helios: Gate<Target, ChainCode>
+  // What Sourcify claims for an address. The run asks at once, and the
+  // page shows the answer while the gate compiles.
+  claim(address: Hex, log: Log): Promise<Found | null>
   // The gate of one contract. It logs the creation read on the log of
   // that contract.
   sourcify(log: Log): Gate<{ address: Hex; code: Hex }, Verified>
@@ -212,6 +216,12 @@ export function startVerification(request: SigningRequest, deps: Deps): Verifica
     // read the code of the contracts it found already.
     const check = async (address: Hex, found?: ChainCode) => {
       const log = logFor(address)
+      // The answer of Sourcify needs no code, so it does not wait for the
+      // chain. A failure here is the failure of the gate later.
+      gates.claim(address, log).then(
+        (claim) => report(address, { claim }),
+        () => {},
+      )
       let code: ChainCode | null = found ?? null
       if (code) {
         const bytes = (code.code.length - 2) / 2

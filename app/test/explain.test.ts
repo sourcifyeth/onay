@@ -67,6 +67,18 @@ test('the proof errors name the execution endpoint', () => {
   assert.match(explainProofError('archive node required', CHAIN), /^sepolia\.gateway\.tenderly\.co needs a key/)
 })
 
+test('a rate limit names the execution endpoint, points to the settings and keeps the message', () => {
+  const limit =
+    'Max retries exceeded server returned an error response: error code 15: You reached Public endpoint rate limit, please upgrade to paid plan'
+  const text = explainProofError(limit, CHAIN)
+  assert.match(text, /^sepolia\.gateway\.tenderly\.co limits the number of requests/)
+  assert.match(text, /in the settings/)
+  assert.ok(text.endsWith(limit))
+  assert.match(explainProofError('HTTP error 429 with body: slow down', CHAIN), /limits the number of requests/)
+  // A number that holds 429 is not a status.
+  assert.equal(explainProofError('block 14290 not found', CHAIN), 'block 14290 not found')
+})
+
 test('any other read error passes through', () => {
   assert.equal(explainProofError('execution reverted', CHAIN), 'execution reverted')
 })

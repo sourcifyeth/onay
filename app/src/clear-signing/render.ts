@@ -46,7 +46,9 @@ export type Call = {
   // The contract whose ABI decoded the calldata: the callee, or a
   // contract that ran as it, with Sourcify's proxy type if it confirms
   // that one as the implementation.
-  decodedBy: { address: Hex; name: string | null; proxyType: string | null } | null
+  // `claimed` is set while the ABI is the one that Sourcify gives, and
+  // the check of the source code on this machine still runs.
+  decodedBy: { address: Hex; name: string | null; proxyType: string | null; claimed?: true } | null
   source: DescriptorSource | null
   // The transaction that a smart account runs inside this call, for an
   // execTransaction of a Safe that the verified ABI decoded.
@@ -195,7 +197,15 @@ function parseTypedData(value: unknown): Omit<TypedData, 'account'> | null {
 // `proxyType` is set when Sourcify's proxy detection names that contract
 // as the implementation of the callee. Empty if the callee did not pass
 // the gate.
-export type AbiSource = { address: Hex; name: string | null; abi: unknown[]; proxyType: string | null }
+// `claimed`: the ABI is the claim of Sourcify, for the time that the
+// check on this machine runs.
+export type AbiSource = {
+  address: Hex
+  name: string | null
+  abi: unknown[]
+  proxyType: string | null
+  claimed?: true
+}
 export type Abis = (address: Hex) => AbiSource[]
 
 export type RenderOptions = {
@@ -251,13 +261,17 @@ async function attempt(
 // The calldata as the first verified ABI of the target decodes it.
 function decodeWith(abis: Abis, to: Hex | null, data: Hex): Pick<Call, 'verified' | 'decoded' | 'decodedBy'> {
   const sources = to ? abis(to) : []
+  const verified = sources.some((source) => !source.claimed)
   if (data !== '0x') {
-    for (const { address, name, abi, proxyType } of sources) {
+    for (const { address, name, abi, proxyType, claimed } of sources) {
       const decoded = decodeCalldata(abi, data)
-      if (decoded) return { verified: true, decoded, decodedBy: { address, name, proxyType } }
+      if (decoded) {
+        const by = { address, name, proxyType }
+        return { verified, decoded, decodedBy: claimed ? { ...by, claimed } : by }
+      }
     }
   }
-  return { verified: sources.length > 0, decoded: null, decodedBy: null }
+  return { verified, decoded: null, decodedBy: null }
 }
 
 async function renderCall(
@@ -270,7 +284,9 @@ async function renderCall(
   const { verified, decoded, decodedBy } = decodeWith(options.abis, to, data)
   // One level only: the inner transaction of an inner transaction stays
   // as calldata.
-  const innerCall = nested ? null : decoded && innerCallOf(decoded)
+  // A claimed ABI does not open the inner transaction: the page shows
+  // that one only from an ABI that this machine verified.
+  const innerCall = nested || decodedBy?.claimed ? null : decoded && innerCallOf(decoded)
   const inner = innerCall && {
     delegatecall: innerCall.delegatecall,
     call: await renderCall(innerCall, to, options, { nested: true, describe: !innerCall.delegatecall }),

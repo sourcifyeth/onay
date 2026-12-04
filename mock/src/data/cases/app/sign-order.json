@@ -11,6 +11,17 @@
     ],
     "simulation": [
       "not simulated · a signature · what it allows on chain later is not simulated"
+    ],
+    "source": [
+      "helios · eth_getCode 0x0000000000000068f116a894984e2db1123eb395 · 23981 bytes · merkle proof verified",
+      "sourcify · looking up 0x0000000000000068f116a894984e2db1123eb395",
+      "sourcify · Seaport · Solidity 0.8.24+commit.e11b9ed9 · 62 files",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0x926e…c6a0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "solc · compiling Seaport · 0.8.24+commit.e11b9ed9",
+      "solc · downloading solc-emscripten-wasm32-v0.8.24+commit.e11b9ed9.js",
+      "solc · 0.8.24+commit.e11b9ed9 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {

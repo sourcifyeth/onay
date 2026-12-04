@@ -10,9 +10,9 @@
       "eth_getCode 0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852 · 11293 bytes · read by the simulation",
       "eth_getCode 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 · 3124 bytes · read by the simulation",
       "eth_getCode 0xdac17f958d2ee523a2206206994597c13d831ec7 · 11075 bytes · read by the simulation",
-      "creation transaction 0xe640…ef38 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0xb953…2fa3 · block 4,719,568 · block hash and receipts root verified",
       "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
+      "creation transaction 0xe640…ef38 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "4/4 contracts verified"
     ],
     "simulation": [
@@ -29,6 +29,18 @@
       "effects · 2 asset changes · 0 allowances · 12 probes",
       "state read · 5 accounts · 20 storage slots · merkle proofs verified",
       "call tree · 4 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0x7a250d5630b4cf539739df2c5dacb4c659f2488d · 21943 bytes · merkle proof verified",
+      "sourcify · looking up 0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+      "sourcify · UniswapV2Router02 · Solidity 0.6.6+commit.6c089d02 · 1 file",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0x4fc1…bcd0 · block 10,207,858 · block hash and receipts root verified",
+      "solc · compiling UniswapV2Router02 · 0.6.6+commit.6c089d02",
+      "solc · downloading solc-emscripten-wasm32-v0.6.6+commit.6c089d02.js",
+      "solc · 0.6.6+commit.6c089d02 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs",
+      "sourcify · creation bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {

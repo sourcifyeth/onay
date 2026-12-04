@@ -16,6 +16,18 @@
       "effects · 1 asset change · 0 allowances · 2 probes",
       "state read · 2 accounts · 0 storage slots · merkle proofs verified",
       "call tree · 1 contract"
+    ],
+    "source": [
+      "helios · eth_getCode 0x101ce0cedd142f199c9ef61739ae59b6611a0fc0 · 778 bytes · merkle proof verified",
+      "sourcify · looking up 0x101ce0cedd142f199c9ef61739ae59b6611a0fc0",
+      "sourcify · ClaimAirdrops · Solidity 0.4.26+commit.4563c3fc · 1 file",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0xbdb8…f54f · block 16,834,458 · block hash and receipts root verified",
+      "solc · compiling ClaimAirdrops · 0.4.26+commit.4563c3fc",
+      "solc · downloading solc-emscripten-wasm32-v0.4.26+commit.4563c3fc.js",
+      "solc · 0.4.26+commit.4563c3fc · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs",
+      "sourcify · creation bytecode compare · match · the metadata hash differs"
     ]
   },
   "site": {
