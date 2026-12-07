@@ -120,6 +120,35 @@ test('the retired endpoint changes only on its own chain', () => {
   assert.equal(loadChains(JSON.stringify([saved]))[0].consensusRpc, saved.consensusRpc)
 })
 
+test('Mainnet reads the chain from the BlockRazor endpoint', () => {
+  assert.equal(mainnet.id, 1)
+  assert.equal(mainnet.executionRpc, 'https://eth.blockrazor.xyz')
+})
+
+test('a saved Mainnet with the retired dRPC endpoint takes the current default', () => {
+  const saved: ChainConfig = { ...mainnet, executionRpc: 'https://eth.drpc.org', blockscout: 'https://scout.example' }
+  assert.deepEqual(loadChains(JSON.stringify([saved]))[0], { ...mainnet, blockscout: 'https://scout.example' })
+})
+
+test('a saved Sepolia with the retired Tenderly endpoint takes the current default', () => {
+  const saved: ChainConfig = { ...sepolia, executionRpc: 'https://sepolia.gateway.tenderly.co' }
+  assert.deepEqual(loadChains(JSON.stringify([saved]))[1], sepolia)
+})
+
+test('a saved chain with an execution endpoint of the user keeps it', () => {
+  for (const executionRpc of ['https://my.node', 'https://lb.drpc.org/ethereum/my-key', 'https://eth.drpc.org/']) {
+    const saved: ChainConfig = { ...mainnet, executionRpc }
+    assert.equal(loadChains(JSON.stringify([saved]))[0].executionRpc, executionRpc)
+  }
+})
+
+test('the retired execution endpoint changes only on its own chain', () => {
+  const saved: ChainConfig = { ...sepolia, executionRpc: 'https://eth.drpc.org' }
+  assert.equal(loadChains(JSON.stringify([saved]))[1].executionRpc, 'https://eth.drpc.org')
+  const custom: ChainConfig = { id: 777, name: 'Mine', mode: 'rpc', executionRpc: 'https://eth.drpc.org', custom: true }
+  assert.equal(loadChains(JSON.stringify([custom])).at(-1)?.executionRpc, 'https://eth.drpc.org')
+})
+
 test('builtInChain gives the defaults of a built-in chain', () => {
   const edited: ChainConfig = { ...sepolia, consensusRpc: 'https://lodestar.example', etherscan: '' }
   assert.deepEqual(builtInChain(edited), sepolia)

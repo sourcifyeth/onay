@@ -42,8 +42,22 @@ const explorers = (id: number) => ({
 // The execution endpoint of a Helios chain must answer eth_getProof for
 // blocks a few behind its head, because Helios asks at its own head, which
 // lags the node. Publicnode serves proofs for the newest block only, so it
-// is not used here. Checked on 2026-10-08: dRPC and Tenderly serve proofs
-// at least 10 blocks back.
+// is not used here. The endpoint must also answer a review without a key:
+// the page sends 20 to 50 requests, and Helios sends its own.
+//
+// Checked on 2026-12-07 with the requests that Helios sends (blocks, block
+// receipts, proofs and code by block hash 10 and 64 blocks behind the head,
+// access lists, transactions, receipts, logs), and with two rounds of 150
+// requests in 60 seconds:
+// - Mainnet: eth.drpc.org answers about 3 requests without a key. Then it
+//   refuses each request for some tens of seconds (error code 15).
+//   BlockRazor answers each kind of request, and 600 of 600 in four rounds.
+//   bloXroute (eth.rpc.blxrbdn.com) is faster but has no eth_getLogs.
+//   MEV Blocker answers HTTP 429 in the rounds.
+// - Sepolia: the Tenderly gateway answers HTTP 429 to the first request.
+//   The node of ethpandaops answers each kind of request, and 297 of 300.
+//   The 3 are rate limit errors (-32005), which Helios asks again.
+// - Hoodi: hoodi.drpc.org answers each kind of request, and 299 of 300.
 //
 // Sepolia activated Glamsterdam (Gloas) on 2026-10-06. Checked on
 // 2026-11-02, see issue #35:
@@ -61,7 +75,7 @@ export const DEFAULT_CHAINS: ChainConfig[] = [
     id: 1,
     name: 'Ethereum Mainnet',
     mode: 'helios',
-    executionRpc: 'https://eth.drpc.org',
+    executionRpc: 'https://eth.blockrazor.xyz',
     consensusRpc: 'https://ethereum-beacon-api.publicnode.com',
     ...explorers(1),
   },
@@ -69,7 +83,7 @@ export const DEFAULT_CHAINS: ChainConfig[] = [
     id: 11155111,
     name: 'Sepolia',
     mode: 'helios',
-    executionRpc: 'https://sepolia.gateway.tenderly.co',
+    executionRpc: 'https://rpc.sepolia.ethpandaops.io',
     consensusRpc: 'http://unstable.sepolia.beacon-api.nimbus.team',
     ...explorers(11155111),
   },
@@ -119,6 +133,10 @@ function withValidExplorers(chain: ChainConfig): ChainConfig {
 
 // Endpoints that were a default once, by chain id. The app saves the whole
 // list, so a saved chain can hold one that the user never chose.
+const RETIRED_EXECUTION_RPCS: Record<number, string[]> = {
+  1: ['https://eth.drpc.org'],
+  11155111: ['https://sepolia.gateway.tenderly.co'],
+}
 const RETIRED_CONSENSUS_RPCS: Record<number, string[]> = {
   11155111: ['https://ethereum-sepolia-beacon-api.publicnode.com'],
 }
@@ -139,8 +157,10 @@ export function loadChains(stored: string | null): ChainConfig[] {
     const edit = saved.find((other) => other.id === chain.id && !other.custom)
     if (!edit) return chain
     const merged = { ...edit }
-    const retired = RETIRED_CONSENSUS_RPCS[chain.id] ?? []
-    if (retired.includes(merged.consensusRpc ?? '')) {
+    if (RETIRED_EXECUTION_RPCS[chain.id]?.includes(merged.executionRpc)) {
+      merged.executionRpc = chain.executionRpc
+    }
+    if (RETIRED_CONSENSUS_RPCS[chain.id]?.includes(merged.consensusRpc ?? '')) {
       merged.consensusRpc = chain.consensusRpc
     }
     for (const field of EXPLORER_FIELDS) {

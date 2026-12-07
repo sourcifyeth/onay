@@ -10,7 +10,7 @@ import { PANE_CURSOR, usePanel } from '../cases/SidePanel'
 import { useCase, useChecks } from './context'
 import { ChainDataPanel } from './panels'
 
-export const RPCS = ['ethereum-rpc.publicnode.com', 'eth.llamarpc.com', 'eth.drpc.org']
+export const RPCS = ['ethereum-rpc.publicnode.com', 'eth.llamarpc.com', 'eth.blockrazor.xyz']
 
 export interface ChainState {
   mark: ReactNode

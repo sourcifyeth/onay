@@ -28,7 +28,7 @@ const HASH: Hex = '0x2f1c5c2b44f771e942a8506148e256f94f1a464babc938ae0690c6e34cd
 const USDC: Hex = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
 const NOW = Date.parse('2026-10-27T12:00:00Z')
 const DAY = 24 * 60 * 60 * 1000
-const RPC = 'eth.drpc.org'
+const RPC = 'eth.blockrazor.xyz'
 
 const creation = (verified: boolean): Creation => ({
   transactionHash: HASH,

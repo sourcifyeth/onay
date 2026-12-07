@@ -38,7 +38,7 @@ function merge(base: Generated, app: FromApp | undefined): RealCase {
   const amounts = app?.allowanceAmounts
   return {
     ...base,
-    rpc: app?.rpc ?? 'eth.drpc.org',
+    rpc: app?.rpc ?? 'eth.blockrazor.xyz',
     logs: app?.logs,
     site: app?.site ?? {
       ...base.site,
