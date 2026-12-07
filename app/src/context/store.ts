@@ -4,12 +4,14 @@
 // network, chain, lists and settings. React reads it through
 // `useSyncExternalStore`.
 
-import { chainStore } from '../chains.ts'
+import { chainStore, type ChainConfig } from '../chains.ts'
 import { registryIndex } from '../clear-signing/registry.ts'
 import { tokenListStore } from '../clear-signing/tokenLists.ts'
 import { chainReaderFor, creationReaderFor, rpcRequest } from '../gates/helios.ts'
+import { remember } from '../gates/remember.ts'
 import { requestKey, type VerificationStore } from '../gates/verification.ts'
 import type { SigningRequest } from '../messages.ts'
+import type { ChainAccess } from './chain.ts'
 import type { ExplorerStatus } from './explorers.ts'
 import { addressListStore } from './lists.ts'
 import {
@@ -35,7 +37,8 @@ const stores = new Map<string, KeptStore>()
 const cache = new Map<string, ExplorerStatus>()
 const claims: Deps['claims'] = new Map()
 
-const deps: Deps = {
+// The parts of the dependencies that are the same for each review.
+const deps: Omit<Deps, 'security' | 'chainReaderFor' | 'creationReaderFor'> = {
   fetch,
   settings: () => contextSettingsStore.getSnapshot(),
   now: () => performance.now(),
@@ -43,12 +46,8 @@ const deps: Deps = {
   wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   cache,
   claims,
-  chainReaderFor: (chain) => ({
-    read: chainReaderFor(chain),
-    fallback: (method, params) => rpcRequest(chain.executionRpc, method, params),
-    proof: chain.mode === 'helios',
-  }),
-  creationReaderFor: (chain, log) => creationReaderFor(chain, chainReaderFor(chain), log),
+  // No page shows the token holdings now.
+  holdings: false,
   // The first fetch of a list starts with the first run. The run waits
   // for it, so that a list in flight does not show as missing.
   lists: async () => {
@@ -87,6 +86,27 @@ export function forgetContext(request: SigningRequest) {
 // it gets a listener.
 function start(source: VerificationStore): KeptStore {
   const listeners = new Set<() => void>()
+  // The lookups run more than once for a review, at one block. The chain
+  // reads and the answers of GoPlus are kept for the review.
+  const readers = new Map<string, ChainAccess>()
+  const chainAccess = (chain: ChainConfig): ChainAccess => {
+    const key = `${chain.id} ${chain.mode} ${chain.executionRpc}`
+    let reader = readers.get(key)
+    if (!reader) {
+      reader = {
+        read: remember(chainReaderFor(chain)),
+        fallback: remember((method, params) => rpcRequest(chain.executionRpc, method, params)),
+        proof: chain.mode === 'helios',
+      }
+      readers.set(key, reader)
+    }
+    return reader
+  }
+  const kept: Pick<Deps, 'security' | 'chainReaderFor' | 'creationReaderFor'> = {
+    security: new Map(),
+    chainReaderFor: chainAccess,
+    creationReaderFor: (chain, log) => creationReaderFor(chain, chainAccess(chain).read, log),
+  }
   // The step of the run of the request that the current run read.
   let step = contextStep(source.getSnapshot())
   // The answers of the run before, shown until the new run is complete.
@@ -114,7 +134,7 @@ function start(source: VerificationStore): KeptStore {
       if (stopRun === controller) read = snapshot
       return snapshot
     }
-    current = startContext(source.getSnapshot(), { ...deps, lists }, controller.signal)
+    current = startContext(source.getSnapshot(), { ...deps, ...kept, lists }, controller.signal)
     unsubscribe = current.subscribe(notify)
   }
   const rerun = () => {

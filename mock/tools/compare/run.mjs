@@ -204,7 +204,8 @@ for (const c of cases) {
     !document.querySelector('.animate-spin') && document.querySelector('[data-busy="false"]') !== null
   try {
     for (let calm = 0; calm < 3;) {
-      await page.waitForFunction(atRest, null, { timeout: Number(process.env.SETTLE_MS ?? 240000) })
+      // the slowest case compiles for about four minutes on a small server
+      await page.waitForFunction(atRest, null, { timeout: Number(process.env.SETTLE_MS ?? 480000) })
       await page.waitForTimeout(700)
       calm = (await page.evaluate(atRest)) ? calm + 1 : 0
     }

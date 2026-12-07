@@ -8,6 +8,7 @@ import { chainById, type ChainConfig } from '../chains.ts'
 import { abiOf } from '../gates/contracts.ts'
 import { errorText, type Log } from '../gates/gate.ts'
 import { rpcRequest } from '../gates/helios.ts'
+import { remember } from '../gates/remember.ts'
 import { requestKey, type TimedLine, type Verification, type VerificationStore } from '../gates/verification.ts'
 import type { ChainRequestArgs, Hex, SigningRequest } from '../messages.ts'
 import { attesterStore } from './attesters.ts'
@@ -96,6 +97,24 @@ function start(request: SigningRequest, source: VerificationStore): ClearSigning
   const asked = new Set<Hex>()
   let key = ''
   let rendering = false
+  // The rendering runs again when the run gives more. Those renderings
+  // read the chain once. A change of the auditors or of the token lists
+  // reads it again: the state of an attestation can change.
+  let readers = new Map<string, Reader>()
+  const reader = (chain: ChainConfig): Reader => {
+    const key = `${chain.id} ${chain.mode} ${chain.executionRpc}`
+    let kept = readers.get(key)
+    if (!kept) {
+      const { proof, request } = readerFor(chain)
+      kept = { proof, request: remember(request) }
+      readers.set(key, kept)
+    }
+    return kept
+  }
+  const fresh = () => {
+    readers = new Map()
+    render_()
+  }
   let snapshot: ClearSigning = {
     status: 'running',
     rendering: null,
@@ -244,7 +263,7 @@ function start(request: SigningRequest, source: VerificationStore): ClearSigning
 
     const readers = (id: number) => {
       const chain = chainById(id)
-      return chain ? readerFor(chain) : null
+      return chain ? reader(chain) : null
     }
     const provider = providerFor(chainId, readers, (id) => chainInfoOf(chainById(id)), log)
     const format: FormatOptions = {
@@ -269,7 +288,7 @@ function start(request: SigningRequest, source: VerificationStore): ClearSigning
   }
 
   render_()
-  const unsubscribe = [attesterStore.subscribe(render_), tokenListStore.subscribe(render_), source.subscribe(follow)]
+  const unsubscribe = [attesterStore.subscribe(fresh), tokenListStore.subscribe(fresh), source.subscribe(follow)]
 
   return {
     subscribe(listener) {

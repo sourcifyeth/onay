@@ -295,6 +295,8 @@ const READERS: Record<ClaimPart, (api: string, address: Hex, fetch: Fetch) => Pr
 }
 
 export type ClaimOptions = {
+  // The parts to read. Not set: all three.
+  parts?: ClaimPart[]
   // The parts of this session. A part here is not asked again.
   known?: Partial<BlockscoutClaims>
   // Called when a part ends.
@@ -306,18 +308,19 @@ export type ClaimOptions = {
   ask?: (request: () => Promise<Lookup<unknown>>) => Promise<Lookup<unknown>>
 }
 
-// Runs the three parts. Each part logs one line and reports when it ends.
+// Runs the parts. Each part logs one line and reports when it ends. A
+// part that is not read stays out of the result.
 export async function readBlockscoutClaims(
   api: string,
   address: Hex,
   fetch: Fetch,
   log: Log,
-  { known = {}, report = () => {}, prefix = '', ask = (request) => request() }: ClaimOptions = {},
+  { parts = PARTS, known = {}, report = () => {}, prefix = '', ask = (request) => request() }: ClaimOptions = {},
 ): Promise<BlockscoutClaims> {
   const host = new URL(api).host
   const claims: Partial<Record<ClaimPart, Lookup<unknown>>> = {}
   await Promise.all(
-    PARTS.map(async (name) => {
+    parts.map(async (name) => {
       const cached = known[name]
       const claim = cached ?? (await ask(() => READERS[name](api, address, fetch)))
       claims[name] = claim

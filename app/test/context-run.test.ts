@@ -115,6 +115,9 @@ function depsWith(fetch: Fetch, settings: Partial<ContextSettings> = {}, cache =
     wait: async (ms) => void waits.push(ms),
     cache,
     claims: new Map(),
+    security: new Map(),
+    // The tests of the profile read the token holdings.
+    holdings: true,
     chainReaderFor: (chain) => ({ read: noChain, fallback: noChain, proof: chain.mode === 'helios' }),
     creationReaderFor: () => async () => ({ creation: null, reason: 'no chain in this test', retry: false }),
     lists: async () => [],
@@ -917,4 +920,36 @@ test('contextStep: a new text when the named contracts have code, when all have,
   // A run that ended, also early, before the chain gate.
   assert.equal(contextStep(verification([contract(A)])), 'ended')
   assert.equal(contextStep({ ...running([unread(A, 'request')], { status: 'waiting' }), status: 'failed' }), 'ended')
+})
+
+test('without the token holdings: no token request to Blockscout, and no call for an amount', async () => {
+  const net = world()
+  const { deps, chain } = profileDeps(net.fetch, { goPlus: true })
+  deps.holdings = false
+  const context = await ended(startContext(verification([contract(A)]), deps))
+  assert.ok(net.calls.every((url) => !url.includes('/tokens')))
+  // Contract and deployer: balance, code kind, block time.
+  assert.deepEqual(chain.calls.sort(), ['eth_getBlockByNumber', 'eth_getCode', 'eth_getProof', 'eth_getProof'])
+  const profile = context.profiles[A]!
+  assert.equal(profile.tokens.state, 'unknown')
+  // The rest of the profile is there.
+  assert.equal(profile.eth.state, 'known')
+  assert.equal(profile.deployer.nonce.state, 'known')
+  assert.equal(profile.firstTransaction.state, 'known')
+})
+
+test('GoPlus: a second run of one review asks nothing again, and says so', async () => {
+  const net = world()
+  const { deps } = profileDeps(net.fetch, { goPlus: true })
+  await ended(startContext(verification([contract(A)]), deps))
+  const asked = net.calls.filter((url) => url.includes('gopluslabs')).length
+  assert.equal(asked, 1)
+  const context = await ended(startContext(verification([contract(A)]), deps))
+  assert.equal(net.calls.filter((url) => url.includes('gopluslabs')).length, asked)
+  assert.equal(context.profiles[A]?.security.goPlus.state, 'known')
+  assert.ok(context.lines.some((line) => line.text === 'GoPlus · no flags · from this review'))
+  // Another review has no kept answer.
+  deps.security = new Map()
+  await ended(startContext(verification([contract(A)]), deps))
+  assert.equal(net.calls.filter((url) => url.includes('gopluslabs')).length, asked + 1)
 })

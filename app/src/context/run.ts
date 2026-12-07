@@ -19,6 +19,7 @@ import {
   isNotFound,
   MAX_TOKENS,
   pageText,
+  PARTS,
   readBlockscoutClaims,
   type BlockscoutClaims,
   type ClaimPart,
@@ -141,6 +142,13 @@ export type Deps = {
   // The parts of the Blockscout claims of this session that answered,
   // and when the first of them came, in `date()` time.
   claims: Map<string, { at: number; parts: Partial<BlockscoutClaims> }>
+  // The answers of GoPlus that this review has already, by chain and
+  // address. The lookups of one review run more than once.
+  security: Map<string, GoPlusResult>
+  // True: the profile reads the token holdings of the contract and of
+  // its deployer, from Blockscout and from the chain. That is one
+  // request to Blockscout and up to twenty calls for each address.
+  holdings: boolean
   chainReaderFor(chain: ChainConfig): ChainAccess
   creationReaderFor(chain: ChainConfig, log: Log): CreationReader
   // The address lists, once the fetches that run now ended.
@@ -483,11 +491,16 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
         return 'off'
       }
       if (stop?.aborted) return undefined
-      const answer = await addressSecurity(chain.id, target, deps.fetch)
+      const key = `${chain.id}:${target}`
+      const kept = deps.security.get(key)
+      const answer: Lookup<GoPlusResult> = kept
+        ? { ok: true, value: kept }
+        : await addressSecurity(chain.id, target, deps.fetch)
+      if (answer.ok) deps.security.set(key, answer.value)
       const text = answer.ok ? goPlusText(answer.value) : `unknown · ${answer.reason}`
       log({
         source: 'lists',
-        text: `GoPlus · ${text}`,
+        text: `GoPlus · ${text}${kept ? ' · from this review' : ''}`,
         ok: answer.ok && answer.value.flags.length > 0 ? false : undefined,
         proof: false,
       })
@@ -533,6 +546,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
         const fresh = kept && deps.date() - kept.at < CLAIMS_TTL ? kept : undefined
         if (!fresh) deps.claims.delete(key)
         await readBlockscoutClaims(blockscoutApi, target, deps.fetch, log, {
+          parts: deps.holdings ? PARTS : PARTS.filter((part) => part !== 'tokens'),
           known: fresh?.parts ?? {},
           report: (part: ClaimPart, claim: Lookup<unknown>) => {
             ;(holder.blockscout as Record<ClaimPart, Lookup<unknown>>)[part] = claim
@@ -561,7 +575,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
       // read from the chain.
       const amountsOf = async (holder: HolderReads, target: Hex, prefix: string) => {
         const page = holder.blockscout.tokens
-        if (!page?.ok) return
+        if (!deps.holdings || !page?.ok) return
         await Promise.all(
           page.value.tokens.slice(0, MAX_TOKENS).map(async (claim) => {
             const label = claim.symbol ?? short(claim.token)

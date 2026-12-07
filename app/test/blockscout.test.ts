@@ -316,3 +316,22 @@ test('readBlockscoutClaims: each part fails on its own, a known part is not aske
   assert.equal(pageText({ first: null, seen: 100, more: true }), '100+')
   assert.equal(pageText({ first: null, seen: 42, more: false }), '42')
 })
+
+test('readBlockscoutClaims: only the parts that the caller names are read', async () => {
+  const calls: string[] = []
+  const fetch: Fetch = async (url) => {
+    calls.push(url)
+    if (url.includes('block_number=4963010')) return answer(200, fullPage(0, true))
+    if (url.includes('/transactions')) return answer(200, firstTransactions)
+    return answer(200, usdtAddress)
+  }
+  const lines: LogLine[] = []
+  const claims = await readBlockscoutClaims(API, USDT, fetch, (line) => lines.push(line), {
+    parts: ['address', 'transactions'],
+  })
+  assert.ok(calls.every((url) => !url.includes('/tokens')))
+  assert.equal(claims.tokens, undefined)
+  assert.equal(claims.address.ok, true)
+  assert.equal(claims.transactions.ok, true)
+  assert.equal(lines.length, 2)
+})
