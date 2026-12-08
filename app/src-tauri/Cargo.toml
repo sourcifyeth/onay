@@ -17,7 +17,7 @@ tauri-build = { version = "=2.8.0", features = [] }
 tauri = { version = "=2.13.0", features = [] }
 # serde and serde_json are already in tauri's tree; same versions as Cargo.lock.
 serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
 onay-ipc = { path = "../ipc" }
 # The encrypted channel to the extension: X25519, HKDF-SHA-256, AES-256-GCM.
 x25519-dalek = { version = "=3.0.0", features = ["static_secrets"] }
