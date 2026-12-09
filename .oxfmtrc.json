@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["mock/src/data/cases/real", "mock/src/data/cases/app"],
+  "ignorePatterns": ["mock/src/data/cases/real", "mock/src/data/cases/app", "mock/src/data/chains.json"],
   "semi": false,
   "singleQuote": true,
   "printWidth": 120

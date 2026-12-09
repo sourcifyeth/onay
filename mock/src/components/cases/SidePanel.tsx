@@ -1,6 +1,6 @@
 // A panel that slides in from the right edge of the app window, for a short explanation. Any part
 // of the page can open it: `usePanel()({ title, body })`. The window draws it with <PanelHost />.
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export interface PanelContent {
   title: string
@@ -24,15 +24,15 @@ export function PanelProvider({ children }: { children: ReactNode }) {
     setContent(next)
     setOpen(true)
   }
-  return (
-    <PanelContext.Provider value={{ content, open, show, close: () => setOpen(false) }}>
-      {children}
-    </PanelContext.Provider>
-  )
+  const close = useCallback(() => setOpen(false), [])
+  return <PanelContext.Provider value={{ content, open, show, close }}>{children}</PanelContext.Provider>
 }
 
 /** opens the panel with a title and a body */
 export const usePanel = () => useContext(PanelContext).show
+
+/** closes the panel, for a page that changes under it */
+export const useClosePanel = () => useContext(PanelContext).close
 
 /** the panel itself. Its parent must be `relative` and have the size of the window content. */
 export function PanelHost() {
@@ -52,8 +52,9 @@ export function PanelHost() {
       <aside
         role="dialog"
         aria-label={content?.title}
-        className={`absolute inset-y-0 right-0 flex flex-col bg-white ${content?.wide ? 'w-[700px] max-w-[94%]' : 'w-[380px] max-w-[88%]'} shadow-[-16px_0_40px_-16px_rgba(7,30,82,0.35)] transition-transform duration-300 ease-out ${
-          open ? 'translate-x-0' : 'translate-x-full'
+        className={`absolute inset-y-0 right-0 flex flex-col bg-white ${content?.wide ? 'w-[700px] max-w-[94%]' : 'w-[380px] max-w-[88%]'} transition-transform duration-300 ease-out ${
+          // a closed panel has no shadow: the shadow would show at the edge of the window
+          open ? 'translate-x-0 shadow-[-16px_0_40px_-16px_rgba(7,30,82,0.35)]' : 'translate-x-full'
         }`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">

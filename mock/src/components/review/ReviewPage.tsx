@@ -16,7 +16,7 @@ import { MessageSection, SignatureAsk, SignatureCompare, SignatureSimulation } f
 import { SiteLine, SiteMark } from './SiteMark'
 
 /** the content of the app window for one case */
-function Review() {
+export function Review() {
   const c = useCase()
   const chainDone = useChecks().chain
   const showPanel = usePanel()
