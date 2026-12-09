@@ -1,83 +1,23 @@
-// The form for a custom RPC: a URL, the headers that the RPC needs, and the chains that it serves.
-// The RPCs section uses it with a field for the chains. A chain of the Chains section uses it for
-// that chain alone.
+// The form for a custom RPC: a URL and the headers that the RPC needs. The user names no chain:
+// "Test and save" asks the endpoint which chain it serves. A chain of the Chains section uses the
+// form for that chain alone, and the endpoint must then serve that chain.
 import { useState } from 'react'
-import { CHAINS, chainOf } from '../chains'
+import { Spinner } from '../../cases/marks'
+import { CHAINS } from '../chains'
 import type { CustomRpc } from '../state'
 import { BUTTON, INPUT, LABEL, PLAIN, QUIET } from './parts'
 
-/** a field that finds chains by name or by chain id, and the chains that the user chose */
-function ChainPicker({ chosen, onChange }: { chosen: number[]; onChange: (chains: number[]) => void }) {
-  const [query, setQuery] = useState('')
-  const words = query.trim().toLowerCase()
-  // a chain whose name starts with the words comes before one that only holds them
-  const found =
-    words === ''
-      ? []
-      : CHAINS.filter(
-          (chain) =>
-            !chosen.includes(chain.id) &&
-            (chain.name.toLowerCase().includes(words) || String(chain.id).startsWith(words)),
-        )
-          .sort(
-            (a, b) => Number(b.name.toLowerCase().startsWith(words)) - Number(a.name.toLowerCase().startsWith(words)),
-          )
-          .slice(0, 6)
-  return (
-    <div>
-      {chosen.length > 0 && (
-        <p className="flex flex-wrap gap-1.5 pb-2">
-          {chosen.map((id) => (
-            <span
-              key={id}
-              className="flex items-center gap-1 rounded-full bg-cerulean-blue-100 py-0.5 pr-1 pl-2.5 text-xs font-medium text-cerulean-blue-700"
-            >
-              {chainOf(id)?.name ?? `chain ${id}`}
-              <button
-                aria-label="Remove the chain"
-                onClick={() => onChange(chosen.filter((other) => other !== id))}
-                className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full leading-none hover:bg-cerulean-blue-200"
-              >
-                ×
-              </button>
-            </span>
-          ))}
-        </p>
-      )}
-      <input
-        value={query}
-        placeholder="Name or chain id, for example Base or 8453"
-        aria-label="Find a chain"
-        spellCheck={false}
-        onChange={(event) => setQuery(event.target.value)}
-        className={INPUT}
-      />
-      {found.length > 0 && (
-        <ul className="mt-1 overflow-hidden rounded-lg border border-gray-200">
-          {found.map((chain) => (
-            <li key={chain.id}>
-              <button
-                onClick={() => {
-                  onChange([...chosen, chain.id])
-                  setQuery('')
-                }}
-                className="flex w-full cursor-pointer items-baseline gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-50"
-              >
-                <span className="text-gray-900">{chain.name}</span>
-                <span className="font-mono text-xs text-gray-400">chain id {chain.id}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {words !== '' && found.length === 0 && (
-        <p className="pt-1 text-xs text-gray-500">No chain of the list has this name or this id.</p>
-      )}
-    </div>
-  )
+/**
+ * The chain that the endpoint serves. The app asks the endpoint (eth_chainId). The mock reads it
+ * from the URL: the first chain whose name is in the URL, else Ethereum Mainnet.
+ */
+const servedBy = (url: string) => {
+  const text = url.toLowerCase()
+  const found = CHAINS.find((chain) => chain.id !== 1 && text.includes(chain.name.toLowerCase().split(' ')[0]))
+  return found?.id ?? 1
 }
 
-/** the form for a new custom RPC. With `chain`, the RPC is for that chain only and the form asks for no chain. */
+/** the form for a new custom RPC. With `chain`, the RPC must serve that chain. */
 export function CustomRpcForm({
   chain,
   onSave,
@@ -89,8 +29,22 @@ export function CustomRpcForm({
 }) {
   const [url, setUrl] = useState('')
   const [headers, setHeaders] = useState<CustomRpc['headers']>([])
-  const [chains, setChains] = useState<number[]>(chain === undefined ? [] : [chain])
-  const valid = /^https?:\/\/\S+$/.test(url.trim()) && chains.length > 0
+  const [testing, setTesting] = useState(false)
+  const valid = /^https?:\/\/\S+$/.test(url.trim())
+  // the mock waits a moment, as the test of the endpoint does
+  const test = () => {
+    setTesting(true)
+    window.setTimeout(
+      () =>
+        onSave({
+          id: `custom-${Date.now()}`,
+          url: url.trim(),
+          headers: headers.filter((header) => header.name.trim() !== ''),
+          chains: [chain ?? servedBy(url)],
+        }),
+      1200,
+    )
+  }
   const setHeader = (at: number, part: Partial<CustomRpc['headers'][number]>) =>
     setHeaders(headers.map((header, index) => (index === at ? { ...header, ...part } : header)))
   return (
@@ -136,30 +90,24 @@ export function CustomRpcForm({
           + add a header
         </button>
       </div>
-      {chain === undefined && (
-        <div>
-          <p className={`pb-1 ${LABEL}`}>Chains that this RPC serves</p>
-          <ChainPicker chosen={chains} onChange={setChains} />
-        </div>
-      )}
-      <div className="flex gap-3">
-        <button
-          className={BUTTON}
-          disabled={!valid}
-          onClick={() =>
-            onSave({
-              id: `custom-${Date.now()}`,
-              url: url.trim(),
-              headers: headers.filter((header) => header.name.trim() !== ''),
-              chains,
-            })
-          }
-        >
+      <p className="text-xs leading-relaxed text-gray-500">
+        {chain === undefined
+          ? 'Onay asks the endpoint which chain it serves, so you name no chain. '
+          : 'The endpoint must serve this chain. '}
+        A chain that Helios proves takes no RPC with headers.
+      </p>
+      <div className="flex items-center gap-3">
+        <button className={BUTTON} disabled={!valid || testing} onClick={test}>
           Test and save
         </button>
         <button className={PLAIN} onClick={onCancel}>
           Cancel
         </button>
+        {testing && (
+          <span className="flex items-center gap-2 text-xs text-gray-600">
+            <Spinner /> testing
+          </span>
+        )}
       </div>
     </div>
   )

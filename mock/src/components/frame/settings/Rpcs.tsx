@@ -1,5 +1,5 @@
 // The RPCs section of the settings: the providers that take a key of the user, and the custom
-// RPCs that the user describes in full (a URL, headers, and the chains that the RPC serves).
+// RPCs that the user describes in full (a URL and headers). A custom RPC serves one chain.
 import { useState } from 'react'
 import { CheckMark, Spinner } from '../../cases/marks'
 import { CHAINS, chainOf, coverage } from '../chains'
@@ -186,7 +186,7 @@ export function Rpcs({ app, onApp }: { app: AppState; onApp: (next: AppState) =>
       </Card>
 
       <Card title="Custom RPCs">
-        <Text>Your own node, or another provider. On its chains it comes before the providers.</Text>
+        <Text>Your own node, or another provider. On its chain it comes before the providers.</Text>
         {app.customRpcs.length > 0 && (
           <div className="divide-y divide-gray-100 border-y border-gray-100">
             {app.customRpcs.map((rpc) => (

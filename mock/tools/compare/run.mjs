@@ -153,7 +153,13 @@ for (const c of cases) {
   const problems = []
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
   page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(`console: ${message.text().slice(0, 1500)}`)
+    if (message.type() !== 'error') return
+    // the address of a failed load; a long run of letters and digits can be a key
+    const from = message
+      .location()
+      .url.replace(/[A-Za-z0-9_-]{16,}/g, '…')
+      .slice(0, 160)
+    problems.push(`console: ${message.text().slice(0, 1500)}${from ? ` · ${from}` : ''}`)
   })
   page.on('requestfailed', (failed) => {
     if (!failed.url().startsWith(APP))

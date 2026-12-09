@@ -80,7 +80,7 @@ export const PROVIDERS: Provider[] = [
   },
 ]
 
-/** an RPC that the user describes in full: the URL, the headers, and the chains that it serves */
+/** an RPC that the user describes in full: the URL and the headers. `chains` holds the one chain that the endpoint serves. */
 export interface CustomRpc {
   id: string
   url: string
