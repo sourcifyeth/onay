@@ -14,6 +14,7 @@ import type { TimedLine, Verification } from '../gates/run.ts'
 import { delegateOf } from '../gates/simulation.ts'
 import { claimedBy } from '../gates/contracts.ts'
 import type { Hex } from '../messages.ts'
+import { hostOf } from '../url.ts'
 import {
   dayText,
   isNotFound,
@@ -38,6 +39,7 @@ import * as etherscan from './etherscan.ts'
 import {
   blockscoutContract,
   blockscoutLink,
+  withApiKey,
   ETHERSCAN_API,
   etherscanLink,
   etherscanSource,
@@ -53,6 +55,7 @@ import {
   type Lookup,
 } from './explorers.ts'
 import { addressSecurity, goPlusText, type GoPlusResult } from './goplus.ts'
+import { bookHits, type BookEntry } from './book.ts'
 import {
   askedFor,
   askedTokenLists,
@@ -155,6 +158,8 @@ export type Deps = {
   lists(): Promise<ListState[]>
   registryIndex(): Promise<RegistryIndex>
   tokenLists(): ListEntry[]
+  // The address book of the user.
+  book(): BookEntry[]
 }
 
 // The Blockscout claims of the session are asked again after this time.
@@ -325,9 +330,10 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     const addresses = contractsToLookUp(verification)
     const accounts = accountsToCheck(verification)
     if (!chain || addresses.length + accounts.length === 0) return set({ status: 'done' })
-    const hosts = explorersOf(chain)
     const settings = deps.settings()
-    const { etherscanKey } = settings
+    const { etherscanKey, blockscoutKey } = settings
+    const hosts = explorersOf(chain, blockscoutKey)
+    const blockscoutFetch = hosts.blockscoutPro ? withApiKey(deps.fetch, blockscoutKey) : deps.fetch
     const queues: Record<Explorer, Queue> = {
       etherscan: queueOf(ETHERSCAN_GAP, deps.wait, stop),
       blockscout: queueOf(0, deps.wait, stop),
@@ -412,7 +418,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     }
     if (hosts.blockscout && hosts.blockscoutApi) {
       const api = hosts.blockscoutApi
-      lookups.push(lookUp('blockscout', api, (address) => blockscoutContract(api, address, deps.fetch)))
+      lookups.push(lookUp('blockscout', api, (address) => blockscoutContract(api, address, blockscoutFetch)))
     }
 
     // The profiles: they share the queue of each explorer with the
@@ -429,10 +435,11 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     const askEtherscan = askIn('etherscan')
     const askBlockscout = askIn('blockscout')
     const access = deps.chainReaderFor(chain)
-    const rpc = new URL(chain.executionRpc).host
+    const rpc = hostOf(chain.executionRpc)
     const block = verification.head?.block ?? null
     const proofText = (proof: boolean) => (proof ? 'proof checked' : `from ${rpc} · no proof`)
     const tokenLists = deps.tokenLists()
+    const book = deps.book()
 
     // The lists of one address. An enabled list without data for the
     // chain, or a registry that failed, is in `missing`, not a list
@@ -449,6 +456,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
       ])
       return {
         hits: [
+          ...bookHits(book, target),
           ...hitsFor(loaded, chain.id, target),
           ...(registry.ok ? erc7730Hits(registry.value, chain.id, target) : []),
           ...tokenListHits(tokenLists, chain.id, target),
@@ -545,7 +553,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
         const kept = deps.claims.get(key)
         const fresh = kept && deps.date() - kept.at < CLAIMS_TTL ? kept : undefined
         if (!fresh) deps.claims.delete(key)
-        await readBlockscoutClaims(blockscoutApi, target, deps.fetch, log, {
+        await readBlockscoutClaims(blockscoutApi, target, blockscoutFetch, log, {
           parts: deps.holdings ? PARTS : PARTS.filter((part) => part !== 'tokens'),
           known: fresh?.parts ?? {},
           report: (part: ClaimPart, claim: Lookup<unknown>) => {

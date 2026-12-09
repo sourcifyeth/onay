@@ -3,6 +3,7 @@
 // proxy, the lists that know it, and the answers of the security
 // providers. The details open in the panel.
 
+import { BOOK_NAME, bookText } from '../context/book.ts'
 import type { ReactNode } from 'react'
 import type { Contract } from '../gates/contracts.ts'
 import { UNKNOWN } from '../gates/simulation.ts'
@@ -423,7 +424,9 @@ function InteractionLine({
 function Receiver({ contract, delegated }: { contract: Contract; delegated: boolean }) {
   const { context } = useReview()
   const account = context?.accounts[contract.address]
-  const blocked = account?.lists.state === 'known' ? blockListsOf(account.lists.value.hits) : []
+  const hits = account?.lists.state === 'known' ? account.lists.value.hits : []
+  const blocked = blockListsOf(hits)
+  const saved = hits.find((hit) => hit.list === BOOK_NAME)
   return (
     <Section title="Receiver">
       {blocked.length > 0 && (
@@ -433,6 +436,7 @@ function Receiver({ contract, delegated }: { contract: Contract; delegated: bool
       )}
       <p className="text-lg font-semibold text-gray-900">An account</p>
       <p className="pt-2 font-mono text-base break-all text-gray-900">{checksum(contract.address)}</p>
+      {saved && <p className="pt-2 text-sm font-medium text-green-700">This address is {bookText(saved.label)}.</p>}
       <p className="pt-2 text-sm text-gray-600">
         {delegated
           ? 'This address is an account that runs the code of a contract (EIP-7702).'

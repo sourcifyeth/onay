@@ -90,3 +90,16 @@ test('an endpoint that is not a URL is named as it is, without a throw', () => {
     /^the consensus endpoint answered/,
   )
 })
+
+test('an error that names the URL of the endpoint shows no key', () => {
+  const error = 'error sending request for url (https://lb.drpc.live/ethereum/SECRETKEY123): connection refused'
+  for (const text of [
+    explainProofError(error, CHAIN),
+    explainSyncError(error, CHAIN),
+    explainSyncError(`could not fetch bootstrap: ${error}`, CHAIN),
+    explainProofError(`rate limit: ${error}`, CHAIN),
+  ]) {
+    assert.ok(!text.includes('SECRETKEY123'), text)
+    assert.match(text, /https:\/\/lb\.drpc\.live\/…/)
+  }
+})

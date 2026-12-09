@@ -24,7 +24,9 @@ import { linkable, LINK_PREFIXES, SEARCH_SHAPES } from '../src/context/explorers
 import { ERC7730_REPOSITORY, LIST_SOURCES } from '../src/context/lists.ts'
 import type { ListAnswer } from '../src/context/lists.ts'
 import type { AccountProfile, Profile, TokenHolding } from '../src/context/profile.ts'
+import { BLOCKSCOUT_KEYS_URL } from '../src/context/settings.ts'
 import type { Hex } from '../src/messages.ts'
+import { PROVIDERS } from '../src/rpc/providers.ts'
 
 const ADDRESS: Hex = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
 const NOW = Date.parse('2026-10-27T12:00:00Z')
@@ -56,7 +58,12 @@ test('searchLinks quote the address for the search engines', () => {
 test('each link of the card is linkable and in the allowlist of open_url in Rust', () => {
   const rust = readFileSync(new URL('../src-tauri/src/browser.rs', import.meta.url), 'utf8')
   const allowed = [...rust.matchAll(/^ {4}"(https:\/\/[^"]+)",$/gm)].map((match) => match[1])
-  assert.deepEqual([...allowed].sort(), [...LINK_PREFIXES, 'https://4byte.sourcify.dev/', 'https://onay.sh/'].sort())
+  // The settings link to the sites where the user gets a key.
+  const keySites = [...PROVIDERS.map((provider) => provider.keysUrl), BLOCKSCOUT_KEYS_URL]
+  assert.deepEqual(
+    [...allowed].sort(),
+    [...LINK_PREFIXES, 'https://4byte.sourcify.dev/', 'https://onay.sh/', ...keySites].sort(),
+  )
   const searches = [...rust.matchAll(/^ {4}\("(https:\/\/[^"]+)", "([^"]+)"\),$/gm)].map((match) => [
     match[1],
     match[2],

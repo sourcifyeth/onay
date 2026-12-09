@@ -2,13 +2,18 @@
 // sites, on a block list of phishing sites, or among the sites that the
 // user added. The lists are public files. The app loads each one whole
 // and looks up the host on this machine, so no list learns which site
-// the user visits. This module has no browser or Tauri calls, so the
-// tests run it as it is.
+// the user visits. The user can turn a list off, and can add lists: a
+// URL of a JSON file with one array of hosts, as an allow list or as a
+// block list. This module has no browser or Tauri calls, so the tests
+// run it as it is.
+
+import { isListUrl, ownId, ownListName, type ListKind, type OwnId } from '../context/lists.ts'
 
 export type SiteListId = 'defillama' | 'safe' | 'metamask' | 'scamsniffer'
 
 export type SiteSource = {
-  id: SiteListId
+  // A list that the user added has the id of its URL.
+  id: SiteListId | OwnId
   // The name of the publisher, as the page shows it.
   name: string
   url: string
@@ -156,6 +161,116 @@ export const SITE_PARSERS: Record<SiteListId, (body: unknown) => SiteHosts> = {
   safe: parseSafeApps,
   metamask: parseMetaMask,
   scamsniffer: parseScamSniffer,
+}
+
+// A list of sites that the user added.
+export type OwnSiteList = { url: string; kind: ListKind; enabled: boolean }
+
+// The built-in lists that are off, and the lists of the user.
+export type SiteListSettings = { off: SiteListId[]; own: OwnSiteList[] }
+
+export const NO_SITE_LISTS: SiteListSettings = { off: [], own: [] }
+export const MAX_OWN_SITE_LISTS = 30
+// The caps of a list of the user. A built-in list can be larger.
+export const MAX_OWN_SITES = 50_000
+export const MAX_OWN_BYTES = 4 * 1024 * 1024
+
+const isSiteListId = (value: unknown): value is SiteListId => SITE_SOURCES.some((source) => source.id === value)
+
+export function parseSiteListSettings(value: unknown): SiteListSettings {
+  const saved = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  const off = Array.isArray(saved.off) ? [...new Set(saved.off.filter(isSiteListId))] : []
+  const own: OwnSiteList[] = []
+  for (const item of Array.isArray(saved.own) ? saved.own : []) {
+    const list = item as Partial<Record<keyof OwnSiteList, unknown>> | null
+    if (!isListUrl(list?.url) || (list.kind !== 'allow' && list.kind !== 'block')) continue
+    if (own.length >= MAX_OWN_SITE_LISTS || own.some((other) => other.url === list.url)) continue
+    own.push({ url: list.url, kind: list.kind, enabled: list.enabled !== false })
+  }
+  return { off, own }
+}
+
+// The settings with the new lists of the user. A URL that the settings
+// have already, or one over the cap, is left out.
+export function withOwnSiteLists(settings: SiteListSettings, urls: string[], kind: ListKind): SiteListSettings {
+  const own = [...settings.own]
+  for (const url of urls) {
+    if (!isListUrl(url) || own.length >= MAX_OWN_SITE_LISTS || own.some((other) => other.url === url)) continue
+    own.push({ url, kind, enabled: true })
+  }
+  return { ...settings, own }
+}
+
+export const ownSiteSource = ({ url, kind }: OwnSiteList): SiteSource => ({
+  id: ownId(url),
+  name: ownListName(url),
+  url,
+  allow: kind === 'allow' ? 'an allow list of sites that you added' : null,
+  block: kind === 'block' ? 'a block list of sites that you added' : null,
+})
+
+// A list of the user: an array of hosts. The form is the one of the
+// domain file of ScamSniffer.
+export function parseOwnSites(body: unknown, kind: ListKind): SiteHosts {
+  if (!Array.isArray(body)) throw new Error('the file is not an array')
+  if (body.length > MAX_OWN_SITES) throw new Error(`more than ${MAX_OWN_SITES.toLocaleString('en-US')} entries`)
+  const hosts = hostSet(body)
+  if (hosts.size === 0) throw new Error('a list with no site that reads')
+  return kind === 'block'
+    ? { allow: new Map(), block: hosts }
+    : { allow: new Map([...hosts].map((host) => [host, null])), block: new Set() }
+}
+
+// The lists that the app asks: the built-in ones that are on, then the
+// ones of the user that are on. Each has its parser and its size cap.
+// `key` names the loaded copy: the same URL as another kind is another list.
+export type SiteLoad = {
+  key: string
+  source: SiteSource
+  parse(body: unknown): SiteHosts
+  maxBytes: number | null
+}
+
+export function siteLoadsOf(settings: SiteListSettings): SiteLoad[] {
+  return [
+    ...SITE_SOURCES.filter((source) => !settings.off.includes(source.id as SiteListId)).map((source) => ({
+      key: source.id,
+      source,
+      parse: SITE_PARSERS[source.id as SiteListId],
+      maxBytes: null,
+    })),
+    ...settings.own
+      .filter((list) => list.enabled)
+      .map((list) => ({
+        key: `${list.kind} ${list.url}`,
+        source: ownSiteSource(list),
+        parse: (body: unknown) => parseOwnSites(body, list.kind),
+        maxBytes: MAX_OWN_BYTES,
+      })),
+  ]
+}
+
+// The host of a line of the form: a full URL gives its host.
+export function siteLine(line: string): string | null {
+  const value = line
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .split(/[/?#]/)[0]
+  return cleanHost(value)
+}
+
+// The lines of the form: the hosts that it understood, each one time,
+// and the number of lines that it did not understand.
+export function siteLines(text: string): { hosts: string[]; bad: number } {
+  const hosts: string[] = []
+  let bad = 0
+  for (const line of text.split('\n')) {
+    if (line.trim() === '') continue
+    const host = siteLine(line)
+    if (!host) bad += 1
+    else if (!hosts.includes(host)) hosts.push(host)
+  }
+  return { hosts, bad }
 }
 
 // The host and its parent domains, down to two labels: a list that holds

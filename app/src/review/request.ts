@@ -35,3 +35,14 @@ export function siteOf(request: SigningRequest): string | null {
     return null
   }
 }
+
+// What a method asks for.
+const WHAT: Record<string, string> = {
+  eth_sendTransaction: 'a transaction',
+  eth_signTransaction: 'a transaction',
+  wallet_sendCalls: 'a batch of transactions',
+}
+
+// What the request asks the user to sign, in words.
+export const whatOf = (request: Pick<SigningRequest, 'method' | 'signed'>): string =>
+  request.signed ? 'a signed transaction' : (WHAT[request.method] ?? 'a message')

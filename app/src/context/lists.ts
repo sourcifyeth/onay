@@ -3,7 +3,9 @@
 // list is a claim of its publisher, not checked here. The lists are open
 // data in public Git repositories. The store fetches each one once a day,
 // keeps the last good copy, and saves only the parsed entries. The parts
-// take the storage and `fetch` as parameters, so the tests run them.
+// take the storage and `fetch` as parameters, so the tests run them. The
+// user can add lists: a URL of a JSON file with one array of addresses, as
+// an allow list or as a block list.
 
 import type { RegistryIndex } from '@ethereum-sourcify/clear-signing'
 import { listedOn, type ListEntry } from '../clear-signing/tokenLists.ts'
@@ -26,6 +28,13 @@ export type ListKind = 'allow' | 'block'
 
 export type SourceId = 'safe' | 'uniswap' | 'pq1' | 'ofac' | 'scamsniffer'
 
+// A list that the user added, by its URL.
+export type OwnId = `own:${string}`
+export type ListId = SourceId | OwnId
+
+// The most lists that the user can add.
+export const MAX_OWN_LISTS = 30
+
 // Null `chainId`: the address is on the list on every chain.
 export type Entry = { chainId: number | null; address: Hex; label: string }
 
@@ -34,7 +43,7 @@ export type Entry = { chainId: number | null; address: Hex; label: string }
 export type ListFile = { url: string; chainId?: number }
 
 export type ListSource = {
-  id: SourceId
+  id: ListId
   name: string
   kind: ListKind
   license: string
@@ -218,6 +227,52 @@ export const LIST_SOURCES: ListSource[] = [
 
 export const sourceOf = (id: SourceId) => LIST_SOURCES.find((source) => source.id === id) as ListSource
 
+// A list of the user: what it is, and where it is.
+export type OwnList = { url: string; kind: ListKind }
+
+export const ownId = (url: string): OwnId => `own:${url}`
+
+// The name of a list of the user on the page: its host, the first two
+// parts of its path, and its file. On a host such as GitHub the first
+// parts say whose list it is.
+export function ownListName(url: string): string {
+  try {
+    const { host, pathname } = new URL(url)
+    const parts = pathname
+      .split('/')
+      .filter(Boolean)
+      .map((part) => part.slice(0, 40))
+    if (parts.length <= 3) return [host, ...parts].join('/')
+    return [host, parts[0], parts[1], '…', parts[parts.length - 1]].join('/')
+  } catch {
+    return url.slice(0, 60)
+  }
+}
+
+// The URL of a list of the user: https, and no text that is not a URL.
+export function isListUrl(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > 2048 || !/^https:\/\/\S+$/.test(value)) return false
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+// A list of the user as a source: one file, a plain array of addresses,
+// for each chain. The form is the one of the address file of ScamSniffer.
+export const ownSource = ({ url, kind }: OwnList): ListSource => ({
+  id: ownId(url),
+  name: ownListName(url),
+  kind,
+  license: 'not known',
+  note: null,
+  repository: url,
+  perChain: false,
+  files: () => [{ url }],
+  parse: (body) => parseAddressArray(body, 'address'),
+})
+
 // The fetched entries of each file, as one list without duplicates.
 // Throws when a file fails, so that the last good copy stays.
 export async function fetchSource(source: ListSource, chainIds: number[], fetch: Fetch): Promise<Entry[]> {
@@ -256,7 +311,9 @@ export async function fetchSource(source: ListSource, chainIds: number[], fetch:
 }
 
 export type ListState = {
-  id: SourceId
+  id: ListId
+  // Set for a list that the user added.
+  own?: OwnList
   enabled: boolean
   // The time of the last good fetch.
   fetchedAt: number | null
@@ -268,7 +325,7 @@ export type ListState = {
   entries: Entry[]
 }
 
-export const newState = (id: SourceId): ListState => ({
+export const newState = (id: ListId): ListState => ({
   id,
   enabled: true,
   fetchedAt: null,
@@ -276,6 +333,12 @@ export const newState = (id: SourceId): ListState => ({
   error: null,
   entries: [],
 })
+
+export const newOwnState = (own: OwnList): ListState => ({ ...newState(ownId(own.url)), own })
+
+// The source of a state: a built-in one, or the list of the user.
+export const sourceFor = (state: ListState): ListSource =>
+  state.own ? ownSource(state.own) : sourceOf(state.id as SourceId)
 
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
@@ -290,42 +353,67 @@ function asEntry(value: unknown): Entry | null {
   return { chainId, address: entry.address.toLowerCase() as Hex, label }
 }
 
-// The saved states, one for each source. A source that is not saved
-// gets its defaults; a bad entry is dropped.
-export function parseStates(value: unknown): ListState[] {
-  const saved = Array.isArray(value) ? value : []
-  return LIST_SOURCES.map(({ id }) => {
-    const record = saved.find((item) => (item as { id?: unknown } | null)?.id === id) as
-      | Record<string, unknown>
-      | undefined
-    if (!record) return newState(id)
-    const entries = Array.isArray(record.entries)
-      ? record.entries
-          .slice(0, MAX_ENTRIES)
-          .map(asEntry)
-          .filter((entry) => entry !== null)
-      : []
-    return {
-      id,
-      enabled: typeof record.enabled === 'boolean' ? record.enabled : true,
-      fetchedAt: isCount(record.fetchedAt) ? record.fetchedAt : null,
-      chains: Array.isArray(record.chains) ? record.chains.filter((chain) => isCount(chain)) : [],
-      error: typeof record.error === 'string' ? record.error.slice(0, 200) : null,
-      entries,
-    }
-  })
+const savedFields = (record: Record<string, unknown>): Omit<ListState, 'id' | 'own'> => ({
+  enabled: typeof record.enabled === 'boolean' ? record.enabled : true,
+  fetchedAt: isCount(record.fetchedAt) ? record.fetchedAt : null,
+  chains: Array.isArray(record.chains) ? record.chains.filter((chain) => isCount(chain)) : [],
+  error: typeof record.error === 'string' ? record.error.slice(0, 200) : null,
+  entries: Array.isArray(record.entries)
+    ? record.entries
+        .slice(0, MAX_ENTRIES)
+        .map(asEntry)
+        .filter((entry) => entry !== null)
+    : [],
+})
+
+function asOwn(value: unknown): OwnList | null {
+  const own = value as Partial<Record<keyof OwnList, unknown>> | null
+  if (!isListUrl(own?.url) || (own.kind !== 'allow' && own.kind !== 'block')) return null
+  return { url: own.url, kind: own.kind }
 }
 
-const sameChains = (a: number[], b: number[]) =>
-  a.length === b.length && [...a].sort((x, y) => x - y).every((chain, i) => chain === [...b].sort((x, y) => x - y)[i])
+// The saved states: one for each built-in source, then the lists of the
+// user. A source that is not saved gets its defaults; a bad entry is
+// dropped.
+export function parseStates(value: unknown): ListState[] {
+  const saved = (Array.isArray(value) ? value : []).filter(
+    (item): item is Record<string, unknown> => typeof item === 'object' && item !== null && !Array.isArray(item),
+  )
+  const builtIn = LIST_SOURCES.map(({ id }) => {
+    const record = saved.find((item) => item.id === id)
+    return record ? { id, ...savedFields(record) } : newState(id)
+  })
+  const own: ListState[] = []
+  for (const record of saved) {
+    const list = asOwn(record.own)
+    if (!list || record.id !== ownId(list.url) || own.some((state) => state.id === record.id)) continue
+    if (own.length < MAX_OWN_LISTS) own.push({ id: ownId(list.url), own: list, ...savedFields(record) })
+  }
+  return [...builtIn, ...own]
+}
 
 // A source counts as stale a day after its last good fetch. A source
-// with a file for each chain is also stale when the chains in the
-// settings changed since then. A failed fetch keeps the time of the last
-// good one, so it is tried again.
+// with a file for each chain is also stale when the last fetch does not
+// have one of the chains. A failed fetch keeps the time of the last good
+// one, so it is tried again.
 export function isStale(state: ListState, chainIds: number[], now: number): boolean {
   if (state.fetchedAt === null || now - state.fetchedAt >= REFRESH_AFTER) return true
-  return sourceOf(state.id).perChain && !sameChains(state.chains, chainIds)
+  return sourceFor(state).perChain && chainIds.some((chain) => !state.chains.includes(chain))
+}
+
+// The chains that the app fetches the lists for: the Ethereum chains that
+// it starts with.
+export const LIST_CHAINS = [1, 11155111, 560048, 42161]
+
+// The most chains of one fetch. A source with a file for each chain
+// answers one request for each.
+export const MAX_LIST_CHAINS = 24
+
+// The chains of the next fetch: the chains that the review asks for, and
+// the chains of the last fetch, so that a chain does not go missing
+// again. The app knows some hundred chains, so it does not fetch for all.
+export function chainsToFetch(state: ListState, chainIds: number[]): number[] {
+  return [...new Set([...chainIds, ...state.chains])].slice(0, MAX_LIST_CHAINS)
 }
 
 export const withFetched = (state: ListState, entries: Entry[], chains: number[], now: number): ListState => ({
@@ -364,11 +452,20 @@ export function hitsFor(states: ListState[], chainId: number, address: Hex): Hit
   const hits: Hit[] = []
   for (const state of states) {
     if (!state.enabled) continue
-    const source = sourceOf(state.id)
+    const source = sourceFor(state)
+    // One hit for each label of one list. Two lists can have the same name.
+    const labels = new Set<string>()
     for (const entry of state.entries) {
       if (!matches(entry, chainId, address)) continue
-      if (hits.some((hit) => hit.list === source.name && hit.label === entry.label)) continue
-      hits.push({ list: source.name, kind: source.kind, label: entry.label, link: source.repository })
+      if (labels.has(entry.label)) continue
+      labels.add(entry.label)
+      // The URL of a list of the user gets no link: the app opens a few sites only.
+      hits.push({
+        list: source.name,
+        kind: source.kind,
+        label: entry.label,
+        link: state.own ? null : source.repository,
+      })
     }
   }
   return hits
@@ -380,7 +477,7 @@ export function missingFor(states: ListState[], chainId: number): MissingList[] 
   const missing: MissingList[] = []
   for (const state of states) {
     if (!state.enabled) continue
-    const source = sourceOf(state.id)
+    const source = sourceFor(state)
     let reason: string | null = null
     if (state.fetchedAt === null) reason = state.error ?? 'not fetched yet'
     else if (state.error !== null && state.entries.length === 0) reason = state.error
@@ -397,7 +494,7 @@ export function askedFor(states: ListState[], chainId: number): string[] {
   const missing = new Set(missingFor(states, chainId).map((item) => item.list))
   return states
     .filter((state) => state.enabled)
-    .map((state) => sourceOf(state.id).name)
+    .map((state) => sourceFor(state).name)
     .filter((name) => !missing.has(name))
 }
 
@@ -457,10 +554,15 @@ export type Storage = { getItem(key: string): string | null; setItem(key: string
 export type AddressListStore = {
   subscribe(listener: () => void): () => void
   getSnapshot(): ListState[]
-  refresh(id: SourceId, chainIds: number[]): Promise<void>
-  // Fetches each enabled source that is stale. Call it at start.
+  // Fetches the source again, for its chains and the given ones.
+  refresh(id: ListId, chainIds?: number[]): Promise<void>
+  // Fetches each enabled source that is stale for the chains.
   refreshStale(chainIds: number[]): Promise<void>
-  setEnabled(id: SourceId, enabled: boolean): void
+  setEnabled(id: ListId, enabled: boolean): void
+  // Adds the lists of the user and fetches them. A URL that is in the
+  // store already, or one over the cap, is left out.
+  addOwn(urls: string[], kind: ListKind): void
+  removeOwn(id: ListId): void
   // Resolves when the fetches that run now end. Each fetch has a timeout.
   settled(): Promise<void>
 }
@@ -475,7 +577,7 @@ export function createAddressListStore(io: { storage(): Storage; fetch: Fetch; n
     states = parseStates(null)
   }
   const listeners = new Set<() => void>()
-  const running = new Map<SourceId, Promise<void>>()
+  const running = new Map<ListId, Promise<void>>()
 
   const save = (next: ListState[]) => {
     states = next
@@ -486,14 +588,17 @@ export function createAddressListStore(io: { storage(): Storage; fetch: Fetch; n
     }
     for (const listener of listeners) listener()
   }
-  const update = (id: SourceId, change: (state: ListState) => ListState) =>
+  const update = (id: ListId, change: (state: ListState) => ListState) =>
     save(states.map((state) => (state.id === id ? change(state) : state)))
 
-  const refresh = (id: SourceId, chainIds: number[]): Promise<void> => {
+  const refresh = (id: ListId, chainIds: number[] = LIST_CHAINS): Promise<void> => {
     let run = running.get(id)
     if (run) return run
-    run = fetchSource(sourceOf(id), chainIds, io.fetch)
-      .then((entries) => update(id, (state) => withFetched(state, entries, chainIds, io.now())))
+    const state = states.find((item) => item.id === id)
+    if (!state) return Promise.resolve()
+    const chains = chainsToFetch(state, chainIds)
+    run = fetchSource(sourceFor(state), chains, io.fetch)
+      .then((entries) => update(id, (state) => withFetched(state, entries, chains, io.now())))
       .catch((error: unknown) =>
         update(id, (state) => withError(state, error instanceof Error ? error.message : String(error))),
       )
@@ -519,6 +624,21 @@ export function createAddressListStore(io: { storage(): Storage; fetch: Fetch; n
     },
     setEnabled(id, enabled) {
       update(id, (state) => ({ ...state, enabled }))
+    },
+    addOwn(urls, kind) {
+      const fresh: ListState[] = []
+      const room = MAX_OWN_LISTS - states.filter((state) => state.own).length
+      for (const url of urls) {
+        if (!isListUrl(url) || fresh.length >= room) continue
+        if ([...states, ...fresh].some((state) => state.id === ownId(url))) continue
+        fresh.push(newOwnState({ url, kind }))
+      }
+      if (fresh.length === 0) return
+      save([...states, ...fresh])
+      for (const state of fresh) void refresh(state.id)
+    },
+    removeOwn(id) {
+      if (states.some((state) => state.id === id && state.own)) save(states.filter((state) => state.id !== id))
     },
     async settled() {
       await Promise.all(running.values())

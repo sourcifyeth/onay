@@ -1,155 +1,38 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+// The app window: the tab row, and below it the home page, the settings,
+// the paste page, or the review of one signing request. Each request has
+// a tab. A request keeps its tab until the user closes it.
+
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { ConnectionInfo, SigningRequest, Snapshot } from './messages.ts'
+import { forgetClearSigning } from './clear-signing/store.ts'
+import { refreshStaleTokenLists } from './clear-signing/tokenLists.ts'
+import { forgetContext } from './context/store.ts'
+import { alarmStore } from './frame/alarms.ts'
+import { HomeTab } from './frame/HomeTab.tsx'
+import { PasteTab } from './frame/PasteTab.tsx'
+import { activeKey, afterChange, afterClose, sectionOf, type Active } from './frame/tabs.ts'
+import { TabStrip } from './frame/TabStrip.tsx'
+import { forgetVerification, requestKey } from './gates/verification.ts'
+import type { Snapshot } from './messages.ts'
+import { OpenSettings } from './openSettings.ts'
 import { ReviewBoundary } from './review/ReviewBoundary.tsx'
 import { ReviewPage } from './review/ReviewPage.tsx'
-import { Legend } from './Legend.tsx'
-import { PasteCard } from './PasteCard.tsx'
-import { SettingsPage } from './SettingsPage.tsx'
-import { OpenSettings, type SettingsField } from './openSettings.ts'
-import { forgetVerification, requestKey, verificationFor } from './gates/verification.ts'
-import { forgetClearSigning } from './clear-signing/store.ts'
-import { forgetContext } from './context/store.ts'
-import { refreshStaleTokenLists } from './clear-signing/tokenLists.ts'
-import { AttesterNotice } from './AttesterNotice.tsx'
-import { UpdateNotice } from './UpdateNotice.tsx'
+import { SettingsTab } from './settings/SettingsTab.tsx'
 import { startUpdateCheck } from './updateCheck.ts'
 
-const OUTCOME_TEXT = {
-  fulfilled: 'The wallet signed.',
-  rejected: 'The wallet did not sign.',
-}
-
-function Pairing({ connection }: { connection: ConnectionInfo }) {
-  const answer = (approve: boolean) => invoke('answer_pairing', { connection: connection.id, approve })
-  return (
-    <div className="mt-3 rounded border border-gray-300 p-4">
-      <p>A browser extension wants to pair with this app.</p>
-      <p className="mt-2 font-mono text-3xl font-semibold tracking-widest">{connection.pairingCode}</p>
-      <p className="mt-2 text-gray-600">
-        Approve only if the Onay extension shows the same code.
-        {` Browser: ${connection.browser}`}
-      </p>
-      <div className="mt-3 flex gap-2">
-        <button className="rounded bg-[#2b50aa] px-3 py-1 text-white" onClick={() => answer(true)}>
-          Approve
-        </button>
-        <button className="rounded border border-gray-400 px-3 py-1" onClick={() => answer(false)}>
-          Reject
-        </button>
-      </div>
-    </div>
-  )
-}
-
-const STATUS_TEXT = {
-  running: 'Checks are running.',
-  passed: 'All checks passed.',
-  flagged: 'Checks passed, with a warning.',
-  reverts: 'The transaction reverts in simulation. Do not sign it.',
-  failed: 'A check failed.',
-}
-
-const STATUS_COLOR = {
-  running: 'text-gray-600',
-  passed: 'text-gray-600',
-  flagged: 'text-amber-700',
-  reverts: 'text-red-700',
-  failed: 'text-red-700',
-}
-
-function CheckStatus({ request }: { request: SigningRequest }) {
-  const store = verificationFor(request)
-  const { status } = useSyncExternalStore(store.subscribe, store.getSnapshot)
-  return <span className={STATUS_COLOR[status]}>{STATUS_TEXT[status]}</span>
-}
-
-// Who asks for the request, on its card.
-function Asker({ request }: { request: SigningRequest }) {
-  const method = <span className="font-mono">{request.method}</span>
-  switch (request.source) {
-    case 'browser':
-      return (
-        <>
-          <span className="font-semibold">{request.origin}</span> asks for {method}
-        </>
-      )
-    case 'paste':
-      return (
-        <>
-          <span className="font-semibold">You</span> pasted {method}
-        </>
-      )
-  }
-}
-
-function Request({ request, onOpen }: { request: SigningRequest; onOpen: () => void }) {
-  const dismiss = () => {
-    forgetVerification(request)
-    forgetClearSigning(request)
-    forgetContext(request)
-    return invoke('dismiss_request', { connection: request.connection, id: request.id })
-  }
-  // The page reports the chain of eth_sendTransaction, apart from the request.
-  const reportedChain = request.source === 'browser' && request.method === 'eth_sendTransaction'
-  return (
-    <div className="mt-3 rounded border border-gray-300 p-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <p>
-          <Asker request={request} />
-          {reportedChain && (
-            <>
-              {' '}
-              on{' '}
-              {request.chainId === null ? (
-                <span className="text-[#ae373f]">an unknown chain</span>
-              ) : (
-                <span className="font-mono">chain {request.chainId}</span>
-              )}
-            </>
-          )}
-        </p>
-        <span className="shrink-0 text-gray-500">{new Date(request.receivedAt).toLocaleTimeString()}</span>
-      </div>
-      {reportedChain && (
-        <p className="mt-1 text-gray-600">The site reports the chain. Check that your wallet shows the same network.</p>
-      )}
-      {request.signed && (
-        <p className="mt-1 text-gray-600">The transaction is signed. Its sender comes from the signature.</p>
-      )}
-      <pre className="mt-2 max-h-80 overflow-auto rounded bg-gray-100 p-2 font-mono text-xs break-all whitespace-pre-wrap">
-        {JSON.stringify(request.params, null, 2)}
-      </pre>
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <span className="text-gray-600">
-          <CheckStatus request={request} />{' '}
-          {request.source === 'browser' &&
-            (request.outcome ? OUTCOME_TEXT[request.outcome] : 'The wallet has the same request now.')}
-        </span>
-        <div className="flex shrink-0 gap-2">
-          <button className="rounded bg-cerulean-blue-500 px-3 py-1 text-white" onClick={onOpen}>
-            Open
-          </button>
-          <button className="rounded border border-gray-400 px-3 py-1" onClick={dismiss}>
-            Dismiss
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
+const NO_KEYS: string[] = []
 
 export default function App() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   // Set if the link did not start.
   const [failure, setFailure] = useState<string[] | null>(null)
-
-  // The request on its own page, if any.
-  const [openKey, setOpenKey] = useState<string | null>(null)
-  // The settings page, with the field that a link asked for.
-  const [settings, setSettings] = useState<{ field: SettingsField | null } | null>(null)
-  const seen = useRef(new Set<string>())
+  const [active, setActive] = useState<Active>({ kind: 'home' })
+  const [pasteOpen, setPasteOpen] = useState(false)
+  // The requests whose tab the user closed, until the app drops them.
+  const [closed, setClosed] = useState<string[]>(NO_KEYS)
+  // The tabs of the render before, in the order of the row.
+  const before = useRef<string[]>(NO_KEYS)
 
   // The token lists refresh once a day.
   useEffect(() => {
@@ -167,93 +50,102 @@ export default function App() {
     }
   }, [])
 
-  // A new request opens on its own page.
+  const requests = (snapshot?.requests ?? []).filter((request) => !closed.includes(requestKey(request)))
+  const keys = requests.map(requestKey)
+  // One string for the effect below. An id of a request can hold any text.
+  const tabs = JSON.stringify(keys)
+
+  // A new request opens its tab and takes the focus. A pasted request
+  // takes the place of the paste page.
   useEffect(() => {
-    const fresh = snapshot?.requests.filter((request) => !seen.current.has(requestKey(request))) ?? []
-    for (const request of fresh) seen.current.add(requestKey(request))
-    if (fresh.length > 0) {
-      setOpenKey(requestKey(fresh[fresh.length - 1]))
-      setSettings(null)
+    const was = before.current
+    const now = JSON.parse(tabs) as string[]
+    before.current = now
+    setActive((current) => afterChange(current, was, now))
+    const fresh = (snapshot?.requests ?? []).filter((request) => {
+      const key = requestKey(request)
+      return now.includes(key) && !was.includes(key)
+    })
+    if (fresh.some((request) => request.source === 'paste')) setPasteOpen(false)
+    // `snapshot` changes with `tabs`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabs])
+
+  const page = activeKey(active)
+  // A new page starts at its top. In some browsers `scrollTo` gives a
+  // promise, and an effect must not return one.
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [page])
+
+  const select = useCallback((next: Active) => {
+    if (next.kind === 'paste') setPasteOpen(true)
+    setActive(next)
+  }, [])
+
+  const close = (key: string) => {
+    if (key === 'paste') {
+      setPasteOpen(false)
+      if (active.kind === 'paste') setActive({ kind: 'home' })
+      return
     }
-  }, [snapshot])
-
-  const errors = failure ?? snapshot?.errors ?? []
-  const pairings = snapshot?.connections.filter((c) => c.pairingCode !== null) ?? []
-  const requests = snapshot?.requests.toReversed() ?? []
-  const connected = snapshot?.connections.some((c) => c.pairingCode === null) ?? false
-  const opened = requests.find((request) => requestKey(request) === openKey)
-
-  // The review has its own header and fills the window.
-  if (opened && !settings) {
-    return (
-      <OpenSettings.Provider value={(field) => setSettings({ field })}>
-        <ReviewBoundary key={openKey} onBack={() => setOpenKey(null)}>
-          <ReviewPage
-            request={opened}
-            onBack={() => setOpenKey(null)}
-            onSettings={() => setSettings({ field: null })}
-          />
-        </ReviewBoundary>
-      </OpenSettings.Provider>
-    )
+    const request = requests.find((item) => requestKey(item) === key)
+    if (!request) return
+    // The tab goes at once. The checks of the request stop, and the app
+    // drops the request.
+    setClosed((list) => [...list, key])
+    setActive(afterClose(keys, key, active))
+    before.current = keys.filter((other) => other !== key)
+    forgetVerification(request)
+    forgetClearSigning(request)
+    forgetContext(request)
+    alarmStore.forget(key)
+    invoke('dismiss_request', { connection: request.connection, id: request.id }).catch((error: unknown) => {
+      console.error('cannot dismiss the request:', error)
+      setClosed((list) => list.filter((other) => other !== key))
+    })
   }
 
+  const pair = (connection: number, approve: boolean) => void invoke('answer_pairing', { connection, approve })
+
+  const errors = failure ?? snapshot?.errors ?? []
+  const opened = active.kind === 'request' ? requests.find((request) => requestKey(request) === active.key) : undefined
+  const pairing = snapshot?.connections.some((connection) => connection.pairingCode !== null) ?? false
+
   return (
-    <main className="flex min-h-screen flex-col p-6 font-sans text-sm">
-      <div className="flex items-baseline justify-between">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold">Onay</h1>
-          {connected && (
-            <span className="flex items-center gap-1.5 font-mono text-xs text-green-600">
-              <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-              connected
-            </span>
+    <OpenSettings.Provider value={(field) => setActive({ kind: 'settings', section: sectionOf(field), field })}>
+      <div className="@container min-h-screen bg-[#f1f4f9] font-sans">
+        <TabStrip
+          requests={requests}
+          active={active}
+          pasteOpen={pasteOpen}
+          attention={pairing && active.kind !== 'home'}
+          onSelect={select}
+          onClose={close}
+        />
+        {/* The home page draws up to the edge of the window. */}
+        <main className={active.kind === 'home' ? '' : 'px-6 py-8 @min-[800px]:px-12'}>
+          {active.kind === 'home' && (
+            <HomeTab snapshot={snapshot} errors={errors} requests={requests} onSelect={select} onPair={pair} />
           )}
-        </div>
-        {!settings && (
-          <button
-            onClick={() => setSettings({ field: null })}
-            className="font-mono text-xs text-gray-400 hover:text-gray-600"
-          >
-            settings
-          </button>
-        )}
+          {active.kind === 'paste' && <PasteTab />}
+          {active.kind === 'settings' && (
+            <SettingsTab
+              section={active.section}
+              field={active.field}
+              snapshot={snapshot}
+              errors={errors}
+              onSection={(section) => setActive({ kind: 'settings', section })}
+            />
+          )}
+          {opened && (
+            // Each request has its own page state.
+            <ReviewBoundary key={page}>
+              <ReviewPage request={opened} />
+            </ReviewBoundary>
+          )}
+        </main>
       </div>
-
-      {errors.map((error) => (
-        <p key={error} className="mt-3 text-red-700">
-          {error}
-        </p>
-      ))}
-
-      {pairings.map((connection) => (
-        <Pairing key={connection.id} connection={connection} />
-      ))}
-
-      {settings ? (
-        // Back returns to the review that opened the settings, if any.
-        <SettingsPage snapshot={snapshot} field={settings.field} onBack={() => setSettings(null)} />
-      ) : (
-        <>
-          <UpdateNotice />
-          <AttesterNotice onSettings={() => setSettings({ field: null })} />
-          <PasteCard />
-          <section className="mt-6">
-            <h2 className="font-semibold">Signing requests</h2>
-            {requests.length === 0 && (
-              <p className="mt-2 text-gray-500">
-                {connected
-                  ? 'Nothing yet. A request appears here when a site asks your wallet to sign.'
-                  : 'No browser extension is connected.'}
-              </p>
-            )}
-            {requests.map((request) => (
-              <Request key={requestKey(request)} request={request} onOpen={() => setOpenKey(requestKey(request))} />
-            ))}
-          </section>
-        </>
-      )}
-      <Legend />
-    </main>
+    </OpenSettings.Provider>
   )
 }

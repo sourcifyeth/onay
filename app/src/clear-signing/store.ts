@@ -87,7 +87,7 @@ function readerFor(chain: ChainConfig): Reader {
         ),
     }
   }
-  return { proof: false, request: (method, params) => rpcRequest(chain.executionRpc, method, params) }
+  return { proof: false, request: (method, params) => rpcRequest(chain, method, params) }
 }
 
 function start(request: SigningRequest, source: VerificationStore): ClearSigningStore {

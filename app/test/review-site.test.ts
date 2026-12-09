@@ -5,14 +5,25 @@ import {
   checkSite,
   cleanHost,
   domainsOf,
+  MAX_OWN_BYTES,
+  MAX_OWN_SITE_LISTS,
+  MAX_OWN_SITES,
+  NO_SITE_LISTS,
+  ownSiteSource,
   parseDefiLlama,
   parseKnownSites,
   parseMetaMask,
+  parseOwnSites,
   parseSafeApps,
   parseScamSniffer,
+  parseSiteListSettings,
   siteKey,
+  siteLine,
+  siteLines,
+  siteLoadsOf,
   SITE_PARSERS,
   SITE_SOURCES,
+  withOwnSiteLists,
   type LoadedList,
   type SiteHosts,
   type SiteListId,
@@ -263,4 +274,115 @@ test('a site that the user added is the same site after the list is read again',
   }
   assert.equal(siteKey('WWW.Example.org:8443'), 'example.org')
   assert.equal(siteKey('LocalHost:3000'), 'localhost:3000')
+})
+
+const OWN_ALLOW = 'https://lists.example.org/team/sites.json'
+const OWN_BLOCK = 'https://lists.example.org/team/bad-sites.json'
+
+test('parseSiteListSettings: the built-in lists that are off, and the lists of the user', () => {
+  assert.deepEqual(parseSiteListSettings(null), NO_SITE_LISTS)
+  assert.deepEqual(
+    parseSiteListSettings({
+      off: ['metamask', 'metamask', 'no such list', 5],
+      own: [
+        { url: OWN_ALLOW, kind: 'allow', enabled: false },
+        { url: OWN_ALLOW, kind: 'block' },
+        { url: OWN_BLOCK, kind: 'block' },
+        { url: 'http://plain.example.org/sites.json', kind: 'allow' },
+        { url: 'https://lists.example.org/x.json', kind: 'maybe' },
+        null,
+      ],
+    }),
+    {
+      off: ['metamask'],
+      own: [
+        { url: OWN_ALLOW, kind: 'allow', enabled: false },
+        { url: OWN_BLOCK, kind: 'block', enabled: true },
+      ],
+    },
+  )
+})
+
+test('withOwnSiteLists: adds each new URL one time, up to the cap', () => {
+  const settings = withOwnSiteLists(NO_SITE_LISTS, [OWN_ALLOW, OWN_ALLOW, 'not a url'], 'allow')
+  assert.deepEqual(settings.own, [{ url: OWN_ALLOW, kind: 'allow', enabled: true }])
+  assert.deepEqual(withOwnSiteLists(settings, [OWN_ALLOW], 'block').own, settings.own)
+  const urls = Array.from({ length: MAX_OWN_SITE_LISTS + 5 }, (_, index) => `https://lists.example.org/${index}.json`)
+  assert.equal(withOwnSiteLists(NO_SITE_LISTS, urls, 'block').own.length, MAX_OWN_SITE_LISTS)
+})
+
+test('parseOwnSites: an array of hosts, as an allow list or as a block list', () => {
+  const allow = parseOwnSites(['App.Example.org', 'https://not-a-host/path', 7, 'vote.example.org'], 'allow')
+  assert.deepEqual([...allow.allow.keys()], ['app.example.org', 'vote.example.org'])
+  assert.equal(allow.block.size, 0)
+  const block = parseOwnSites(['bad.example.org'], 'block')
+  assert.deepEqual([...block.block], ['bad.example.org'])
+  assert.equal(block.allow.size, 0)
+  assert.throws(() => parseOwnSites({ hosts: ['app.example.org'] }, 'allow'), /the file is not an array/)
+  assert.throws(() => parseOwnSites(['no host'], 'allow'), EMPTY)
+  assert.throws(
+    () =>
+      parseOwnSites(
+        Array.from({ length: MAX_OWN_SITES + 1 }, () => 'a.example.org'),
+        'allow',
+      ),
+    /more than 50,000 entries/,
+  )
+})
+
+test('siteLoadsOf: the lists that are on, each with its parser and its cap', () => {
+  const settings = parseSiteListSettings({
+    off: ['metamask'],
+    own: [
+      { url: OWN_ALLOW, kind: 'allow', enabled: false },
+      { url: OWN_BLOCK, kind: 'block' },
+    ],
+  })
+  const loads = siteLoadsOf(settings)
+  assert.deepEqual(
+    loads.map((load) => [load.source.id, load.maxBytes]),
+    [
+      ['defillama', null],
+      ['safe', null],
+      ['scamsniffer', null],
+      [`own:${OWN_BLOCK}`, MAX_OWN_BYTES],
+    ],
+  )
+  // The same URL as the other kind is another loaded copy.
+  const asBlock = loads[3]
+  const asAllow = siteLoadsOf({ off: [], own: [{ url: OWN_BLOCK, kind: 'allow', enabled: true }] }).at(-1)!
+  assert.equal(asBlock.source.id, asAllow.source.id)
+  assert.notEqual(asBlock.key, asAllow.key)
+  assert.deepEqual([...loads[3].parse(['bad.example.org']).block], ['bad.example.org'])
+  assert.equal(siteLoadsOf(NO_SITE_LISTS).length, SITE_SOURCES.length)
+})
+
+test('a list of the user in the check: an allow list makes the site known, a block list wins', () => {
+  const allow = ownSiteSource({ url: OWN_ALLOW, kind: 'allow', enabled: true })
+  const block = ownSiteSource({ url: OWN_BLOCK, kind: 'block', enabled: true })
+  assert.equal(allow.name, 'lists.example.org/team/sites.json')
+  const lists: LoadedList[] = [
+    { source: allow, hosts: parseOwnSites(['example.org'], 'allow'), error: null },
+    { source: block, hosts: null, error: 'HTTP 404' },
+  ]
+  const known = checkSite('app.example.org', lists, [])
+  assert.equal(known.state, 'known')
+  assert.deepEqual(known.lists, [{ name: allow.name, what: 'an allow list of sites that you added' }])
+  assert.deepEqual(known.missing, [{ name: block.name, reason: 'HTTP 404' }])
+  lists[1] = { source: block, hosts: parseOwnSites(['app.example.org'], 'block'), error: null }
+  const scam = checkSite('app.example.org', lists, [])
+  assert.equal(scam.state, 'scam')
+  assert.deepEqual(scam.blockLists, [{ name: block.name, what: 'a block list of sites that you added' }])
+})
+
+test('siteLine and siteLines: a host, or the host of a full URL', () => {
+  assert.equal(siteLine('app.example.org'), 'app.example.org')
+  assert.equal(siteLine(' HTTPS://www.App.Example.org/swap?x=1 '), 'app.example.org')
+  assert.equal(siteLine('app.example.org:8443/path'), 'app.example.org')
+  assert.equal(siteLine('localhost'), null)
+  assert.equal(siteLine('two words.org'), null)
+  assert.deepEqual(siteLines('app.example.org\n\nhttps://app.example.org/x\nvote.example.org\nnot a host\n'), {
+    hosts: ['app.example.org', 'vote.example.org'],
+    bad: 1,
+  })
 })

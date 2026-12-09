@@ -382,6 +382,14 @@ test('trustedListsOf: the allow lists once each, with the registry and the token
     'Uniswap Labs Default Token List',
   ])
   assert.deepEqual(trustedListsOf([]), [])
+  // The address book shows the name that the user gave.
+  assert.deepEqual(
+    trustedListsOf([
+      { list: 'Your Address Book', kind: 'allow', label: 'My Ledger', link: null },
+      { list: 'Your Address Book', kind: 'allow', label: '', link: null },
+    ]),
+    ['Your Address Book · My Ledger', 'Your Address Book'],
+  )
 })
 
 test('blockListsOf: the block lists once each', () => {

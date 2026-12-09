@@ -6,6 +6,7 @@ import { MAX_TOKENS, type Effects } from '../gates/effects.ts'
 import { reverted, UNKNOWN, type Simulation } from '../gates/simulation.ts'
 import type { Verification } from '../gates/verification.ts'
 import { createdContracts, errorOf, nameOf, sourceOf, warningText, type Owner } from '../simulationCard.ts'
+import { bookText } from '../context/book.ts'
 import type { AddressFacts } from './addresses.ts'
 import { useReview } from './context.ts'
 import { SIGNATURE_SOURCE } from '../gates/errors.ts'
@@ -132,6 +133,9 @@ export function AllowanceList({
               </span>
             )}{' '}
             <span className="font-mono text-xs text-gray-500">{short(allowance.spender)}</span>{' '}
+            {typeof spender?.book === 'string' && (
+              <span className="text-xs font-medium text-green-700">({bookText(spender.book)}) </span>
+            )}
             {allowance.revoked ? 'can no longer spend' : signed ? 'can spend' : 'to spend'}{' '}
             <TokenHint
               token={allowance.token}

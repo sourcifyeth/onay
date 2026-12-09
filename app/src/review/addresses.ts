@@ -19,6 +19,9 @@ export type AddressReads = {
 export type AddressFacts = AddressReads & {
   // The block lists that report the address.
   blockLists: string[]
+  // The name of the address in the address book of the user. Null: the
+  // book does not have it.
+  book: string | null
 }
 
 export type AddressDeps = {

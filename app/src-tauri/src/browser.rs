@@ -5,11 +5,17 @@
 use std::process::Command;
 
 // LINK_PREFIXES in src/context/explorers.ts holds the same sites, apart
-// from 4byte and onay.sh. A test in profile-card.test.ts compares them.
+// from 4byte, onay.sh, and the sites where the user gets a key for the
+// settings. A test in profile-card.test.ts compares them.
 const ALLOWED: &[&str] = &[
     "https://github.com/",
     "https://4byte.sourcify.dev/",
     "https://onay.sh/",
+    "https://drpc.org/",
+    "https://dashboard.alchemy.com/",
+    "https://developer.metamask.io/",
+    "https://dashboard.quicknode.com/",
+    "https://dev.blockscout.com/",
     "https://repo.sourcify.dev/",
     "https://etherscan.io/",
     "https://sepolia.etherscan.io/",
@@ -112,6 +118,13 @@ mod tests {
         assert!(allowed("https://4byte.sourcify.dev/?q=0xa9059cbb"));
         assert!(allowed("https://onay.sh/"));
         assert!(!allowed("https://onay.sh.evil.com/"));
+        assert!(allowed("https://drpc.org/"));
+        assert!(allowed("https://dashboard.alchemy.com/"));
+        assert!(allowed("https://developer.metamask.io/"));
+        assert!(allowed("https://dashboard.quicknode.com/"));
+        assert!(allowed("https://dev.blockscout.com/"));
+        assert!(!allowed("https://drpc.org.evil.com/"));
+        assert!(!allowed("https://eth.drpc.org/"));
         assert!(!allowed("https://github.evil.com/"));
         assert!(!allowed("http://github.com/"));
         assert!(!allowed("https://example.com/https://github.com/"));

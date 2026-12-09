@@ -10,7 +10,7 @@
 // it as a parameter, so a test gives a fake.
 
 import { invoke } from '@tauri-apps/api/core'
-import { heliosStarted, type ChainConfig } from '../chains.ts'
+import { heliosStarted, noteChainRead, type ChainConfig } from '../chains.ts'
 import type { ChainReady, ChainReadyArgs, ChainRequestArgs, Hex } from '../messages.ts'
 import {
   oldBlock,
@@ -31,11 +31,25 @@ import { parseQuantity } from './request.ts'
 export type ChainRead = (method: string, params: unknown[]) => Promise<unknown>
 
 export function chainReaderFor(chain: ChainConfig): ChainRead {
-  if (chain.mode === 'rpc') return (method, params) => rpcRequest(chain.executionRpc, method, params)
+  const read: ChainRead =
+    chain.mode === 'rpc'
+      ? (method, params) => rpcRequest(chain, method, params)
+      : (method, params) =>
+          invoke<unknown>('chain_request', { chainId: chain.id, method, params } satisfies ChainRequestArgs).catch(
+            (error) => {
+              throw new Error(explainProofError(errorText(error), chain))
+            },
+          )
+  // The home page shows it when the endpoint refuses the reads.
   return (method, params) =>
-    invoke<unknown>('chain_request', { chainId: chain.id, method, params } satisfies ChainRequestArgs).catch(
-      (error) => {
-        throw new Error(explainProofError(errorText(error), chain))
+    read(method, params).then(
+      (answer) => {
+        noteChainRead(chain.id, null)
+        return answer
+      },
+      (error: unknown) => {
+        noteChainRead(chain.id, errorText(error))
+        throw error
       },
     )
 }
@@ -92,10 +106,10 @@ async function rpcReady(chain: ChainConfig, log: Log): Promise<Head> {
     text: `you are trusting ${hostOf(chain.executionRpc)} · its answers cannot be verified`,
     proof: false,
   })
-  const chainId = parseQuantity(await rpcRequest(chain.executionRpc, 'eth_chainId', []))
+  const chainId = parseQuantity(await rpcRequest(chain, 'eth_chainId', []))
   if (chainId !== chain.id) throw new Error(`the endpoint serves chain ${chainId}, not chain ${chain.id}`)
   log({ source: 'rpc', text: `chain id ${chainId} matches`, ok: true, proof: false })
-  const block = parseQuantity(await rpcRequest(chain.executionRpc, 'eth_blockNumber', []))
+  const block = parseQuantity(await rpcRequest(chain, 'eth_blockNumber', []))
   if (block === null) throw new Error('eth_blockNumber gave no block number')
   log({ source: 'rpc', text: `head · block ${block.toLocaleString('en-US')}`, proof: false })
   return { block, checkpoint: null }
@@ -133,7 +147,7 @@ export function creationReaderFor(chain: ChainConfig, read: ChainRead, log: Log)
   const host = hostOf(chain.executionRpc)
   const readBoth = async (transactionHash: Hex, verified: boolean) => {
     const request = (method: string) =>
-      verified ? read(method, [transactionHash]) : rpcRequest(chain.executionRpc, method, [transactionHash])
+      verified ? read(method, [transactionHash]) : rpcRequest(chain, method, [transactionHash])
     const [tx, receipt] = await Promise.all([request('eth_getTransactionByHash'), request('eth_getTransactionReceipt')])
     return { tx, receipt }
   }
@@ -180,13 +194,18 @@ export function creationReaderFor(chain: ChainConfig, read: ChainRead, log: Log)
 
 let nextRpcId = 1
 
-// One JSON-RPC call to an endpoint in RPC mode. The answer must carry the
-// id of the request.
-export async function rpcRequest(url: string, method: string, params: unknown[]): Promise<unknown> {
+// One JSON-RPC call to the endpoint of a chain, with no proof. The answer
+// must carry the id of the request.
+export async function rpcRequest(
+  chain: Pick<ChainConfig, 'executionRpc' | 'headers'>,
+  method: string,
+  params: unknown[],
+): Promise<unknown> {
   const id = nextRpcId++
-  const response = await fetch(url, {
+  const headers = Object.fromEntries((chain.headers ?? []).map((header) => [header.name, header.value]))
+  const response = await fetch(chain.executionRpc, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { ...headers, 'content-type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
     signal: AbortSignal.timeout(RPC_TIMEOUT),
   })

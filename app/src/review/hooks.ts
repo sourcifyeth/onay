@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { ChainConfig } from '../chains.ts'
 import { listedOn, tokenListStore } from '../clear-signing/tokenLists.ts'
+import { bookName, bookStore } from '../context/book.ts'
 import { codeKind } from '../context/chain.ts'
 import { addressListStore, hitsFor } from '../context/lists.ts'
 import { hasPrices, priceCache, type Prices } from '../context/prices.ts'
@@ -103,6 +104,7 @@ export function useAddressFacts(
   chainId: number | null = chain?.id ?? null,
 ): Record<string, AddressFacts> {
   const lists = useSyncExternalStore(addressListStore.subscribe, addressListStore.getSnapshot)
+  const saved = useSyncExternalStore(bookStore.subscribe, bookStore.getSnapshot)
   const key = addresses.map((address) => address.toLowerCase()).join(',')
   const [known, setKnown] = useState<Record<string, AddressReads>>({})
   useEffect(() => {
@@ -110,7 +112,7 @@ export function useAddressFacts(
     let live = true
     const access = {
       read: chainReaderFor(chain),
-      fallback: (method: string, params: unknown[]) => rpcRequest(chain.executionRpc, method, params),
+      fallback: (method: string, params: unknown[]) => rpcRequest(chain, method, params),
       proof: chain.mode === 'helios',
     }
     for (const address of key.split(',') as Hex[]) {
@@ -139,12 +141,13 @@ export function useAddressFacts(
     for (const address of key.split(',') as Hex[]) {
       const read = known[address]
       const blockLists = blockListsOf(hitsFor(lists, chainId, address))
-      // A hit on a block list does not wait for the chain.
-      if (read) facts[address] = { ...read, blockLists }
-      else if (blockLists.length > 0) facts[address] = { kind: null, name: null, blockLists }
+      const book = bookName(saved, address)
+      // A hit on a block list or in the address book does not wait for the chain.
+      if (read) facts[address] = { ...read, blockLists, book }
+      else if (blockLists.length > 0 || book !== null) facts[address] = { kind: null, name: null, blockLists, book }
     }
     return facts
-  }, [known, lists, chainId, key])
+  }, [known, lists, saved, chainId, key])
 }
 
 export type Interactions =

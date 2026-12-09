@@ -1,50 +1,93 @@
-// The site lists in memory, and the sites that the user added. The lists
-// load on the first review of a request from a site, and again when
-// they are a day old. They are too large for the local storage of the
+// The site lists in memory, the settings of the lists, and the sites that
+// the user added. The lists load on the first review of a request from a
+// site, and again when they are a day old. They are too large for the local storage of the
 // app, so they load again after each start of the app.
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { errorText, readCapped } from '../gates/gate.ts'
 import {
   checkSite,
+  NO_SITE_LISTS,
   parseKnownSites,
-  SITE_PARSERS,
-  SITE_SOURCES,
+  parseSiteListSettings,
   siteKey,
+  siteLoadsOf,
   type KnownSite,
   type LoadedList,
   type SiteCheck,
-  type SiteSource,
+  type SiteListSettings,
+  type SiteLoad,
 } from './site.ts'
 
 const REFRESH_AFTER = 24 * 60 * 60 * 1000
 const MAX_BYTES = 32 * 1024 * 1024
 const TIMEOUT = 60_000
 
-async function load(source: SiteSource): Promise<LoadedList> {
+async function load({ source, parse, maxBytes }: SiteLoad): Promise<LoadedList> {
   try {
     const response = await fetch(source.url, { signal: AbortSignal.timeout(TIMEOUT) })
     if (response.status !== 200) throw new Error(`HTTP ${response.status}`)
-    const body: unknown = JSON.parse(await readCapped(response, MAX_BYTES, 'the list'))
-    return { source, hosts: SITE_PARSERS[source.id](body), error: null }
+    const body: unknown = JSON.parse(await readCapped(response, maxBytes ?? MAX_BYTES, 'the list'))
+    return { source, hosts: parse(body), error: null }
   } catch (error) {
     return { source, hosts: null, error: errorText(error) }
   }
 }
 
-let loaded: { at: number; lists: Promise<LoadedList[]> } | null = null
+const SETTINGS_KEY = 'onay.siteLists'
+const settingsListeners = new Set<() => void>()
+let settings: SiteListSettings | null = null
+
+function readSettings(): SiteListSettings {
+  if (settings === null) {
+    try {
+      settings = parseSiteListSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null'))
+    } catch {
+      settings = NO_SITE_LISTS
+    }
+  }
+  return settings
+}
+
+// Which lists the app asks.
+export const siteListSettingsStore = {
+  subscribe(listener: () => void) {
+    settingsListeners.add(listener)
+    return () => settingsListeners.delete(listener)
+  },
+  getSnapshot: readSettings,
+  set(next: SiteListSettings) {
+    settings = parseSiteListSettings(next)
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+    } catch {
+      // The settings stay in memory for this run of the app.
+    }
+    for (const listener of settingsListeners) listener()
+  },
+}
+
+// The loaded lists, by the key of the load.
+const loaded = new Map<string, { at: number; list: Promise<LoadedList> }>()
 
 // A list that failed loads again with the next review.
-export function siteLists(): Promise<LoadedList[]> {
-  if (!loaded || Date.now() - loaded.at > REFRESH_AFTER) {
-    const lists = Promise.all(SITE_SOURCES.map(load))
-    const mine = { at: Date.now(), lists }
-    loaded = mine
-    void lists.then((result) => {
-      if (loaded === mine && result.some((list) => list.hosts === null)) loaded = null
+function loadOnce(item: SiteLoad): Promise<LoadedList> {
+  const id = item.key
+  let entry = loaded.get(id)
+  if (!entry || Date.now() - entry.at > REFRESH_AFTER) {
+    const mine = { at: Date.now(), list: load(item) }
+    entry = mine
+    loaded.set(id, mine)
+    void mine.list.then((result) => {
+      if (loaded.get(id) === mine && result.hosts === null) loaded.delete(id)
     })
   }
-  return loaded.lists
+  return entry.list
+}
+
+// The lists that are on in the settings.
+export function siteLists(): Promise<LoadedList[]> {
+  return Promise.all(siteLoadsOf(readSettings()).map(loadOnce))
 }
 
 const STORAGE_KEY = 'onay.knownSites'
@@ -76,20 +119,32 @@ export const knownSiteStore = {
   getSnapshot: read,
   add: (host: string) =>
     save([...read().filter((site) => site.host !== siteKey(host)), { host: siteKey(host), addedAt: Date.now() }]),
+  // Adds the hosts that the user does not have yet.
+  addMany(hosts: string[]) {
+    const fresh = [...new Set(hosts.map(siteKey))].filter((host) => !read().some((site) => site.host === host))
+    if (fresh.length > 0) save([...read(), ...fresh.map((host) => ({ host, addedAt: Date.now() }))])
+  },
   remove: (host: string) => save(read().filter((site) => site.host !== siteKey(host))),
 }
 
 // The check of one site. Null while the lists load.
 export function useSite(host: string | null): SiteCheck | null {
   const added = useSyncExternalStore(knownSiteStore.subscribe, knownSiteStore.getSnapshot)
-  const [lists, setLists] = useState<LoadedList[] | null>(null)
+  const lists = useSiteLists(host !== null)
+  return host === null || lists === null ? null : checkSite(host, lists, added)
+}
+
+// The lists that are on. Null while they load, and when `wanted` is false.
+export function useSiteLists(wanted: boolean): LoadedList[] | null {
+  const chosen = useSyncExternalStore(siteListSettingsStore.subscribe, siteListSettingsStore.getSnapshot)
+  const [lists, setLists] = useState<{ of: SiteListSettings; value: LoadedList[] } | null>(null)
   useEffect(() => {
-    if (host === null) return
+    if (!wanted) return
     let live = true
-    void siteLists().then((result) => live && setLists(result))
+    void siteLists().then((value) => live && setLists({ of: chosen, value }))
     return () => {
       live = false
     }
-  }, [host])
-  return host === null || lists === null ? null : checkSite(host, lists, added)
+  }, [wanted, chosen])
+  return wanted && lists?.of === chosen ? lists.value : null
 }

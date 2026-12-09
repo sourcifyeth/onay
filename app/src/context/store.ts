@@ -4,16 +4,17 @@
 // network, chain, lists and settings. React reads it through
 // `useSyncExternalStore`.
 
-import { chainStore, type ChainConfig } from '../chains.ts'
+import type { ChainConfig } from '../chains.ts'
 import { registryIndex } from '../clear-signing/registry.ts'
 import { tokenListStore } from '../clear-signing/tokenLists.ts'
 import { chainReaderFor, creationReaderFor, rpcRequest } from '../gates/helios.ts'
 import { remember } from '../gates/remember.ts'
 import { requestKey, type VerificationStore } from '../gates/verification.ts'
 import type { SigningRequest } from '../messages.ts'
+import { bookStore } from './book.ts'
 import type { ChainAccess } from './chain.ts'
 import type { ExplorerStatus } from './explorers.ts'
-import { addressListStore } from './lists.ts'
+import { addressListStore, LIST_CHAINS } from './lists.ts'
 import {
   changeAction,
   contextStep,
@@ -56,6 +57,7 @@ const deps: Omit<Deps, 'security' | 'chainReaderFor' | 'creationReaderFor'> = {
   },
   registryIndex: () => registryIndex(),
   tokenLists: () => tokenListStore.getSnapshot(),
+  book: () => bookStore.getSnapshot(),
 }
 
 // Null until the run has the code of the contracts that the request
@@ -65,9 +67,10 @@ export function contextFor(request: SigningRequest, verification: VerificationSt
   let store = stores.get(key)
   if (!store) {
     if (contextStep(verification.getSnapshot()) === '') return null
-    // A list that is a day old is fetched again. The change runs the
+    // A list that is a day old is fetched again, and a list with a file
+    // for each chain gets the chain of the request. The change runs the
     // context again.
-    void addressListStore.refreshStale(chainStore.getSnapshot().map((chain) => chain.id))
+    void addressListStore.refreshStale(request.chainId === null ? LIST_CHAINS : [...LIST_CHAINS, request.chainId])
     store = start(verification)
     stores.set(key, store)
   }
@@ -95,7 +98,7 @@ function start(source: VerificationStore): KeptStore {
     if (!reader) {
       reader = {
         read: remember(chainReaderFor(chain)),
-        fallback: remember((method, params) => rpcRequest(chain.executionRpc, method, params)),
+        fallback: remember((method, params) => rpcRequest(chain, method, params)),
         proof: chain.mode === 'helios',
       }
       readers.set(key, reader)
@@ -173,7 +176,10 @@ function start(source: VerificationStore): KeptStore {
   let seen = contextSettingsStore.getSnapshot()
   const stopSettings = contextSettingsStore.subscribe(() => {
     const next = contextSettingsStore.getSnapshot()
-    const same = next.etherscanKey === seen.etherscanKey && next.goPlus === seen.goPlus
+    const same =
+      next.etherscanKey === seen.etherscanKey &&
+      next.blockscoutKey === seen.blockscoutKey &&
+      next.goPlus === seen.goPlus
     seen = next
     if (!same) onChange({ kind: 'settings' })
   })
@@ -183,6 +189,7 @@ function start(source: VerificationStore): KeptStore {
     clearTimeout(listTimer)
     listTimer = setTimeout(() => onChange({ kind: 'lists', read, now: addressListStore.getSnapshot() }), LIST_SETTLE)
   })
+  const stopBook = bookStore.subscribe(() => onChange({ kind: 'settings' }))
   return {
     subscribe(listener) {
       listeners.add(listener)
@@ -202,6 +209,7 @@ function start(source: VerificationStore): KeptStore {
       stopSource()
       stopSettings()
       stopLists()
+      stopBook()
       clearTimeout(listTimer)
       end()
     },

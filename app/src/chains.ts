@@ -1,19 +1,44 @@
-// The chains that the app knows, and how it reads each one. The list is
-// saved in the webview. Each chain in Helios mode has a Helios client in
-// Rust, which this module starts and stops.
+// The chains that the app knows, and how it reads each one. The RPC
+// settings of the user are saved in the webview. Each chain in Helios mode
+// has a Helios client in Rust, which this module starts and stops.
 
 import { invoke } from '@tauri-apps/api/core'
-import type { StartChainArgs, StopChainArgs } from './messages.ts'
-import { loadChains, type ChainConfig } from './chainList.ts'
+import type { ChainConfig } from './chainList.ts'
+import { errorText } from './gates/gate.ts'
+import { explainSyncError } from './gates/explain.ts'
+import type { ChainReady, ChainReadyArgs, StartChainArgs, StopChainArgs } from './messages.ts'
+import { afterRead, type Health } from './rpc/health.ts'
+import { loadRpcSettings, parseRpcSettings, type RpcSettings } from './rpc/settings.ts'
+import { chainsOf } from './rpc/sources.ts'
 
 export type { ChainConfig }
 
-const STORAGE_KEY = 'onay.chains'
+const STORAGE_KEY = 'onay.rpc'
+// The chain list of an older version of the app.
+const OLD_STORAGE_KEY = 'onay.chains'
+// The home page says that Helios did not sync after this time. The sync
+// still goes on.
+const SYNC_PATIENCE = 120_000
+// How long the home page shows that an endpoint refused a read.
+const LIMIT_MEMORY = 120_000
 
-let chains = load()
+let settings = load()
+let chains = chainsOf(settings)
+let byId = new Map(chains.map((chain) => [chain.id, chain]))
 const listeners = new Set<() => void>()
 // The start of each Helios client. It rejects if the client did not start.
 const heliosStarts = new Map<number, Promise<void>>()
+
+let health: Record<number, Health> = {}
+const healthListeners = new Set<() => void>()
+
+function setHealth(id: number, next: Health | undefined) {
+  if (next === health[id]) return
+  health = { ...health }
+  if (next) health[id] = next
+  else delete health[id]
+  for (const listener of healthListeners) listener()
+}
 
 for (const chain of chains) startHelios(chain)
 
@@ -25,8 +50,32 @@ export const chainStore = {
   getSnapshot: () => chains,
 }
 
+export const rpcSettingsStore = {
+  subscribe: chainStore.subscribe,
+  getSnapshot: () => settings,
+}
+
+// Can the app read each chain now, by chain id. A chain with no entry
+// had no read yet.
+export const chainHealthStore = {
+  subscribe(listener: () => void) {
+    healthListeners.add(listener)
+    return () => healthListeners.delete(listener)
+  },
+  getSnapshot: () => health,
+}
+
+// One read of a chain ended. `error` is null for a good read. A rate
+// limit is over after some time, so the state of it does not stay.
+export function noteChainRead(id: number, error: string | null) {
+  const next = afterRead(health[id], error)
+  setHealth(id, next)
+  if (next?.state !== 'limited' || error === null) return
+  setTimeout(() => health[id] === next && setHealth(id, { state: 'ready' }), LIMIT_MEMORY)
+}
+
 export function chainById(id: number): ChainConfig | undefined {
-  return chains.find((chain) => chain.id === id)
+  return byId.get(id)
 }
 
 export function chainName(id: number): string {
@@ -38,26 +87,32 @@ export function heliosStarted(id: number): Promise<void> {
   return heliosStarts.get(id) ?? Promise.reject(new Error(`Helios does not run for chain ${id}`))
 }
 
-// Saves the list, then starts, restarts, or stops the Helios clients that
-// changed.
-export function saveChains(next: ChainConfig[]) {
-  const before = chains
-  chains = next
+// Saves the settings, then starts or restarts the Helios clients whose
+// endpoints changed.
+export function saveRpcSettings(next: RpcSettings) {
+  const before = byId
+  settings = parseRpcSettings(next)
+  chains = chainsOf(settings)
+  byId = new Map(chains.map((chain) => [chain.id, chain]))
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
   } catch {
     // The change stays until the app closes.
   }
   for (const listener of listeners) listener()
 
-  for (const chain of next) {
-    const old = before.find((other) => other.id === chain.id)
-    if (!old || heliosKey(old) !== heliosKey(chain)) startHelios(chain)
+  for (const chain of chains) {
+    const old = before.get(chain.id)
+    if (!old || heliosKey(old) !== heliosKey(chain)) {
+      startHelios(chain)
+      // The state of an endpoint does not hold for the next one.
+      if (chain.mode !== 'helios') setHealth(chain.id, undefined)
+    }
   }
-  for (const old of before) {
-    const now = next.find((chain) => chain.id === old.id)
-    if (old.mode === 'helios' && now?.mode !== 'helios') {
+  for (const old of before.values()) {
+    if (old.mode === 'helios' && byId.get(old.id)?.mode !== 'helios') {
       heliosStarts.delete(old.id)
+      setHealth(old.id, undefined)
       void invoke('stop_chain', { chainId: old.id } satisfies StopChainArgs)
     }
   }
@@ -78,12 +133,29 @@ function startHelios(chain: ChainConfig) {
   // A gate reports the error when it waits for this chain.
   start.catch(() => {})
   heliosStarts.set(chain.id, start)
+
+  // The home page shows the state of the sync.
+  setHealth(chain.id, { state: 'syncing' })
+  const current = () => heliosStarts.get(chain.id) === start
+  const slow = setTimeout(() => {
+    if (current() && health[chain.id]?.state === 'syncing') {
+      setHealth(chain.id, { state: 'failed', reason: 'Helios did not sync in time' })
+    }
+  }, SYNC_PATIENCE)
+  start
+    .then(() => invoke<ChainReady>('chain_ready', { chainId: chain.id } satisfies ChainReadyArgs))
+    .then(
+      () => current() && setHealth(chain.id, { state: 'ready' }),
+      (error: unknown) =>
+        current() && setHealth(chain.id, { state: 'failed', reason: explainSyncError(errorText(error), chain) }),
+    )
+    .finally(() => clearTimeout(slow))
 }
 
-function load(): ChainConfig[] {
+function load(): RpcSettings {
   try {
-    return loadChains(localStorage.getItem(STORAGE_KEY))
+    return loadRpcSettings(localStorage.getItem(STORAGE_KEY), localStorage.getItem(OLD_STORAGE_KEY))
   } catch {
-    return loadChains(null)
+    return loadRpcSettings(null, null)
   }
 }

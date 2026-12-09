@@ -37,7 +37,26 @@ const TIMEOUT = 15_000
 export const MAX_ANSWER = 2 * 1024 * 1024
 
 // The explorers of one chain. Null where no explorer covers the chain.
-export type ChainExplorers = { etherscan: string | null; blockscout: string | null; blockscoutApi: string | null }
+export type ChainExplorers = {
+  etherscan: string | null
+  blockscout: string | null
+  blockscoutApi: string | null
+  // True: the API is the PRO API of Blockscout, which needs the key of the user.
+  blockscoutPro?: boolean
+}
+
+// The PRO API of Blockscout: one host for each chain that it has, with the
+// chain id as the first part of the path.
+export const BLOCKSCOUT_PRO = 'https://api.blockscout.com'
+
+// A request with the API key of the user in its query.
+export function withApiKey(fetch: Fetch, key: string): Fetch {
+  return (url, init) => {
+    const target = new URL(url)
+    target.searchParams.set('apikey', key)
+    return fetch(target.href, init)
+  }
+}
 
 const trimmed = (url: string) => url.trim().replace(/\/+$/, '')
 
@@ -48,11 +67,16 @@ function pick(field: string | undefined, fallback: string | undefined): string |
   return field.trim() === '' ? null : trimmed(field)
 }
 
-export function explorersOf(chain: ChainConfig): ChainExplorers {
+// With a key of the PRO API, a chain that the PRO API has is asked there.
+// The site of the chain stays the public instance.
+export function explorersOf(chain: ChainConfig, proKey = ''): ChainExplorers {
   const table = EXPLORER_HOSTS[chain.id] as ExplorerHosts | undefined
   const etherscan = pick(chain.etherscan, table?.etherscan)
   const blockscout = pick(chain.blockscout, table?.blockscout)
   let blockscoutApi: string | null = null
+  if (blockscout !== null && chain.blockscoutPro && proKey !== '') {
+    return { etherscan, blockscout, blockscoutApi: `${BLOCKSCOUT_PRO}/${chain.id}`, blockscoutPro: true }
+  }
   if (blockscout !== null) {
     if (chain.blockscoutApi !== undefined && chain.blockscoutApi.trim() !== '')
       blockscoutApi = trimmed(chain.blockscoutApi)

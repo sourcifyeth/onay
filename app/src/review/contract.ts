@@ -4,6 +4,7 @@
 // stores of the review. This module has no browser or Tauri calls, so
 // the tests run it as it is.
 
+import { BOOK_NAME } from '../context/book.ts'
 import { sourcifyLink } from '../context/explorers.ts'
 import { ERC7730_NAME, type Hit } from '../context/lists.ts'
 import type { AccountProfile, Fact, GoPlusFact, Profile } from '../context/profile.ts'
@@ -265,11 +266,15 @@ export function trustedListsOf(hits: Hit[]): string[] {
   const names = hits
     .filter((hit) => hit.kind === 'allow')
     .map((hit) =>
-      hit.list === ERC7730_NAME
-        ? 'Clear Signing registry'
-        : hit.label === 'token' && !/token list$/i.test(hit.list)
-          ? `${hit.list} token list`
-          : hit.list,
+      hit.list === BOOK_NAME
+        ? hit.label === ''
+          ? BOOK_NAME
+          : `${BOOK_NAME} · ${hit.label}`
+        : hit.list === ERC7730_NAME
+          ? 'Clear Signing registry'
+          : hit.label === 'token' && !/token list$/i.test(hit.list)
+            ? `${hit.list} token list`
+            : hit.list,
     )
   return [...new Set(names)]
 }

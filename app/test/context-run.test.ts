@@ -109,7 +109,14 @@ function depsWith(fetch: Fetch, settings: Partial<ContextSettings> = {}, cache =
   const waits: number[] = []
   const deps: Deps = {
     fetch,
-    settings: () => ({ etherscanKey: '', goPlus: false, prices: false, signatures: false, ...settings }),
+    settings: () => ({
+      etherscanKey: '',
+      blockscoutKey: '',
+      goPlus: false,
+      prices: false,
+      signatures: false,
+      ...settings,
+    }),
     now: () => 0,
     date: () => NOW,
     wait: async (ms) => void waits.push(ms),
@@ -123,6 +130,7 @@ function depsWith(fetch: Fetch, settings: Partial<ContextSettings> = {}, cache =
     lists: async () => [],
     registryIndex: async () => ({ calldataIndex: {}, typedDataIndex: {} }),
     tokenLists: () => [],
+    book: () => [],
   }
   return { deps, waits }
 }

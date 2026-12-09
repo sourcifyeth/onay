@@ -173,6 +173,7 @@ export function startVerification(request: SigningRequest, deps: Deps): Verifica
     }
     log({ source: request.source, text: `chain ${resolved.chainId} ${CHAIN_SOURCE_TEXT[resolved.source]}` })
     if (!chain) return stop(`chain ${chainId} is not in the settings`)
+    if (chain.executionRpc === '') return stop(`${chain.name} has no RPC · add one in the settings`)
     if (addresses.length === 0) {
       log({ source: chain.mode, text: 'no contract to read', ok: true })
       return endWithoutContracts()

@@ -39,8 +39,9 @@ export function PanelHost() {
       <aside
         role="dialog"
         aria-label={content?.title}
-        className={`absolute inset-y-0 right-0 flex flex-col bg-white ${content?.wide ? 'w-[700px] max-w-[94%]' : 'w-[380px] max-w-[88%]'} shadow-[-16px_0_40px_-16px_rgba(7,30,82,0.35)] transition-transform duration-300 ease-out ${
-          open ? 'translate-x-0' : 'translate-x-full'
+        className={`absolute inset-y-0 right-0 flex flex-col bg-white ${content?.wide ? 'w-[700px] max-w-[94%]' : 'w-[380px] max-w-[88%]'} transition-transform duration-300 ease-out ${
+          // A closed panel has no shadow. The shadow would show at the edge of the window.
+          open ? 'translate-x-0 shadow-[-16px_0_40px_-16px_rgba(7,30,82,0.35)]' : 'translate-x-full'
         }`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">

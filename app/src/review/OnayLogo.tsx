@@ -1,6 +1,7 @@
 // The Onay logo: the eye and the wordmark, as on onay.sh. The eye follows
 // the cursor. With `alarm` the eye turns red and shivers, with drops of
 // sweat: a block list reports the site, the contract or a spender.
+// `OnayEye` is the eye alone, for a page that shows it large.
 
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 
@@ -16,21 +17,23 @@ const RED = '#e5383b'
 const PINK = '#ffb3a8'
 const WATER = '#58b8ff'
 
-// Where the eye looks: a vector from -1 to 1 on each axis, toward the cursor.
-function useLook(svg: RefObject<SVGSVGElement | null>) {
+const STRAIGHT = { x: 0, y: 0 }
+
+// Where the eye looks: a vector from -1 to 1 on each axis, toward the
+// cursor. `center` is the center of the eye in the drawing, as a part of
+// its width and of its height. With `follow` off, the eye looks straight.
+function useLook(svg: RefObject<SVGSVGElement | null>, center: { x: number; y: number }, follow = true) {
   const [look, setLook] = useState({ x: 0, y: 0 })
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!follow || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let frame = 0
-    const follow = (event: MouseEvent) => {
+    const track = (event: MouseEvent) => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const box = svg.current?.getBoundingClientRect()
         if (!box) return
-        // The eye has its center at (150, 145). The drawing starts at (45, 40) and is 710 wide.
-        const scale = box.width / 710
-        const dx = event.clientX - (box.left + 105 * scale)
-        const dy = event.clientY - (box.top + 105 * scale)
+        const dx = event.clientX - (box.left + box.width * center.x)
+        const dy = event.clientY - (box.top + box.height * center.y)
         const distance = Math.hypot(dx, dy)
         if (distance < 1) return setLook({ x: 0, y: 0 })
         const reach = Math.min(1, distance / FULL_LOOK)
@@ -38,16 +41,21 @@ function useLook(svg: RefObject<SVGSVGElement | null>) {
       })
     }
     const rest = () => setLook({ x: 0, y: 0 })
-    window.addEventListener('mousemove', follow)
+    window.addEventListener('mousemove', track)
     document.documentElement.addEventListener('mouseleave', rest)
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('mousemove', follow)
+      window.removeEventListener('mousemove', track)
       document.documentElement.removeEventListener('mouseleave', rest)
     }
-  }, [svg])
-  return look
+  }, [svg, center.x, center.y, follow])
+  return follow ? look : STRAIGHT
 }
+
+// The eye has its center at (150, 145). The logo starts at (45, 40) and
+// is 710 wide and 215 high.
+const IN_LOGO = { x: 105 / 710, y: 105 / 215 }
+const IN_EYE = { x: 0.5, y: 0.5 }
 
 // The motions of the alarmed eye. They stop for a user who asks for less
 // motion.
@@ -59,9 +67,43 @@ const KEYFRAMES = `
 
 const DROP = 'M 0 -15 C 9 -2 11 4 11 8 A 11 11 0 0 1 -11 8 C -11 4 -9 -2 0 -15 Z'
 
-export function OnayLogo({ height = 30, alarm = false }: { height?: number; alarm?: boolean }) {
+// The eye alone. It follows the cursor. With `sad` the iris is pink:
+// something that Onay needs is missing.
+export function OnayEye({ size, sad = false }: { size: number; sad?: boolean }) {
   const svg = useRef<SVGSVGElement>(null)
-  const look = useLook(svg)
+  const look = useLook(svg, IN_EYE)
+  const move = (reach: number): CSSProperties => ({
+    transform: `translate(${look.x * reach}px, ${look.y * reach}px)`,
+    transition: 'transform 90ms ease-out',
+  })
+  return (
+    <svg ref={svg} width={size} height={size} viewBox="56 51 188 188" aria-hidden className="shrink-0">
+      <circle cx="150" cy="145" r="89" fill={NAVY} />
+      <g style={move(IRIS_REACH)}>
+        <circle cx="150" cy="145" r="67" fill={sad ? PINK : AZURE} />
+        <circle cx="150" cy="145" r="45" fill="#fff" />
+        <g style={move(PUPIL_REACH)}>
+          <circle cx="150" cy="145" r="21" fill={NAVY} />
+          <circle cx="143" cy="138" r="4.7" fill="#fff" />
+        </g>
+      </g>
+    </svg>
+  )
+}
+
+// With `still` the eye does not follow the cursor: the page shows a large
+// eye that does.
+export function OnayLogo({
+  height = 30,
+  alarm = false,
+  still = false,
+}: {
+  height?: number
+  alarm?: boolean
+  still?: boolean
+}) {
+  const svg = useRef<SVGSVGElement>(null)
+  const look = useLook(svg, IN_LOGO, !still)
   const move = (reach: number): CSSProperties => ({
     transform: `translate(${look.x * reach}px, ${look.y * reach}px)`,
     transition: 'transform 90ms ease-out',

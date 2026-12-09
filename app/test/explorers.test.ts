@@ -19,6 +19,7 @@ import {
   parseEtherscanAnswer,
   sourcifyLink,
   statusText,
+  withApiKey,
 } from '../src/context/explorers.ts'
 import type { Fetch } from '../src/gates/gate.ts'
 import type { Hex } from '../src/messages.ts'
@@ -141,6 +142,39 @@ test('explorersOf takes the table, and the fields of the chain win', () => {
     blockscout: null,
     blockscoutApi: null,
   })
+})
+
+test('explorersOf: with a key, a chain of the PRO API of Blockscout is asked there', () => {
+  const pro = chain(1, { blockscoutPro: true })
+  assert.deepEqual(explorersOf(pro, 'proapi_key'), {
+    etherscan: 'https://etherscan.io',
+    blockscout: 'https://eth.blockscout.com',
+    blockscoutApi: 'https://api.blockscout.com/1',
+    blockscoutPro: true,
+  })
+  assert.equal(
+    blockscoutUrl('https://api.blockscout.com/1', USDC),
+    `https://api.blockscout.com/1/api/v2/smart-contracts/${USDC}`,
+  )
+  // No key, a chain that the PRO API does not have, or Blockscout off: the public instance, or none.
+  assert.equal(explorersOf(pro).blockscoutApi, 'https://eth.blockscout.com')
+  assert.equal(explorersOf(chain(1), 'proapi_key').blockscoutApi, 'https://eth.blockscout.com')
+  assert.equal(explorersOf(chain(1, { blockscoutPro: true, blockscout: '' }), 'proapi_key').blockscoutApi, null)
+})
+
+test('withApiKey: each request carries the key in its query', async () => {
+  const urls: string[] = []
+  const fetch: Fetch = async (url) => {
+    urls.push(url)
+    return new Response('{}')
+  }
+  const keyed = withApiKey(fetch, 'proapi_key')
+  await keyed(`https://api.blockscout.com/1/api/v2/smart-contracts/${USDC}`)
+  await keyed(`https://api.blockscout.com/1/api/v2/addresses/${USDC}/tokens?type=ERC-20`)
+  assert.deepEqual(urls, [
+    `https://api.blockscout.com/1/api/v2/smart-contracts/${USDC}?apikey=proapi_key`,
+    `https://api.blockscout.com/1/api/v2/addresses/${USDC}/tokens?type=ERC-20&apikey=proapi_key`,
+  ])
 })
 
 test('linkable allows the built-in hosts and Sourcify only', () => {
