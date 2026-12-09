@@ -48,7 +48,7 @@ This builds the relay, starts the web user interface with hot reload, compiles t
 - It writes the native messaging host manifest for each installed browser, for example `~/.config/google-chrome/NativeMessagingHosts/dev.sourcify.onay.json`. The manifest points to the relay in `app/target/debug/`. A browser has its directory only after its first start, so the app looks every five seconds for a browser that started for the first time and writes its manifest then.
 - It opens a Unix socket at `$XDG_RUNTIME_DIR/onay/onay.sock` (Linux) or `$TMPDIR/onay/onay.sock` (macOS).
 
-The settings list both under "Browser link".
+The Browser section of the settings lists both, behind "show the details of the link".
 
 ### 2. Load the extension
 
@@ -64,10 +64,14 @@ After a code change, build again and click the reload icon on the extension card
 
 ### 3. Pair and test
 
-1. The first time the extension reaches the app, both show a six-digit code: the extension in a small window, the app in its main window. Check that the codes are equal and press "Approve" in the app. The pairing is stored on both sides.
+1. The first time the extension reaches the app, both show a six-digit code: the extension in a small window, the app on its home page. Check that the codes are equal and press "Approve" in the app. The pairing is stored on both sides.
 2. Open a dapp with a wallet extension installed, for example the [MetaMask test dapp](https://metamask.github.io/test-dapp/), and trigger a signature or a transaction.
-3. The wallet opens as usual. At the same time the request appears in the app under "Signing requests", with the site, the method, and the raw parameters. When you answer in the wallet, the app shows the outcome.
-4. Under "settings", add the addresses of the auditors whose ERC-7730 attestations you trust. The app counts a descriptor from the [clear-signing registry](https://github.com/ethereum/clear-signing-erc7730-registry) as reviewed only after one of them attested it; otherwise it shows the descriptor as a preview with a warning. The registry's `auditors/` directory lists them. The same page holds the token lists: a call to a listed token renders with the ERC-20 template. The Uniswap Labs Default list is there from the start; add more by URL, in the Uniswap Token Lists format.
+3. The wallet opens as usual. At the same time the request opens in the app in a tab of its own, with the review page. When you answer in the wallet, the page says so, and the tab stays until you close it. The home page lists the requests.
+4. The home page shows the steps of the setup, and each step opens its place in the settings (the gear on the top right). In the RPCs section, connect an RPC provider with your key (dRPC, Alchemy, Infura or QuickNode) or add a custom RPC: the free endpoints can refuse a review, and most chains have none. The app tests a key or an endpoint before it saves it.
+5. In the Clear Signing section, add the addresses of the auditors whose ERC-7730 attestations you trust. The app counts a descriptor from the [clear-signing registry](https://github.com/ethereum/clear-signing-erc7730-registry) as reviewed only after one of them attested it; otherwise it shows the descriptor as a preview with a warning. The registry's `auditors/` directory lists them.
+6. The Data sources section holds the Etherscan key, the optional Blockscout PRO key, and the token lists: a call to a listed token renders with the ERC-20 template. The Uniswap Labs Default list is there from the start; add more by URL, in the Uniswap Token Lists format. The Address Book and the Lists sections hold the addresses and the sites that you know, and the allow lists and block lists.
+
+The chains of the app are the chains that Sourcify supports. `node tools/chains/pull.mjs` in `app/` reads the chain file of Sourcify from GitHub and writes `app/src/rpc/catalogData.ts`. Run it to take over a new chain of Sourcify, and commit the result.
 
 To pair again, quit the app and delete its key store: `~/.local/share/dev.sourcify.onay/link.json` (Linux) or `~/Library/Application Support/dev.sourcify.onay/link.json` (macOS). At the next start the app makes a new key and knows no extension, so the extension shows a new pairing code. The development and the production app use the same file, so this resets both. To give the extension a new key too, run `indexedDB.deleteDatabase('onay')` in the console of its service worker (`chrome://extensions`, "service worker" link on the Onay card) and reload the extension.
 
