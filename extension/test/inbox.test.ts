@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { Inbox } from '../src/inbox.ts'
+import { Inbox, reportKey } from '../src/inbox.ts'
 
 test('an ID is accepted once per document', () => {
   const inbox = new Inbox()
@@ -50,14 +50,29 @@ test('the oldest documents go when the limit is reached', () => {
   assert.equal(one.accept('only', '1'), true)
 })
 
-test('the documents of one site share a key, so a request and its outcome count once', () => {
-  // background.ts uses one key for each site with WalletConnect.
+test('reportKey: a page report counts for its document, a WalletConnect report for its site', () => {
+  assert.equal(reportKey(false, '7', 'https://dapp.example', '3:doc'), '3:doc')
+  assert.equal(reportKey(true, 'wc1700000000000001', 'https://dapp.example', '3:doc'), 'site:https://dapp.example')
+  assert.equal(reportKey(true, 'wc1700000000000001', 'http://localhost:3000', '3:doc'), 'site:http://localhost:3000')
+})
+
+test('reportKey: a WalletConnect report needs a web origin and the ID of a record', () => {
+  for (const origin of ['', 'null', 'chrome-extension://abc']) {
+    assert.equal(reportKey(true, 'wc1', origin, '3:doc'), null)
+  }
+  for (const id of ['1', 'wc', 'wc1 settled', 'wcx', 'wc123456789012345678901']) {
+    assert.equal(reportKey(true, id, 'https://dapp.example', '3:doc'), null)
+  }
+})
+
+test('the documents of one site share a key, and the outcome has its own key', () => {
+  // As background.ts uses the inbox for a report of walletconnect.ts.
   const inbox = new Inbox()
-  const site = 'site:https://dapp.example'
+  const site = reportKey(true, 'wc1', 'https://dapp.example', '3:doc')!
   assert.equal(inbox.accept(site, 'wc1'), true)
   assert.equal(inbox.accept(site, 'wc1'), false)
   assert.equal(inbox.known(site, 'wc1'), true)
-  assert.equal(inbox.accept(site, 'wc1 settled'), true)
-  assert.equal(inbox.accept(site, 'wc1 settled'), false)
+  assert.equal(inbox.accept(`${site} settled`, 'wc1'), true)
+  assert.equal(inbox.accept(`${site} settled`, 'wc1'), false)
   assert.equal(inbox.known('site:https://other.example', 'wc1'), false)
 })

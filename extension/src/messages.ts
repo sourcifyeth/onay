@@ -14,6 +14,10 @@ export type PageMessage =
   | { onay: 'request'; id: string; method: string; params: unknown; chainId: string | null; site?: true }
   | { onay: 'settled'; id: string; outcome: Outcome; site?: true }
 
+// From walletconnect.ts. `closed`: the request is gone from the storage
+// of the client, and the outcome is not known. The app does not get this.
+export type SiteMessage = PageMessage | { onay: 'closed'; id: string; site: true }
+
 // How the wallet answered the page.
 export type Outcome = 'fulfilled' | 'rejected'
 

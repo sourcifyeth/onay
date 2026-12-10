@@ -2,7 +2,7 @@
 // request that a page script reports. The wallet gets the same request at
 // the same time: nothing here delays or changes it.
 
-import { Inbox } from './inbox.ts'
+import { Inbox, reportKey } from './inbox.ts'
 import { Link } from './link.ts'
 import { Pending } from './pending.ts'
 import type { ClientMessage, LinkStatus, Outcome, StatusAction, StatusUpdate } from './messages.ts'
@@ -150,8 +150,9 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender) => {
   const message = raw as Record<string, unknown>
   const origin = sender.origin ?? ''
   const shared = message.site === true
-  const document = shared ? `site:${origin}` : `${sender.tab?.id}:${sender.documentId ?? sender.frameId}`
   if (typeof message.id !== 'string' || message.id.length > 32) return
+  const document = reportKey(shared, message.id, origin, `${sender.tab?.id}:${sender.documentId ?? sender.frameId}`)
+  if (document === null) return
   const id = `${document}:${message.id}`
 
   if (message.onay === 'request') {
@@ -170,8 +171,12 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender) => {
     deliver(request)
   } else if (message.onay === 'settled' && isOutcome(message.outcome)) {
     if (!inbox.known(document, message.id)) return
-    if (shared && !inbox.accept(document, `${message.id} settled`)) return
+    if (shared && !inbox.accept(`${document} settled`, message.id)) return
     deliver({ type: 'settled', id, outcome: message.outcome })
+  } else if (message.onay === 'closed' && shared) {
+    // The outcome is not known, so the app gets nothing. The request
+    // no longer counts as one that waits for the wallet.
+    if (pending.settle(id)) onStatus(link.status)
   }
 })
 

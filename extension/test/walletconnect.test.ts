@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
 
-import type { PageMessage } from '../src/messages.ts'
+import type { SiteMessage } from '../src/messages.ts'
 
 const source = readFileSync(new URL('../dist/walletconnect.js', import.meta.url), 'utf8')
 
@@ -50,19 +50,48 @@ function record(id: number, method: string, params: unknown, more: object = {}) 
 // `stores` is the database of the site: a map for each object store.
 // Without it, the site has no database.
 function page(stores?: Record<string, Map<unknown, unknown>>) {
-  const sent: PageMessage[] = []
+  const sent: SiteMessage[] = []
   const listeners = new Map<string, (() => void)[]>()
   const timers: { at: number; run: () => void; id: number }[] = []
-  const counts = { opened: 0, closed: 0, read: [] as unknown[] }
-  const state = { now: 1_000_000, visibility: 'visible', failReads: false, stores }
+  const counts = { looks: 0, opened: 0, closed: 0, aborted: 0, read: [] as unknown[] }
+  // `listed` is what the browser says about the database, if it differs
+  // from the truth. `deaf` is an extension that was reloaded.
+  const state = {
+    now: 1_000_000,
+    visibility: 'visible',
+    failReads: false,
+    stores,
+    listed: undefined as boolean | undefined,
+    deaf: false,
+    // A look waits for this before it reads.
+    hold: Promise.resolve(),
+  }
   let nextTimer = 1
 
   const indexedDB = {
-    databases: async () => (state.stores ? [{ name: DATABASE }, { name: 'other' }] : [{ name: 'other' }]),
+    databases: async () => {
+      counts.looks += 1
+      await state.hold
+      return (state.listed ?? state.stores !== undefined)
+        ? [{ name: DATABASE }, { name: 'other' }]
+        : [{ name: 'other' }]
+    },
     open(name: string) {
       assert.equal(name, DATABASE)
-      assert.ok(state.stores, 'the script must not open a database that is not there')
       counts.opened += 1
+      if (!state.stores) {
+        // The browser creates the database. The script must stop that.
+        const request: FakeRequest & { transaction?: object; onupgradeneeded?: () => void } = {}
+        request.transaction = {
+          abort: () => {
+            counts.aborted += 1
+            request.error = new Error('aborted')
+            queueMicrotask(() => request.onerror?.())
+          },
+        }
+        queueMicrotask(() => request.onupgradeneeded?.())
+        return request
+      }
       const database = {
         objectStoreNames: { contains: (store: string) => store in state.stores! },
         transaction(store: string, mode: string) {
@@ -97,7 +126,15 @@ function page(stores?: Record<string, Map<unknown, unknown>>) {
         return state.visibility
       },
     },
-    chrome: { runtime: { sendMessage: async (message: PageMessage) => void sent.push(structuredClone(message)) } },
+    chrome: {
+      runtime: {
+        sendMessage: (message: SiteMessage) => {
+          if (state.deaf) throw new Error('Extension context invalidated.')
+          sent.push(structuredClone(message))
+          return Promise.resolve()
+        },
+      },
+    },
     Date: { now: () => state.now },
     setTimeout: (run: () => void, ms: number) => {
       timers.push({ at: state.now + ms, run, id: nextTimer })
@@ -143,7 +180,7 @@ function database(records: unknown[] = []) {
   return { stores: { keyvaluestorage: store }, store }
 }
 
-const ids = (sent: PageMessage[]) => [...sent].map((message) => message.id)
+const ids = (sent: SiteMessage[]) => [...sent].map((message) => message.id)
 
 const typedData = ['0xabc', '{"domain":{}}']
 
@@ -213,7 +250,7 @@ test('the answer that stays in the record is the outcome', async () => {
   }
 })
 
-test('a record that goes away has no outcome', async () => {
+test('a record that goes away is closed, with no outcome', async () => {
   const { stores, store } = database()
   const { sent, settle, advance } = page(stores)
   await settle()
@@ -222,7 +259,49 @@ test('a record that goes away has no outcome', async () => {
   await advance(5_000)
   store.set(HISTORY, [])
   await advance(20_000)
-  assert.equal(sent.length, 1)
+  assert.deepEqual(sent.slice(1), [{ onay: 'closed', id: 'wc4', site: true }])
+})
+
+test('a record that goes away and comes back is not reported again', async () => {
+  const { stores, store } = database()
+  const { sent, settle, advance } = page(stores)
+  await settle()
+
+  const records = [record(21, 'personal_sign', ['0x00', '0xabc'])]
+  store.set(HISTORY, records)
+  await advance(5_000)
+  store.set(HISTORY, [])
+  await advance(5_000)
+  store.set(HISTORY, records)
+  await advance(20_000)
+  assert.deepEqual(
+    sent.filter((message) => message.onay === 'request').map((message) => message.id),
+    ['wc21'],
+  )
+})
+
+test('a request from before a reload can still get its outcome', async () => {
+  const { stores, store } = database([record(22, 'personal_sign', ['0x00', '0xabc'])])
+  const { sent, settle, advance } = page(stores)
+  await settle()
+  assert.deepEqual(sent, [])
+
+  store.set(HISTORY, [record(22, 'personal_sign', ['0x00', '0xabc'], { response: { result: '0xsigned' } })])
+  await advance(5_000)
+  assert.deepEqual(sent, [{ onay: 'settled', id: 'wc22', outcome: 'fulfilled', site: true }])
+})
+
+test('a request right after the first session is found without a click', async () => {
+  const { stores, store } = database()
+  store.set(SESSIONS, [])
+  const { sent, settle, advance } = page(stores)
+  await settle()
+
+  await advance(20_000)
+  store.set(SESSIONS, structuredClone(sessions))
+  store.set(HISTORY, [record(23, 'personal_sign', ['0x00', '0xabc'])])
+  await advance(5_000)
+  assert.deepEqual(ids(sent), ['wc23'])
 })
 
 test('a request that the site received as a wallet is not reported', async () => {
@@ -305,6 +384,17 @@ test('the script reads the history and the sessions only, and closes the databas
   assert.deepEqual(new Set(counts.read), new Set([HISTORY, SESSIONS]))
 })
 
+test('a database that the browser lists but that is gone is not created', async () => {
+  const { sent, counts, state, settle, advance, fire } = page()
+  state.listed = true
+  await settle()
+  await fire('pointerdown')
+  await advance(300)
+  assert.equal(counts.opened, 2)
+  assert.equal(counts.aborted, 2)
+  assert.deepEqual(sent, [])
+})
+
 test('a site without the database is not opened, and has no timer', async () => {
   const { sent, counts, timers, settle, advance, fire } = page()
   await settle()
@@ -331,11 +421,11 @@ test('a database without the object store, or without a session, gives nothing',
   ])
   const wallet = page({ keyvaluestorage: store })
   await wallet.settle()
-  assert.equal(wallet.timers.length, 0)
+  await wallet.advance(20_000)
   assert.deepEqual(wallet.sent, [])
 })
 
-test('a hidden tab does not look on the slow timer, and looks again when shown', async () => {
+test('a hidden tab does not look on the slow timer, and looks soon after it shows', async () => {
   const { stores, store } = database()
   const { sent, state, timers, settle, advance, fire } = page(stores)
   await settle()
@@ -347,7 +437,7 @@ test('a hidden tab does not look on the slow timer, and looks again when shown',
   store.set(HISTORY, [record(15, 'personal_sign', ['0x00', '0xabc'])])
   state.visibility = 'visible'
   await fire('visibilitychange')
-  await advance(5_000)
+  await advance(300)
   assert.equal(sent.length, 1)
 })
 
@@ -367,19 +457,53 @@ test('after an action the script looks often for a short time', async () => {
   assert.equal(counts.opened, 5)
 })
 
-test('a read that fails is tried again, and the first good read reports nothing old', async () => {
+test('a read that fails is tried again by the timer, and the first good read reports nothing old', async () => {
   const { stores, store } = database([record(16, 'personal_sign', ['0x00', '0xabc'])])
-  const { sent, state, settle, advance, fire, counts } = page(stores)
+  const { sent, state, settle, advance, counts } = page(stores)
   state.failReads = true
   await settle()
   assert.equal(counts.closed, counts.opened)
 
   state.failReads = false
-  await fire('pointerdown')
-  await advance(300)
+  await advance(5_000)
   assert.deepEqual(sent, [])
 
   store.set(HISTORY, [record(16, 'personal_sign', ['0x00', '0xabc']), record(17, 'personal_sign', ['0x01', '0xabc'])])
-  await advance(1_000)
+  await advance(5_000)
   assert.deepEqual(ids(sent), ['wc17'])
+})
+
+test('a look does not start while another look reads', async () => {
+  const { stores } = database()
+  const { counts, state, settle, advance, fire } = page(stores)
+  await settle()
+  assert.equal(counts.looks, 1)
+
+  let release = () => {}
+  state.hold = new Promise((resolve) => (release = resolve))
+  await advance(5_000)
+  assert.equal(counts.looks, 2)
+  await fire('pointerdown')
+  await advance(300)
+  assert.equal(counts.looks, 2)
+
+  release()
+  await settle()
+  await advance(1_000)
+  assert.equal(counts.looks, 3)
+})
+
+test('after a reload of the extension the script stops', async () => {
+  const { stores, store } = database()
+  const { counts, state, timers, settle, advance, fire } = page(stores)
+  await settle()
+
+  state.deaf = true
+  store.set(HISTORY, [record(18, 'personal_sign', ['0x00', '0xabc'])])
+  await advance(5_000)
+  const looks = counts.opened
+  await fire('pointerdown')
+  await advance(60_000)
+  assert.equal(counts.opened, looks)
+  assert.equal(timers.length, 0)
 })

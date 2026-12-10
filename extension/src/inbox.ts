@@ -61,3 +61,12 @@ export class Inbox {
     }
   }
 }
+
+// The key under which the IDs of a report are kept. A report of
+// walletconnect.ts (`site`) counts for the site, because each tab and
+// frame of a site reads the same request. Null if the report is not valid.
+export function reportKey(site: boolean, id: string, origin: string, document: string): string | null {
+  if (!site) return document
+  if (!/^https?:\/\/./.test(origin) || !/^wc[0-9]{1,20}$/.test(id)) return null
+  return `site:${origin}`
+}
