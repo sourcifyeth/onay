@@ -7,7 +7,6 @@ import { Link } from './link.ts'
 import { Pending } from './pending.ts'
 import type { ClientMessage, LinkStatus, Outcome, StatusAction, StatusUpdate } from './messages.ts'
 import { openStore } from './store.ts'
-import { Unreadable, UNREADABLE_MS } from './unreadable.ts'
 
 // Must match HOST_NAME in app/ipc/src/lib.rs.
 const HOST_NAME = 'dev.sourcify.onay'
@@ -39,8 +38,6 @@ const inbox = new Inbox()
 // The requests the wallet did not answer yet. They set the badge on the
 // icon and open the window that tells the user to check the app.
 const pending = new Pending()
-// A WalletConnect request that a page script saw and could not read.
-const unreadable = new Unreadable()
 // The window that tells the user about a request, or asks to open the app
 // or to pair.
 let promptWindow: number | null = null
@@ -71,7 +68,6 @@ function statusUpdate(status: LinkStatus): StatusUpdate {
     status,
     waiting: waiting.length,
     pending: { count: pending.count(), latest: latest ? { origin: latest.origin, method: latest.method } : null },
-    unreadable: unreadable.current(),
   }
 }
 
@@ -80,25 +76,21 @@ function badgeText(count: number): string {
   return count > 9 ? '9+' : String(count)
 }
 
-// The window opens when a new signing request arrives, when a request
-// could not be read, and when the user must do something: pair, or open
-// the app because a request waits for it. It closes when the wallet
-// answered and nothing else is needed. A
+// The window opens when a new signing request arrives, and when the user
+// must do something: pair, or open the app because a request waits for
+// it. It closes when the wallet answered and nothing else is needed. A
 // window the user closed stays closed until the next request.
 async function updatePrompt(status: LinkStatus) {
   const mustAct = status.state === 'pairing' || (status.state === 'unavailable' && waiting.length > 0)
-  const open = mustAct || pending.unshown() || unreadable.unshown()
-  const keep = mustAct || pending.count() > 0 || unreadable.current() !== null
+  const open = mustAct || pending.unshown()
+  const keep = mustAct || pending.count() > 0
   if (open && promptWindow === null) {
     // Reserve the slot first: two calls must not open two windows.
     promptWindow = chrome.windows.WINDOW_ID_NONE
     const created = await chrome.windows.create({ url: 'popup.html', type: 'popup', width: 420, height: 440 })
     promptWindow = created?.id ?? null
   }
-  if (promptWindow !== null) {
-    pending.markShown()
-    unreadable.markShown()
-  }
+  if (promptWindow !== null) pending.markShown()
   if (!keep && promptWindow !== null && promptWindow !== chrome.windows.WINDOW_ID_NONE) {
     const id = promptWindow
     promptWindow = null
@@ -111,7 +103,6 @@ async function updatePrompt(status: LinkStatus) {
 chrome.windows.onRemoved.addListener((id) => {
   if (id !== promptWindow) return
   promptWindow = null
-  unreadable.clear()
   if (link.status.state === 'unavailable') waiting.length = 0
 })
 
@@ -150,13 +141,16 @@ function parseChainId(value: unknown): number | null {
   return Number.isSafeInteger(chainId) && chainId > 0 ? chainId : null
 }
 
-// Messages from content.ts. A page can forge them, so check each field.
-// The origin comes from the browser, not from the page.
+// Messages from content.ts and walletconnect.ts. A page can forge them,
+// so check each field. The origin comes from the browser, not from the
+// page. Each tab and frame of a site reads the same WalletConnect request,
+// so these count once for the site.
 chrome.runtime.onMessage.addListener((raw: unknown, sender) => {
   if (typeof raw !== 'object' || raw === null) return
   const message = raw as Record<string, unknown>
   const origin = sender.origin ?? ''
-  const document = `${sender.tab?.id}:${sender.documentId ?? sender.frameId}`
+  const shared = message.site === true
+  const document = shared ? `site:${origin}` : `${sender.tab?.id}:${sender.documentId ?? sender.frameId}`
   if (typeof message.id !== 'string' || message.id.length > 32) return
   const id = `${document}:${message.id}`
 
@@ -176,13 +170,8 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender) => {
     deliver(request)
   } else if (message.onay === 'settled' && isOutcome(message.outcome)) {
     if (!inbox.known(document, message.id)) return
+    if (shared && !inbox.accept(document, `${message.id} settled`)) return
     deliver({ type: 'settled', id, outcome: message.outcome })
-  } else if (message.onay === 'unreadable') {
-    if (!inbox.accept(document, message.id)) return
-    unreadable.report(origin, Date.now())
-    onStatus(link.status)
-    // The notice goes away by itself.
-    setTimeout(() => onStatus(link.status), UNREADABLE_MS + 1000)
   }
 })
 

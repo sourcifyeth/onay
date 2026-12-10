@@ -14,8 +14,6 @@ const linkCard = document.querySelector<HTMLElement>('main')!
 const requestTitle = document.querySelector<HTMLElement>('#request-title')!
 const requestDetail = document.querySelector<HTMLElement>('#request-detail')!
 const open = document.querySelector<HTMLButtonElement>('#open')!
-const unreadable = document.querySelector<HTMLElement>('#unreadable')!
-const unreadableTitle = document.querySelector<HTMLElement>('#unreadable-title')!
 
 // What the site asked for, in plain words.
 function describeMethod(method: string): string {
@@ -66,7 +64,6 @@ let status: LinkStatus = { state: 'idle' }
 function show(update: StatusUpdate) {
   showPending(update.pending)
   showWaiting(update.waiting)
-  showUnreadable(update.unreadable)
   // A retry is not news. Keep the old text until the retry has a result.
   if (status.state === 'unavailable' && update.status.state === 'connecting') return
   status = update.status
@@ -77,7 +74,7 @@ function show(update: StatusUpdate) {
   code.textContent = status.state === 'pairing' ? status.code : ''
   // With a request on screen, the link card matters only when the link is
   // not ready: then the user must do something about it.
-  linkCard.hidden = (update.pending.latest !== null || update.unreadable !== null) && status.state === 'ready'
+  linkCard.hidden = update.pending.latest !== null && status.state === 'ready'
   // The app can be brought to the front only while it is connected.
   open.hidden = status.state !== 'ready'
 }
@@ -90,12 +87,6 @@ function showPending({ count, latest }: StatusUpdate['pending']) {
   requestDetail.textContent =
     (count > 1 ? `${count} requests are open. ` : '') +
     'Check the request in the Onay app before you confirm it in your wallet.'
-}
-
-// A WalletConnect request that the extension saw and could not read.
-function showUnreadable(site: StatusUpdate['unreadable']) {
-  unreadable.hidden = site === null
-  if (site) unreadableTitle.textContent = `${site.origin} sent a request through WalletConnect that Onay could not read`
 }
 
 function showWaiting(count: number) {

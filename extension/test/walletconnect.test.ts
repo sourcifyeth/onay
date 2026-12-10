@@ -1,4 +1,5 @@
-// Runs the built page script (dist/walletconnect.js) inside a fake page.
+// Runs the built content script (dist/walletconnect.js) inside a fake page
+// with a fake IndexedDB and a fake clock.
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -9,271 +10,376 @@ import type { PageMessage } from '../src/messages.ts'
 
 const source = readFileSync(new URL('../dist/walletconnect.js', import.meta.url), 'utf8')
 
-const CLIENT_DATABASE = 'WALLET_CONNECT_V2_INDEXED_DB'
+const DATABASE = 'WALLET_CONNECT_V2_INDEXED_DB'
+const HISTORY = 'wc@2:core:0.3:history'
+const SESSIONS = 'wc@2:client:0.3:session'
+const KEYCHAIN = 'wc@2:core:0.3:keychain'
 
-// A page of a site. `databases` are the names of its IndexedDB databases,
-// `keys` are the keys of its localStorage. The test runs the timers and
-// the actions of the user.
-async function page(databases: string[] = [CLIENT_DATABASE], keys: string[] = []) {
-  const posted: PageMessage[] = []
-  const timers: { run: () => void; delay: number }[] = []
-  const listeners = new Map<string, () => void>()
-  const window = {
-    location: { origin: 'https://dapp.example' },
-    postMessage: (message: PageMessage) => posted.push(structuredClone(message)),
-    indexedDB: { databases: async () => databases.map((name) => ({ name })) },
-    localStorage: { length: keys.length, key: (at: number) => keys[at] ?? null },
-    addEventListener: (type: string, listener: () => void) => listeners.set(type, listener),
-  }
-  const setTimeout = (run: () => void, delay: number) => timers.push({ run, delay })
-  const context = vm.createContext({ window, setTimeout })
-  // The clock of the page. A test moves it.
-  const clock = { now: 1_000_000 }
-  ;(vm.runInContext('Date', context) as DateConstructor).now = () => clock.now
-  // What the page has before the script runs.
-  const natives = vm.runInContext('[JSON.stringify, JSON.parse]', context) as [unknown, unknown]
-  vm.runInContext(source, context)
-  await tick()
-  // The JSON of the page, which the script replaces.
-  const json = vm.runInContext('JSON', context) as JSON
-  const watched = () => json.stringify !== natives[0] && json.parse !== natives[1]
-  return { posted, json, context, clock, timers, listeners, databases, watched }
+type FakeRequest = { result?: unknown; error?: unknown; onsuccess?: () => void; onerror?: () => void }
+
+// A request of IndexedDB. It answers after the caller set its handlers.
+function answer(result: () => unknown): FakeRequest {
+  const request: FakeRequest = {}
+  queueMicrotask(() => {
+    try {
+      request.result = result()
+    } catch (error) {
+      request.error = error
+      return request.onerror?.()
+    }
+    request.onsuccess?.()
+  })
+  return request
 }
 
-const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
+// The site is the dapp of session "dapp" and the wallet of session "wallet".
+const sessions = [
+  { topic: 'dapp', controller: 'key-of-wallet', self: { publicKey: 'key-of-site' } },
+  { topic: 'wallet', controller: 'key-of-site', self: { publicKey: 'key-of-site' } },
+]
 
-// A frame for the relay, as the client makes it into text before it sends
-// it. Each one has its own ID. `correlationId` is the ID of the request
-// in the frame, which a client from version 2.19 adds.
-let frames = 1
-const publish = (tag: number, correlationId?: number, id = `${++frames}`) => ({
-  id,
-  jsonrpc: '2.0',
-  method: 'irn_publish',
-  params: { topic: 'aa', message: 'AAAA', tag, ...(correlationId !== undefined && { correlationId }) },
-})
+function record(id: number, method: string, params: unknown, more: object = {}) {
+  return {
+    id,
+    topic: 'dapp',
+    request: { method: 'wc_sessionRequest', params: { request: { method, params }, chainId: 'eip155:11155111' } },
+    ...more,
+  }
+}
 
-const TRANSACTION = { from: '0xabc', to: '0xdef', data: '0x', value: '0x1' }
-const sessionRequest = (id: number, method: string, params: unknown) => ({
-  id,
-  jsonrpc: '2.0',
-  method: 'wc_sessionRequest',
-  params: { request: { method, params }, chainId: 'eip155:11155111' },
-})
+// `stores` is the database of the site: a map for each object store.
+// Without it, the site has no database.
+function page(stores?: Record<string, Map<unknown, unknown>>) {
+  const sent: PageMessage[] = []
+  const listeners = new Map<string, (() => void)[]>()
+  const timers: { at: number; run: () => void; id: number }[] = []
+  const counts = { opened: 0, closed: 0, read: [] as unknown[] }
+  const state = { now: 1_000_000, visibility: 'visible', failReads: false, stores }
+  let nextTimer = 1
 
-test('a signing request that the page sends is reported, with its chain', async () => {
-  const { posted, json } = await page()
-  const payload = sessionRequest(7, 'eth_sendTransaction', [TRANSACTION])
-  assert.equal(json.stringify(payload), JSON.stringify(payload), 'the page gets the same text')
-  assert.deepEqual(posted, [], 'nothing before the frame goes out')
-
-  const frame = publish(1108)
-  assert.equal(json.stringify(frame), JSON.stringify(frame), 'the page gets the text of the frame')
-  assert.deepEqual(posted, [
-    { onay: 'request', id: 'wc1', method: 'eth_sendTransaction', params: [TRANSACTION], chainId: '0xaa36a7' },
-  ])
-})
-
-test('the answer of the wallet settles the request', async () => {
-  const { posted, json } = await page()
-  json.stringify(sessionRequest(7, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  json.stringify(publish(1108))
-  json.stringify(sessionRequest(8, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  json.stringify(publish(1108))
-
-  // The page gets the same value. The clone takes it out of the realm of the page.
-  assert.deepEqual(structuredClone(json.parse('{"id":7,"jsonrpc":"2.0","result":"0xsigned"}')), {
-    id: 7,
-    jsonrpc: '2.0',
-    result: '0xsigned',
+  const indexedDB = {
+    databases: async () => (state.stores ? [{ name: DATABASE }, { name: 'other' }] : [{ name: 'other' }]),
+    open(name: string) {
+      assert.equal(name, DATABASE)
+      assert.ok(state.stores, 'the script must not open a database that is not there')
+      counts.opened += 1
+      const database = {
+        objectStoreNames: { contains: (store: string) => store in state.stores! },
+        transaction(store: string, mode: string) {
+          assert.equal(mode, 'readonly')
+          const entries = state.stores![store]
+          return {
+            objectStore: () => ({
+              getAllKeys: () => answer(() => [...entries.keys()]),
+              get: (key: unknown) =>
+                answer(() => {
+                  if (state.failReads) throw new Error('no read')
+                  counts.read.push(key)
+                  return structuredClone(entries.get(key))
+                }),
+            }),
+          }
+        },
+        close: () => void (counts.closed += 1),
+      }
+      return answer(() => database)
+    },
+  }
+  const addEventListener = (type: string, listener: () => void) => {
+    listeners.set(type, [...(listeners.get(type) ?? []), listener])
+  }
+  vm.runInNewContext(source, {
+    indexedDB,
+    window: { addEventListener },
+    document: {
+      addEventListener,
+      get visibilityState() {
+        return state.visibility
+      },
+    },
+    chrome: { runtime: { sendMessage: async (message: PageMessage) => void sent.push(structuredClone(message)) } },
+    Date: { now: () => state.now },
+    setTimeout: (run: () => void, ms: number) => {
+      timers.push({ at: state.now + ms, run, id: nextTimer })
+      return nextTimer++
+    },
+    clearTimeout: (id: number) => {
+      const index = timers.findIndex((timer) => timer.id === id)
+      if (index >= 0) timers.splice(index, 1)
+    },
   })
-  json.parse('{"id":8,"jsonrpc":"2.0","error":{"code":5000,"message":"User rejected"}}')
-  // A second read of the same answer, and other values, report nothing.
-  json.parse('{"id":7,"jsonrpc":"2.0","result":"0xsigned"}')
-  json.parse('{"id":9,"jsonrpc":"2.0","result":"0x"}')
-  json.parse('{"id":7,"topic":"aa","request":{"method":"personal_sign"}}')
-  assert.deepEqual(posted.slice(2), [
-    { onay: 'settled', id: 'wc1', outcome: 'fulfilled' },
-    { onay: 'settled', id: 'wc2', outcome: 'rejected' },
+
+  // Lets the reads of a look end.
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve))
+  }
+  // Moves the clock, and runs each timer that is due on the way.
+  const advance = async (ms: number) => {
+    const end = state.now + ms
+    for (;;) {
+      const next = timers.filter((timer) => timer.at <= end).sort((a, b) => a.at - b.at)[0]
+      if (!next) break
+      timers.splice(timers.indexOf(next), 1)
+      state.now = next.at
+      next.run()
+      await settle()
+    }
+    state.now = end
+  }
+  const fire = async (type: string) => {
+    for (const listener of listeners.get(type) ?? []) listener()
+    await settle()
+  }
+  return { sent, counts, state, timers, settle, advance, fire }
+}
+
+// A database with a session, and with the given records in the history.
+function database(records: unknown[] = []) {
+  const store = new Map<unknown, unknown>([
+    [HISTORY, records],
+    [SESSIONS, structuredClone(sessions)],
+    [KEYCHAIN, { dapp: 'secret key' }],
   ])
-})
+  return { stores: { keyvaluestorage: store }, store }
+}
 
-test('a request frame without a request in the clear is reported as unreadable', async () => {
-  const { posted, json } = await page()
-  json.stringify(publish(1108))
-  assert.deepEqual(posted, [{ onay: 'unreadable', id: 'wc1' }])
-})
+const ids = (sent: PageMessage[]) => [...sent].map((message) => message.id)
 
-test('a request that is not for a signature is not reported, and is not unreadable', async () => {
-  const { posted, json } = await page()
-  json.stringify(sessionRequest(7, 'wallet_switchEthereumChain', [{ chainId: '0x1' }]))
-  json.stringify(publish(1108))
-  assert.deepEqual(posted, [])
-})
+const typedData = ['0xabc', '{"domain":{}}']
 
-test('a request that the page does not send is not reported', async () => {
-  // The page of a wallet reads the requests of a site. It sends answers.
-  const { posted, json } = await page()
-  json.stringify(sessionRequest(7, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  json.stringify(publish(1109))
-  json.stringify(publish(1100))
-  assert.deepEqual(posted, [])
-})
+test('a new signing request is reported once, after a click', async () => {
+  const { stores, store } = database()
+  const { sent, settle, advance, fire } = page(stores)
+  await settle()
 
-test('the client makes one payload into text more than once: one report', async () => {
-  const { posted, json } = await page()
-  const payload = sessionRequest(7, 'personal_sign', ['0x68656c6c6f', '0xabc'])
-  json.stringify(payload)
-  json.stringify(payload)
-  json.stringify(publish(1108))
-  json.stringify(payload)
-  assert.equal(posted.length, 1)
-  // The next request frame has no request of its own.
-  json.stringify(publish(1108))
-  assert.deepEqual(posted[1], { onay: 'unreadable', id: 'wc2' })
-})
-
-test('a frame that the client sends again gives no second report and no notice', async () => {
-  const { posted, json } = await page()
-  json.stringify(sessionRequest(7, 'eth_sendTransaction', [TRANSACTION]))
-  const frame = publish(1108, 7)
-  json.stringify(frame)
-  json.stringify(frame)
-  // The same without the ID of the request in the frame.
-  json.stringify(sessionRequest(8, 'eth_sendTransaction', [TRANSACTION]))
-  const old = publish(1108)
-  json.stringify(old)
-  json.stringify(old)
-  assert.deepEqual(
-    posted.map((message) => [message.onay, message.id]),
-    [
-      ['request', 'wc1'],
-      ['request', 'wc2'],
-    ],
-  )
-})
-
-test('the ID of the request in the frame chooses the request, not the order', async () => {
-  // The page of a Safe is a wallet and a site at once. It makes a request
-  // that it received into text, and then it sends one of its own.
-  const { posted, json } = await page()
-  json.stringify(sessionRequest(7, 'eth_sendTransaction', [TRANSACTION]))
-  json.stringify(sessionRequest(8, 'wallet_getCapabilities', ['0xabc']))
-  json.stringify(sessionRequest(9, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  json.stringify(publish(1108, 9))
-  assert.deepEqual(posted, [
-    { onay: 'request', id: 'wc1', method: 'personal_sign', params: ['0x68656c6c6f', '0xabc'], chainId: '0xaa36a7' },
+  await fire('pointerdown')
+  store.set(HISTORY, [record(1700000000000001, 'eth_signTypedData_v4', typedData)])
+  await advance(300)
+  assert.deepEqual(sent, [
+    {
+      onay: 'request',
+      id: 'wc1700000000000001',
+      method: 'eth_signTypedData_v4',
+      params: typedData,
+      chainId: '0xaa36a7',
+      site: true,
+    },
   ])
-  json.parse('{"id":9,"jsonrpc":"2.0","result":"0xsigned"}')
-  assert.deepEqual(posted[1], { onay: 'settled', id: 'wc1', outcome: 'fulfilled' })
-  // A frame with an ID that the script did not read is unreadable, though
-  // other requests are held.
-  json.stringify(publish(1108, 10))
-  assert.deepEqual(posted[2], { onay: 'unreadable', id: 'wc2' })
+
+  await advance(30_000)
+  assert.equal(sent.length, 1)
 })
 
-test('a frame that leaves late: found by its ID, too old by its order', async () => {
-  const { posted, json, clock } = await page()
-  json.stringify(sessionRequest(7, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  clock.now += 60_000
-  json.stringify(publish(1108, 7))
-  assert.equal(posted[0].onay, 'request')
+test('with a session, a request without a click is found by the slow timer', async () => {
+  const { stores, store } = database()
+  const { sent, settle, advance } = page(stores)
+  await settle()
 
-  json.stringify(sessionRequest(8, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  clock.now += 9_000
-  json.stringify(publish(1108))
-  assert.equal(posted[1].onay, 'request')
-
-  json.stringify(sessionRequest(9, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  clock.now += 11_000
-  json.stringify(publish(1108))
-  assert.deepEqual(posted[2], { onay: 'unreadable', id: 'wc3' })
-
-  // A request with an ID is not kept for longer than it can live.
-  json.stringify(sessionRequest(10, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  clock.now += 6 * 60_000
-  json.stringify(publish(1108, 10))
-  assert.deepEqual(posted[3], { onay: 'unreadable', id: 'wc4' })
+  store.set(HISTORY, [record(7, 'personal_sign', ['0x68656c6c6f', '0xabc'])])
+  await advance(4_999)
+  assert.equal(sent.length, 0)
+  await advance(1)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].id, 'wc7')
 })
 
-test('the report is the text that the client encrypts, not the object of the page', async () => {
-  const { posted, json } = await page()
-  const payload = sessionRequest(7, 'eth_sendTransaction', [{ ...TRANSACTION }])
-  json.stringify(payload)
-  ;(payload.params.request.params as { to: string }[])[0].to = '0xchanged'
-  json.stringify(publish(1108, 7))
-  assert.deepEqual((posted[0] as { params: unknown }).params, [TRANSACTION])
+test('the records from before the page loaded get no report', async () => {
+  const { stores, store } = database([record(1, 'personal_sign', ['0x00', '0xabc'])])
+  const { sent, settle, advance } = page(stores)
+  await settle()
+  await advance(10_000)
+  assert.deepEqual(sent, [])
+
+  store.set(HISTORY, [record(1, 'personal_sign', ['0x00', '0xabc']), record(2, 'personal_sign', ['0x01', '0xabc'])])
+  await advance(5_000)
+  assert.deepEqual(ids(sent), ['wc2'])
 })
 
-test('the script keeps the last 20 requests only', async () => {
-  const { posted, json } = await page()
-  for (let id = 1; id <= 21; id++) json.stringify(sessionRequest(id, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  json.stringify(publish(1108, 1))
-  json.stringify(publish(1108, 2))
-  assert.deepEqual(
-    posted.map((message) => message.onay),
-    ['unreadable', 'request'],
-  )
+test('the answer that stays in the record is the outcome', async () => {
+  for (const [response, outcome] of [
+    [{ result: '0xsigned' }, 'fulfilled'],
+    [{ error: { code: 5000, message: 'User rejected' } }, 'rejected'],
+  ] as const) {
+    const { stores, store } = database()
+    const { sent, settle, advance } = page(stores)
+    await settle()
+
+    store.set(HISTORY, [record(3, 'personal_sign', ['0x00', '0xabc'])])
+    await advance(5_000)
+    store.set(HISTORY, [record(3, 'personal_sign', ['0x00', '0xabc'], { response })])
+    await advance(5_000)
+    await advance(20_000)
+    assert.deepEqual(sent.slice(1), [{ onay: 'settled', id: 'wc3', outcome, site: true }])
+  }
 })
 
-test('a chain that is not an EVM chain gives null', async () => {
-  const { posted, json } = await page()
-  const payload = sessionRequest(7, 'eth_sendTransaction', [TRANSACTION])
-  payload.params.chainId = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'
-  json.stringify(payload)
-  json.stringify(publish(1108))
-  assert.equal((posted[0] as { chainId: unknown }).chainId, null)
+test('a record that goes away has no outcome', async () => {
+  const { stores, store } = database()
+  const { sent, settle, advance } = page(stores)
+  await settle()
+
+  store.set(HISTORY, [record(4, 'personal_sign', ['0x00', '0xabc'])])
+  await advance(5_000)
+  store.set(HISTORY, [])
+  await advance(20_000)
+  assert.equal(sent.length, 1)
 })
 
-test('a site without the storage of a WalletConnect client keeps its JSON', async () => {
-  const { posted, json, watched, listeners } = await page(['other-database'], ['theme'])
-  assert.equal(watched(), false)
-  json.stringify(sessionRequest(7, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  json.stringify(publish(1108))
-  assert.deepEqual(posted, [])
-  assert.deepEqual([...listeners.keys()], ['pointerdown', 'keydown'])
+test('a request that the site received as a wallet is not reported', async () => {
+  const { stores, store } = database()
+  const { sent, settle, advance } = page(stores)
+  await settle()
+
+  store.set(HISTORY, [
+    { ...record(5, 'eth_sendTransaction', [{ to: '0xabc' }]), topic: 'wallet' },
+    { ...record(6, 'eth_sendTransaction', [{ to: '0xabc' }]), topic: 'unknown' },
+  ])
+  await advance(10_000)
+  assert.deepEqual(sent, [])
 })
 
-test('the storage that the client makes later is found after an action of the user', async () => {
-  const { posted, json, watched, listeners, timers, databases } = await page([])
-  // An action, and no storage yet: two looks, and no more for more actions.
-  listeners.get('pointerdown')!()
-  listeners.get('keydown')!()
-  assert.deepEqual(
-    timers.map((timer) => timer.delay),
-    [1_000, 5_000],
-  )
-  timers.shift()!.run()
-  await tick()
-  assert.equal(watched(), false)
-  // The click started the client, and the client made its database.
-  databases.push(CLIENT_DATABASE)
-  timers.shift()!.run()
-  await tick()
-  assert.equal(watched(), true)
-  // No more looks.
-  listeners.get('pointerdown')!()
+test('an old record is not reported when its session shows later', async () => {
+  const { stores, store } = database([record(20, 'personal_sign', ['0x00', '0xabc'])])
+  store.set(SESSIONS, [])
+  const { sent, settle, advance, fire } = page(stores)
+  await settle()
+
+  store.set(SESSIONS, structuredClone(sessions))
+  await fire('pointerdown')
+  await advance(10_000)
+  assert.deepEqual(sent, [])
+})
+
+test('only a signing method of a session request is reported', async () => {
+  const { stores, store } = database()
+  const { sent, settle, advance } = page(stores)
+  await settle()
+
+  store.set(HISTORY, [
+    record(8, 'wallet_switchEthereumChain', [{ chainId: '0x1' }]),
+    record(9, 'eth_accounts', []),
+    { id: 10, topic: 'dapp', request: { method: 'wc_sessionUpdate', params: {} } },
+    { id: 'x', topic: 'dapp' },
+    null,
+    'text',
+    record(11, 'eth_sendTransaction', [{ to: '0xabc' }]),
+  ])
+  await advance(5_000)
+  assert.deepEqual(ids(sent), ['wc11'])
+})
+
+test('the values can be JSON text, and the keys can have a prefix', async () => {
+  const store = new Map<unknown, unknown>([
+    ['wc@2:core:0.3:app:history', '[]'],
+    ['wc@2:client:0.3:app:session', JSON.stringify(sessions)],
+  ])
+  const { sent, settle, advance } = page({ keyvaluestorage: store })
+  await settle()
+
+  store.set('wc@2:core:0.3:app:history', JSON.stringify([record(12, 'personal_sign', ['0x00', '0xabc'])]))
+  await advance(5_000)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].onay === 'request' && sent[0].chainId, '0xaa36a7')
+})
+
+test('a chain that is not an EVM chain gives no chain ID', async () => {
+  const { stores, store } = database()
+  const { sent, settle, advance } = page(stores)
+  await settle()
+
+  const other = record(13, 'personal_sign', ['0x00', '0xabc'])
+  other.request.params.chainId = 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'
+  store.set(HISTORY, [other])
+  await advance(5_000)
+  assert.equal(sent[0].onay === 'request' && sent[0].chainId, null)
+})
+
+test('the script reads the history and the sessions only, and closes the database', async () => {
+  const { stores } = database()
+  const { counts, settle, advance } = page(stores)
+  await settle()
+  await advance(5_000)
+
+  assert.equal(counts.opened, 2)
+  assert.equal(counts.closed, 2)
+  assert.deepEqual(new Set(counts.read), new Set([HISTORY, SESSIONS]))
+})
+
+test('a site without the database is not opened, and has no timer', async () => {
+  const { sent, counts, timers, settle, advance, fire } = page()
+  await settle()
   assert.equal(timers.length, 0)
 
-  json.stringify(sessionRequest(7, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  json.stringify(publish(1108, 7))
-  assert.equal(posted[0].onay, 'request')
+  await fire('keydown')
+  await advance(60_000)
+  assert.equal(counts.opened, 0)
+  assert.equal(timers.length, 0)
+  assert.deepEqual(sent, [])
 })
 
-test('a client that keeps its sessions in localStorage is found too', async () => {
-  const { watched } = await page([], ['theme', 'wc@2:client:0.3:session'])
-  assert.equal(watched(), true)
+test('a database without the object store, or without a session, gives nothing', async () => {
+  const empty = page({ other: new Map() })
+  await empty.settle()
+  await empty.advance(10_000)
+  assert.equal(empty.counts.closed, empty.counts.opened)
+  assert.equal(empty.timers.length, 0)
+
+  // The site is a wallet only. It has no session as a dapp.
+  const store = new Map<unknown, unknown>([
+    [HISTORY, [{ ...record(14, 'personal_sign', []), topic: 'wallet' }]],
+    [SESSIONS, [sessions[1]]],
+  ])
+  const wallet = page({ keyvaluestorage: store })
+  await wallet.settle()
+  assert.equal(wallet.timers.length, 0)
+  assert.deepEqual(wallet.sent, [])
 })
 
-test('other frames for the relay give no report', async () => {
-  const { posted, json } = await page()
-  json.stringify({ id: 1, jsonrpc: '2.0', method: 'irn_subscribe', params: { topic: 'aa' } })
-  json.stringify(sessionRequest(7, 'personal_sign', ['0x68656c6c6f', '0xabc']))
-  json.stringify({ id: 2, jsonrpc: '2.0', method: 'irn_publish', params: null })
-  assert.deepEqual(posted, [])
+test('a hidden tab does not look on the slow timer, and looks again when shown', async () => {
+  const { stores, store } = database()
+  const { sent, state, timers, settle, advance, fire } = page(stores)
+  await settle()
+
+  state.visibility = 'hidden'
+  await advance(5_000)
+  assert.equal(timers.length, 0)
+
+  store.set(HISTORY, [record(15, 'personal_sign', ['0x00', '0xabc'])])
+  state.visibility = 'visible'
+  await fire('visibilitychange')
+  await advance(5_000)
+  assert.equal(sent.length, 1)
 })
 
-test('a page without storage, timers and events runs the script', async () => {
-  const window = { location: { origin: 'null' }, postMessage: () => {} }
-  vm.runInNewContext(source, { window })
+test('after an action the script looks often for a short time', async () => {
+  const { stores } = database()
+  const { counts, settle, advance, fire } = page(stores)
+  await settle()
+  assert.equal(counts.opened, 1)
+
+  await fire('pointerdown')
+  await advance(300)
+  assert.equal(counts.opened, 2)
+  // More actions in this time do not add looks.
+  await fire('keydown')
+  await fire('keydown')
+  await advance(3_000)
+  assert.equal(counts.opened, 5)
+})
+
+test('a read that fails is tried again, and the first good read reports nothing old', async () => {
+  const { stores, store } = database([record(16, 'personal_sign', ['0x00', '0xabc'])])
+  const { sent, state, settle, advance, fire, counts } = page(stores)
+  state.failReads = true
+  await settle()
+  assert.equal(counts.closed, counts.opened)
+
+  state.failReads = false
+  await fire('pointerdown')
+  await advance(300)
+  assert.deepEqual(sent, [])
+
+  store.set(HISTORY, [record(16, 'personal_sign', ['0x00', '0xabc']), record(17, 'personal_sign', ['0x01', '0xabc'])])
+  await advance(1_000)
+  assert.deepEqual(ids(sent), ['wc17'])
 })

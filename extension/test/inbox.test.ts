@@ -49,3 +49,15 @@ test('the oldest documents go when the limit is reached', () => {
   assert.equal(one.known('only', '3'), true)
   assert.equal(one.accept('only', '1'), true)
 })
+
+test('the documents of one site share a key, so a request and its outcome count once', () => {
+  // background.ts uses one key for each site with WalletConnect.
+  const inbox = new Inbox()
+  const site = 'site:https://dapp.example'
+  assert.equal(inbox.accept(site, 'wc1'), true)
+  assert.equal(inbox.accept(site, 'wc1'), false)
+  assert.equal(inbox.known(site, 'wc1'), true)
+  assert.equal(inbox.accept(site, 'wc1 settled'), true)
+  assert.equal(inbox.accept(site, 'wc1 settled'), false)
+  assert.equal(inbox.known('site:https://other.example', 'wc1'), false)
+})

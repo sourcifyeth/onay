@@ -1,29 +1,29 @@
-// Page script for WalletConnect. A site that uses WalletConnect has no
+// Content script for WalletConnect. A site that uses WalletConnect has no
 // wallet provider in the page: its own code encrypts each request and
-// sends it to a relay server, and the wallet reads it from there. This
-// script reports a copy of each signing request that the page sends this
-// way. It reads no key and decrypts nothing.
+// sends it to a relay server, and the wallet reads it from there. So
+// inpage.ts sees nothing.
 //
-// The WalletConnect client turns a request into text with JSON.stringify
-// before it encrypts it. It sends the encrypted text to the relay in a
-// frame that names its kind with a tag, and it turns this frame into text
-// with JSON.stringify too. So the script watches both there: the request
-// in the clear, and the frame that proves that the page sent it. It does
-// not touch the WebSocket of the page. On a site without the storage of a
-// WalletConnect client it replaces nothing.
-// A client from version 2.19 also puts the ID of the request into the
-// frame, and the script matches the two by this ID. For an older client
-// it matches them by their order. A request frame without a request in
-// the clear gets the `unreadable` report, so that the user knows that
-// Onay missed a request.
+// The WalletConnect client keeps each request that it sends in the
+// IndexedDB of the site, in the clear, until the wallet answers. This
+// script reads these records and reports the signing requests to the
+// service worker, as content.ts does for inpage.ts. IndexedDB has no
+// change event, so the script looks after an action of the user, and
+// then on a timer while the site has a session.
 //
-// The page can see and change everything here. Nothing in this file is a
-// security boundary. It is a plain script, not a module: no imports, no
-// exports, and no dependencies.
+// It runs in the isolated world. It replaces no function of the page, it
+// writes nothing, and it does not read the keys of the session. It is a
+// plain script, not a module: no imports, no exports.
 ;(() => {
   type PageMessage = import('./messages.ts').PageMessage
-  // A session request that the page made into text and did not send yet.
-  type Held = { payload: number; method: unknown; params: unknown; chain: unknown; at: number }
+  type Stored = { records: unknown[]; sessions: unknown[] }
+  // A record of the history of the client, as far as the script reads it.
+  type StoredRecord = {
+    id?: unknown
+    topic?: unknown
+    request?: { method?: unknown; params?: { request?: { method?: unknown; params?: unknown }; chainId?: unknown } }
+    response?: unknown
+  }
+  type StoredSession = { topic?: unknown; controller?: unknown; self?: { publicKey?: unknown } }
 
   // Must match the lists in inpage.ts, background.ts and app/src/paste.ts.
   const SIGNING_METHODS = new Set([
@@ -36,48 +36,74 @@
     'personal_sign',
     'eth_sign',
   ])
-  // The tag of a frame with a session request, from the WalletConnect
-  // specification of the Sign API.
-  const SESSION_REQUEST_TAG = 1108
-  // Where the WalletConnect client keeps its sessions: a database, or
-  // keys in localStorage for a client with other settings.
-  const CLIENT_DATABASE = 'WALLET_CONNECT_V2_INDEXED_DB'
-  const CLIENT_KEY = 'wc@2:'
-  // When to look for the storage after an action of the user.
-  const CHECK_AFTER_MS = [1_000, 5_000]
-  // A client that puts no request ID into its frames sends a request at
-  // once. An older held request was not sent.
-  const HELD_MS = 10_000
-  // A request expires after 5 minutes. The page of a wallet also makes
-  // the requests that it receives into text, and it never sends them.
-  const HELD_WITH_ID_MS = 5 * 60_000
-  const MAX_HELD = 20
-  const MAX_OPEN = 50
-  const MAX_FRAMES = 50
+  // The names that @walletconnect/keyvaluestorage and the client use. A
+  // site can put its own prefix into the keys.
+  const DATABASE = 'WALLET_CONNECT_V2_INDEXED_DB'
+  const STORE = 'keyvaluestorage'
+  const HISTORY = /^wc@2:core:.*history$/
+  const SESSIONS = /^wc@2:client:.*session$/
+  // The first look after an action of the user, and how long the script
+  // then looks often.
+  const FIRST_MS = 300
+  const ACTION_MS = 5_000
+  // Between two looks: after an action, and with a session only.
+  const FAST_MS = 1_000
+  const SLOW_MS = 5_000
 
-  // Taken now, before a page script can replace them.
-  const post = window.postMessage.bind(window)
-  const targetOrigin = window.location.origin === 'null' ? '*' : window.location.origin
-  const stringify = JSON.stringify
-  const parse = JSON.parse
-  const now = Date.now
-  const later = (run: () => void, delay: number) => void setTimeout(run, delay)
-
-  const held: Held[] = []
-  // The IDs of the last request frames. The client sends a frame again
-  // if the relay does not confirm it.
-  const frames: string[] = []
-  // The reported requests that the wallet did not answer yet: the ID of
-  // the WalletConnect payload, and the ID of the report.
+  // The records of the last look, and the reported ones that have no
+  // answer yet: the ID of the record, and the ID of the report.
+  let seen = new Set<number>()
   const open = new Map<number, string>()
-  let count = 0
-  let watching = false
+  // The records of the first look are from before. They get no report.
+  let first = true
+  // True if the site has a session in which it is the site, not the wallet.
+  let active = false
+  let fastUntil = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let looking = false
 
-  function tell(message: PageMessage) {
+  function done<T>(request: IDBRequest<T>): Promise<T> {
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error ?? new Error('the read failed'))
+    })
+  }
+
+  // The client stores a list as it is, or as JSON text.
+  function listOf(value: unknown): unknown[] {
     try {
-      post(message, targetOrigin)
+      const list: unknown = typeof value === 'string' ? JSON.parse(value) : value
+      return Array.isArray(list) ? list : []
     } catch {
-      // A failure here must never reach the page.
+      return []
+    }
+  }
+
+  // The history and the sessions of the client. Null if the site has no
+  // database of a client.
+  async function read(): Promise<Stored | null> {
+    // To open a database that is not there creates it. So look first.
+    const databases = await indexedDB.databases()
+    if (!databases.some((database) => database.name === DATABASE)) return null
+    const opening = indexedDB.open(DATABASE)
+    // The database went away after the look. Do not create it.
+    opening.onupgradeneeded = () => opening.transaction?.abort()
+    const database = await done(opening)
+    try {
+      if (!database.objectStoreNames.contains(STORE)) return null
+      const store = database.transaction(STORE, 'readonly').objectStore(STORE)
+      const stored: Stored = { records: [], sessions: [] }
+      const reads: Promise<void>[] = []
+      for (const key of await done(store.getAllKeys())) {
+        if (typeof key !== 'string') continue
+        const into = HISTORY.test(key) ? stored.records : SESSIONS.test(key) ? stored.sessions : null
+        if (into) reads.push(done(store.get(key)).then((value) => void into.push(...listOf(value))))
+      }
+      await Promise.all(reads)
+      return stored
+    } finally {
+      // An open database blocks an upgrade by the client.
+      database.close()
     }
   }
 
@@ -88,146 +114,95 @@
     return id ? `0x${Number(id[1]).toString(16)}` : null
   }
 
-  // The page made a value into text. A frame for the relay with a session
-  // request means that the page sends one. A session request is kept
-  // until its frame goes out. The kept copy comes from the text, which is
-  // what the client encrypts.
-  function onText(value: unknown, text: unknown) {
-    if (typeof value !== 'object' || value === null || typeof text !== 'string') return
-    const {
-      method,
-      id,
-      params: frame,
-    } = value as {
-      method?: unknown
-      id?: unknown
-      params?: { tag?: unknown; correlationId?: unknown } | null
+  // What changed since the last look: a new signing request that the site
+  // sent, and the answer to a reported one if the record still has it.
+  function changes(stored: Stored | null): PageMessage[] {
+    const messages: PageMessage[] = []
+    // The wallet is the controller of a session. The page of a wallet
+    // keeps the requests that it received in the same history.
+    const topics = new Set<unknown>()
+    for (const session of (stored?.sessions ?? []) as (StoredSession | null)[]) {
+      if (typeof session?.topic !== 'string' || typeof session.controller !== 'string') continue
+      if (session.controller !== session.self?.publicKey) topics.add(session.topic)
     }
-    if (method === 'irn_publish') {
-      if (frame?.tag === SESSION_REQUEST_TAG) onRequestFrame(id, frame.correlationId)
-      return
-    }
-    if (method !== 'wc_sessionRequest' || typeof id !== 'number') return
-    // The client makes the same payload into text more than once.
-    if (open.has(id) || held.some((entry) => entry.payload === id)) return
-    const { params } = parse(text) as { params?: { request?: unknown; chainId?: unknown } | null }
-    const call = (params?.request ?? {}) as { method?: unknown; params?: unknown }
-    held.push({ payload: id, method: call.method, params: call.params ?? null, chain: params?.chainId, at: now() })
-    if (held.length > MAX_HELD) held.shift()
-  }
-
-  // The held request of a frame. With the ID of the request in the frame,
-  // it is the request with this ID. Without it, it is the oldest request
-  // that is not too old.
-  function take(correlation: unknown): Held | undefined {
-    if (typeof correlation === 'number') {
-      const at = held.findIndex((entry) => entry.payload === correlation && now() - entry.at <= HELD_WITH_ID_MS)
-      return at === -1 ? undefined : held.splice(at, 1)[0]
-    }
-    while (held.length > 0 && now() - held[0].at > HELD_MS) held.shift()
-    return held.shift()
-  }
-
-  // The page sent a frame with a session request to the relay.
-  function onRequestFrame(frame: unknown, correlation: unknown) {
-    const key = typeof frame === 'string' || typeof frame === 'number' ? String(frame) : null
-    if (key !== null) {
-      if (frames.includes(key)) return
-      frames.push(key)
-      if (frames.length > MAX_FRAMES) frames.shift()
-    }
-    // The frame of a request that has its report.
-    if (typeof correlation === 'number' && open.has(correlation)) return
-    const sent = take(correlation)
-    if (!sent) return tell({ onay: 'unreadable', id: `wc${++count}` })
-    if (typeof sent.method !== 'string' || !SIGNING_METHODS.has(sent.method)) return
-    const id = `wc${++count}`
-    tell({ onay: 'request', id, method: sent.method, params: sent.params, chainId: chainId(sent.chain) })
-    open.set(sent.payload, id)
-    if (open.size > MAX_OPEN) open.delete(open.keys().next().value!)
-  }
-
-  // The page read a value from text. The answer of the wallet has the ID
-  // of its request, and a result or an error.
-  function onValue(value: unknown) {
-    if (typeof value !== 'object' || value === null) return
-    const answer = value as { id?: unknown; result?: unknown; error?: unknown }
-    if (typeof answer.id !== 'number' || (answer.result === undefined && answer.error === undefined)) return
-    const id = open.get(answer.id)
-    if (id === undefined) return
-    open.delete(answer.id)
-    tell({ onay: 'settled', id, outcome: answer.error === undefined ? 'fulfilled' : 'rejected' })
-  }
-
-  // Replaces JSON.stringify and JSON.parse, only on a site that has the
-  // storage of a WalletConnect client. The page gets the result of the original in each case.
-  function watch() {
-    if (watching) return
-    watching = true
-    JSON.stringify = function (this: unknown, ...args: unknown[]) {
-      const text = Reflect.apply(stringify, this, args)
-      try {
-        onText(args[0], text)
-      } catch {
-        // A failure here must never reach the page.
+    active = topics.size > 0
+    const present = new Set<number>()
+    for (const record of (stored?.records ?? []) as (StoredRecord | null)[]) {
+      if (typeof record?.id !== 'number' || record.request?.method !== 'wc_sessionRequest') continue
+      present.add(record.id)
+      // A record is new one time only, also if its session shows later.
+      if (!seen.has(record.id) && !first && topics.has(record.topic)) {
+        const call = record.request.params?.request
+        if (typeof call?.method === 'string' && SIGNING_METHODS.has(call.method)) {
+          const id = `wc${record.id}`
+          open.set(record.id, id)
+          messages.push({
+            onay: 'request',
+            id,
+            method: call.method,
+            params: call.params ?? null,
+            chainId: chainId(record.request.params?.chainId),
+            site: true,
+          })
+        }
       }
-      return text
-    } as typeof JSON.stringify
-    JSON.parse = function (this: unknown, ...args: unknown[]) {
-      const value = Reflect.apply(parse, this, args)
-      try {
-        if (open.size > 0) onValue(value)
-      } catch {
-        // A failure here must never reach the page.
-      }
-      return value
-    } as typeof JSON.parse
+      const id = open.get(record.id)
+      const answer = record.response as { error?: unknown } | null | undefined
+      if (id === undefined || answer === undefined || answer === null) continue
+      open.delete(record.id)
+      messages.push({ onay: 'settled', id, outcome: answer.error === undefined ? 'fulfilled' : 'rejected', site: true })
+    }
+    // The client deletes a record after the answer, in most cases before
+    // a look can read the answer. Then the outcome is not known.
+    for (const record of open.keys()) {
+      if (!present.has(record)) open.delete(record)
+    }
+    seen = present
+    first = false
+    return messages
   }
 
-  // True if the site has the storage of a WalletConnect client. To read
-  // it changes nothing that the page can see.
-  async function hasClient(): Promise<boolean> {
+  function tell(message: PageMessage) {
     try {
-      const storage = (window as { localStorage?: Storage }).localStorage
-      for (let at = 0; storage && at < storage.length; at++) {
-        if (storage.key(at)?.startsWith(CLIENT_KEY)) return true
-      }
+      // The service worker checks the content.
+      chrome.runtime.sendMessage(message).catch(() => {})
     } catch {
-      // A page without storage.
+      // The extension was reloaded. This page needs a reload too.
     }
+  }
+
+  async function look() {
+    timer = undefined
+    if (looking) return
+    looking = true
     try {
-      const list = await (window as { indexedDB?: IDBFactory }).indexedDB?.databases?.()
-      return list?.some((database) => database.name === CLIENT_DATABASE) ?? false
+      for (const message of changes(await read())) tell(message)
     } catch {
-      return false
+      // A read that failed says nothing. The next look tries again.
+    } finally {
+      looking = false
     }
+    plan()
   }
 
-  let checks = 0
-  function check() {
-    checks--
-    if (watching) return
-    void hasClient().then((found) => {
-      if (found) watch()
-    })
+  // Sets the next look, if the script has a reason for one.
+  function plan() {
+    if (timer !== undefined) return
+    if (Date.now() < fastUntil) timer = setTimeout(look, FAST_MS)
+    else if (active && document.visibilityState === 'visible') timer = setTimeout(look, SLOW_MS)
   }
 
-  // The client makes its storage when the page starts it, which can be
-  // the click on a connect button. So look after each action of the user,
-  // until the storage is there.
+  // A request follows a click or a key in most cases.
   function onAction() {
-    if (watching || checks > 0) return
-    checks = CHECK_AFTER_MS.length
-    for (const delay of CHECK_AFTER_MS) later(check, delay)
+    const recent = Date.now() < fastUntil
+    fastUntil = Date.now() + ACTION_MS
+    if (recent) return plan()
+    if (timer !== undefined) clearTimeout(timer)
+    timer = setTimeout(look, FIRST_MS)
   }
 
-  try {
-    checks = 1
-    check()
-    const listen = (window as { addEventListener?: Window['addEventListener'] }).addEventListener?.bind(window)
-    listen?.('pointerdown', onAction, { capture: true, passive: true })
-    listen?.('keydown', onAction, { capture: true, passive: true })
-  } catch {
-    // A failure here must never reach the page.
-  }
+  window.addEventListener('pointerdown', onAction, { capture: true, passive: true })
+  window.addEventListener('keydown', onAction, { capture: true, passive: true })
+  document.addEventListener('visibilitychange', plan)
+  void look()
 })()
