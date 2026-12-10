@@ -74,7 +74,6 @@ export function OnayEye({ size, sad = false }: { size: number; sad?: boolean }) 
   const look = useLook(svg, IN_EYE)
   const move = (reach: number): CSSProperties => ({
     transform: `translate(${look.x * reach}px, ${look.y * reach}px)`,
-    transition: 'transform 90ms ease-out',
   })
   return (
     <svg ref={svg} width={size} height={size} viewBox="56 51 188 188" aria-hidden className="shrink-0">
@@ -106,7 +105,6 @@ export function OnayLogo({
   const look = useLook(svg, IN_LOGO, !still)
   const move = (reach: number): CSSProperties => ({
     transform: `translate(${look.x * reach}px, ${look.y * reach}px)`,
-    transition: 'transform 90ms ease-out',
   })
   return (
     <svg
