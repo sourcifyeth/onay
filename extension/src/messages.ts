@@ -6,8 +6,9 @@
 // From inpage.ts and walletconnect.ts, by window.postMessage. The page can
 // forge these, so the service worker checks each field. `id` is a counter
 // per page and script; a `settled` message names the `request` it belongs
-// to. `chainId` is the wallet's answer to eth_chainId, or the chain that a
-// WalletConnect request names, for eth_sendTransaction only. `unreadable`
+// to. `chainId` is the wallet's answer to eth_chainId, for
+// eth_sendTransaction only, or the chain that a WalletConnect request
+// names, for each method. `unreadable`
 // says that the page sent a WalletConnect request that the script could
 // not read.
 export type PageMessage =

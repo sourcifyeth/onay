@@ -11,7 +11,7 @@ import { Unreadable, UNREADABLE_MS } from './unreadable.ts'
 
 // Must match HOST_NAME in app/ipc/src/lib.rs.
 const HOST_NAME = 'dev.sourcify.onay'
-// Must match the lists in inpage.ts and app/src/paste.ts.
+// Must match the lists in inpage.ts, walletconnect.ts and app/src/paste.ts.
 const SIGNING_METHODS = new Set([
   'eth_sendTransaction',
   'eth_signTransaction',
