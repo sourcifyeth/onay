@@ -2,7 +2,7 @@
 // request that a page script reports. The wallet gets the same request at
 // the same time: nothing here delays or changes it.
 
-import { Inbox } from './inbox.ts'
+import { Inbox, reportKey } from './inbox.ts'
 import { Link } from './link.ts'
 import { Pending } from './pending.ts'
 import type { ClientMessage, LinkStatus, Outcome, StatusAction, StatusUpdate } from './messages.ts'
@@ -10,7 +10,7 @@ import { openStore } from './store.ts'
 
 // Must match HOST_NAME in app/ipc/src/lib.rs.
 const HOST_NAME = 'dev.sourcify.onay'
-// Must match the lists in inpage.ts and app/src/paste.ts.
+// Must match the lists in inpage.ts, walletconnect.ts and app/src/paste.ts.
 const SIGNING_METHODS = new Set([
   'eth_sendTransaction',
   'eth_signTransaction',
@@ -141,14 +141,18 @@ function parseChainId(value: unknown): number | null {
   return Number.isSafeInteger(chainId) && chainId > 0 ? chainId : null
 }
 
-// Messages from content.ts. A page can forge them, so check each field.
-// The origin comes from the browser, not from the page.
+// Messages from content.ts and walletconnect.ts. A page can forge them,
+// so check each field. The origin comes from the browser, not from the
+// page. Each tab and frame of a site reads the same WalletConnect request,
+// so these count once for the site.
 chrome.runtime.onMessage.addListener((raw: unknown, sender) => {
   if (typeof raw !== 'object' || raw === null) return
   const message = raw as Record<string, unknown>
   const origin = sender.origin ?? ''
-  const document = `${sender.tab?.id}:${sender.documentId ?? sender.frameId}`
+  const shared = message.site === true
   if (typeof message.id !== 'string' || message.id.length > 32) return
+  const document = reportKey(shared, message.id, origin, `${sender.tab?.id}:${sender.documentId ?? sender.frameId}`)
+  if (document === null) return
   const id = `${document}:${message.id}`
 
   if (message.onay === 'request') {
@@ -167,7 +171,12 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender) => {
     deliver(request)
   } else if (message.onay === 'settled' && isOutcome(message.outcome)) {
     if (!inbox.known(document, message.id)) return
+    if (shared && !inbox.accept(`${document} settled`, message.id)) return
     deliver({ type: 'settled', id, outcome: message.outcome })
+  } else if (message.onay === 'closed' && shared) {
+    // The outcome is not known, so the app gets nothing. The request
+    // no longer counts as one that waits for the wallet.
+    if (pending.settle(id)) onStatus(link.status)
   }
 })
 
