@@ -271,6 +271,37 @@ test('each lookup: 404 of Blockscout is an unknown address, other errors give a 
   })
 })
 
+test('each lookup: a server error gets one more request, and no other answer does', async () => {
+  let asked = 0
+  const once: Fetch = async () => (++asked === 1 ? answer(500, {}) : answer(200, usdtAddress))
+  const found = await blockscoutAddress(API, USDT, once)
+  assert.equal(found.ok && found.value.creator, DEPLOYER)
+  assert.equal(asked, 2)
+  asked = 0
+  const always: Fetch = async () => {
+    asked++
+    return answer(502, {})
+  }
+  assert.deepEqual(await blockscoutAddress(API, USDT, always), { ok: false, reason: 'HTTP 502' })
+  assert.equal(asked, 2)
+  for (const status of [403, 404, 429]) {
+    asked = 0
+    const other: Fetch = async () => {
+      asked++
+      return answer(status, {})
+    }
+    await blockscoutAddress(API, USDT, other)
+    assert.equal(asked, 1, String(status))
+  }
+  asked = 0
+  const down: Fetch = async () => {
+    asked++
+    throw new TypeError('Failed to fetch')
+  }
+  await blockscoutAddress(API, USDT, down)
+  assert.equal(asked, 1)
+})
+
 test('readBlockscoutClaims: each part fails on its own, a known part is not asked again', async () => {
   const calls: string[] = []
   const fetch: Fetch = async (url) => {
@@ -292,8 +323,9 @@ test('readBlockscoutClaims: each part fails on its own, a known part is not aske
       return request()
     },
   })
-  // The tokens, and two pages of transactions.
-  assert.equal(calls.length, 3)
+  // The tokens with the second request after the server error, and two
+  // pages of transactions.
+  assert.equal(calls.length, 4)
   // Each part that goes out runs through `ask`, with its pages inside.
   assert.equal(asked, 2)
   assert.ok(calls.every((url) => !url.endsWith(USDT)))

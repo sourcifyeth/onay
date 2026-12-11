@@ -199,16 +199,23 @@ export function pageText(page: TransactionPage): string {
   return page.seen < FEW_TRANSACTIONS && !page.more ? String(page.seen) : `${page.seen}+`
 }
 
+// The time limit of one request. Measured on 2026-12-11: the page of a
+// busy contract takes up to 14 s, on the PRO API and on the instance of
+// Mainnet. The Rust side stops a request of the PRO API after 30 s.
+export const CLAIM_TIMEOUT = 25_000
+
 // One part: the request, then the parser. HTTP 404 with the text of
 // Blockscout means that the explorer does not know the address; the
-// part gives `notFound` then.
+// part gives `notFound` then. A server error gets a second request:
+// Blockscout gives one at times, and a good answer to the next request.
 async function part<T>(
   url: string,
   fetch: Fetch,
   parse: (body: unknown) => T,
   notFound: Lookup<T>,
 ): Promise<Lookup<T>> {
-  const answer = await fetchJson(url, fetch)
+  let answer = await fetchJson(url, fetch, CLAIM_TIMEOUT)
+  if (answer.ok && answer.status >= 500) answer = await fetchJson(url, fetch, CLAIM_TIMEOUT)
   if (!answer.ok) return answer
   if (answer.status === 404 && record(answer.body)?.message === 'Not found') return notFound
   if (answer.status === 403) return { ok: false, reason: 'the instance refused the request' }
