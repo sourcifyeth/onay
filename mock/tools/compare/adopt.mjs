@@ -17,6 +17,7 @@ async function readReview(request) {
   const { listedOn, tokenListStore } = await load('/src/clear-signing/tokenLists.ts')
   const { fetchPrices } = await load('/src/context/prices.ts')
   const { accountRows, eventViews, callRows } = await load('/src/review/details.ts')
+  const { coinOf } = await load('/src/rpc/catalog.ts')
   const { codeRows, hostOf } = await load('/src/review/chainState.ts')
   const contract = await load('/src/review/contract.ts')
   const { warningText, sourceOf, nameOf } = await load('/src/simulationCard.ts')
@@ -107,10 +108,11 @@ async function readReview(request) {
       }
     }
     const events = eventViews(simulation, contracts, you, remote)
-    const calls = callRows(simulation, contracts, you, remote)
+    const coin = coinOf(verification.chainId)
+    const calls = callRows(simulation, contracts, you, coin, remote)
     out.details = {
       read: { accounts: simulation.reads.accounts, slots: simulation.reads.slots },
-      changes: accountRows(simulation, contracts, you, remote).map((account) => ({
+      changes: accountRows(simulation, contracts, you, coin, remote).map((account) => ({
         ...account,
         implementation: account.implementation ?? undefined,
         slots: account.slots.map(({ slot, from, to, variables }) => ({
@@ -177,7 +179,7 @@ async function readReview(request) {
     const target = contract.targetOf(named, verification, context, you)
     const profile = context?.profiles[named.address]
     const hits = profile?.lists.state === 'known' ? profile.lists.value.hits : []
-    const deployment = profile ? contract.deploymentOf(profile) : null
+    const deployment = profile ? contract.deploymentOf(profile, coinOf(verification.chainId)) : null
     out.trustedLists = contract.trustedListsOf(hits)
     out.blockLists = contract.blockListsOf(hits)
     out.contract = {

@@ -59,11 +59,21 @@ test('tokenState: the native coin, an NFT, a token on a list, and a token on no 
   assert.equal(tokenState(tokenView(MUTE, tokens[MUTE], false, SOURCES)), 'unlisted')
 })
 
-test('iconOf: the logo of the chain or of the token, null for a chain with no folder', () => {
-  assert.equal(iconOf(1, null), `${ICONS}/ethereum/info/logo.png`)
+test('iconOf: the icon of a token, null for a chain with no folder', () => {
   assert.equal(iconOf(8453, USDC), `${ICONS}/base/assets/${getAddress(USDC)}/logo.png`)
-  assert.equal(iconOf(11155111, null), null)
   assert.equal(iconOf(11155111, USDC), null)
+})
+
+test('nativeToken: the coin of the chain, with the logo of Ethereum for ether', () => {
+  assert.deepEqual(
+    [1, 8453, 137, 56].map((id) => [nativeToken(id).symbol, nativeToken(id).icon]),
+    [
+      ['ETH', 'chains/1.png'],
+      ['ETH', 'chains/1.png'],
+      ['POL', 'chains/137.png'],
+      ['BNB', 'chains/56.png'],
+    ],
+  )
 })
 
 test('tokenView: the facts of the token, its lists by the address in lower case, and its icon', () => {

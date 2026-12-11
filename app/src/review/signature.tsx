@@ -36,7 +36,8 @@ import {
 import { AllowanceList, ChangeColumn } from './SimulationSection.tsx'
 import { ClearFields, Provenance } from './TransactionSection.tsx'
 import { clearViewOf } from './transaction.ts'
-import { checksum, count, etherText, short } from './words.ts'
+import { checksum, coinText, count, short } from './words.ts'
+import { coinOf } from '../rpc/catalog.ts'
 
 type TypedFields = Extract<Fields, { kind: 'typedData' }>
 type MessageFields = Extract<Fields, { kind: 'message' }>
@@ -165,7 +166,8 @@ function SafeTransaction({ safeTx }: { safeTx: Known<'safeTx'> }) {
   const waiting = verification.status === 'running' && block === null
   const target = facts[safeTx.to]
   const dataBytes = (safeTx.data.length - 2) / 2
-  const refund = safeTx.refund && refundView(safeTx.refund, tokens?.state === 'known' ? tokens.value : {})
+  const coin = coinOf(verification.chainId)
+  const refund = safeTx.refund && refundView(safeTx.refund, tokens?.state === 'known' ? tokens.value : {}, coin)
   const upTo = refund?.atMost ? 'up to ' : ''
   return (
     <>
@@ -273,8 +275,8 @@ function SafeTransaction({ safeTx }: { safeTx: Known<'safeTx'> }) {
             `${dataBytes} bytes of call data that Onay cannot decode`
           )}
         </Fact>
-        <Fact label="ETH sent" narrow>
-          {etherText(safeTx.value)}
+        <Fact label={`${coin} sent`} narrow>
+          {coinText(safeTx.value, coin)}
         </Fact>
       </dl>
     </>

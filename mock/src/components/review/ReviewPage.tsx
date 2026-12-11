@@ -65,9 +65,7 @@ export function Review() {
               <span className="flex items-center gap-2">
                 <span className="text-gray-500">Network</span>
                 <span className="flex items-center gap-1.5 font-medium text-gray-900">
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#627eea] text-[9px] text-white">
-                    Ξ
-                  </span>
+                  <img src="chains/1.png" alt="" className="h-4 w-4 shrink-0 rounded-full object-contain" />
                   {c.network.name}
                 </span>
                 <span className="text-xs text-gray-400">chainId: {c.network.chainId}</span>

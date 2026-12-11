@@ -428,6 +428,47 @@ test('providersOf: the answer of Blockscout and of GoPlus, for each state', () =
   assert.deepEqual(answers(known('ok'), { state: 'off' })[1], ['GoPlus', 'not asked · off in the settings', 'unknown'])
 })
 
+test('providersOf: a warning has its reasons and its sources', () => {
+  const flags = [
+    { id: 'honeypot_related_address', text: 'related to a honeypot' },
+    { id: 'a_new_flag', text: 'new' },
+  ]
+  const [blockscout, goPlus] = providersOf(
+    profile({ security: { blockscout: known('scam'), goPlus: known({ flags, sources: ['GoPlus', 'SlowMist'] }) } }),
+  )
+  assert.deepEqual(goPlus.reasons, [
+    {
+      text: 'related to a honeypot',
+      meaning:
+        'The address created or owns a honeypot token, a token that a buyer cannot sell, or it created scam tokens.',
+      field: 'honeypot_related_address',
+    },
+    { text: 'new', meaning: '', field: 'a_new_flag' },
+  ])
+  assert.deepEqual(goPlus.sources, ['GoPlus', 'SlowMist'])
+  assert.equal(blockscout.reasons[0].text, 'marked as a scam')
+  assert.deepEqual(blockscout.sources, ['Blockscout'])
+  // No warning: no reason.
+  const calm = providersOf(
+    profile({ security: { blockscout: known('ok'), goPlus: known({ flags: [], sources: ['GoPlus'] }) } }),
+  )
+  assert.deepEqual(
+    calm.map((provider) => [provider.reasons, provider.sources, provider.open]),
+    [
+      [[], [], undefined],
+      [[], [], undefined],
+    ],
+  )
+})
+
+test('providersOf: the public Blockscout answered in place of the PRO API', () => {
+  const security = { blockscout: known('ok' as const), goPlus: known({ flags: [], sources: ['GoPlus'] }) }
+  assert.deepEqual(
+    providersOf(profile({ security }), true).map((provider) => provider.open),
+    [true, undefined],
+  )
+})
+
 test('providersOf: an account has the same two answers', () => {
   const account = { blockscout: known('scam'), goPlus: { state: 'off' } } as AccountProfile
   assert.deepEqual(
@@ -451,25 +492,26 @@ test('deploymentOf: the day, the block, the transaction, the balance and the dep
         eth: known(ETH),
       } as Profile['deployer'],
     }),
+    'POL',
   )
   assert.deepEqual(view, {
     deployed: '5 June 2020',
     block: 10_207_858,
     creationTx: HASH,
-    balance: '2.5 ETH',
+    balance: '2.5 POL',
     deployer: {
       address: getAddress(FRIEND),
       kind: 'an account',
       sent: '1,234',
       first: '2 January 2018',
-      balance: '1 ETH',
+      balance: '1 POL',
     },
     running: false,
   })
 })
 
 test('deploymentOf: null for each fact that is not known, and no deployer with no address', () => {
-  assert.deepEqual(deploymentOf(profile()), {
+  assert.deepEqual(deploymentOf(profile(), 'ETH'), {
     deployed: null,
     block: null,
     creationTx: null,
@@ -487,7 +529,7 @@ test('deploymentOf: a deployer that is a contract has no count of transactions',
     firstTransaction: known(null),
     eth: PENDING,
   } as Profile['deployer']
-  assert.deepEqual(deploymentOf(profile({ deployer })).deployer, {
+  assert.deepEqual(deploymentOf(profile({ deployer }), 'ETH').deployer, {
     address: getAddress(FRIEND),
     kind: 'a contract',
     sent: null,
@@ -497,7 +539,7 @@ test('deploymentOf: a deployer that is a contract has no count of transactions',
 })
 
 test('deploymentOf: running while the deployment, its day, the balance or the deployer is pending', () => {
-  const running = (change: Partial<Profile>) => deploymentOf(profile(change)).running
+  const running = (change: Partial<Profile>) => deploymentOf(profile(change), 'ETH').running
   assert.equal(running({ deployment: PENDING }), true)
   assert.equal(running({ deployedAt: PENDING }), true)
   assert.equal(running({ eth: PENDING }), true)

@@ -804,7 +804,7 @@ async function orderItem(sign, item, block, price) {
       amount: amount(BigInt(item.startAmount), 18),
       symbol: 'ETH',
       usd: usd ? Number(((Number(BigInt(item.startAmount)) / 1e18) * usd).toFixed(2)) : null,
-      icon: `${ICONS}/info/logo.png`,
+      icon: 'chains/1.png',
     }
   }
   const meta = await token(item.token, block)
@@ -1251,7 +1251,7 @@ async function makeCase(def) {
       amount: amount(ethDelta < 0n ? -ethDelta : ethDelta, 18),
       symbol: 'ETH',
       usd: usd ? Number(((Number(ethDelta < 0n ? -ethDelta : ethDelta) / 1e18) * usd).toFixed(2)) : null,
-      icon: `${ICONS}/info/logo.png`,
+      icon: 'chains/1.png',
     })
   }
   for (const [address, value] of moved) {

@@ -7,6 +7,7 @@
 import { BOOK_NAME } from '../context/book.ts'
 import { sourcifyLink } from '../context/explorers.ts'
 import { ERC7730_NAME, type Hit } from '../context/lists.ts'
+import { flagMeaning } from '../context/goplus.ts'
 import type { AccountProfile, Fact, GoPlusFact, Profile } from '../context/profile.ts'
 import type { Context, ExplorerRow } from '../context/run.ts'
 import { EXPLORER_NAMES } from '../context/explorers.ts'
@@ -36,7 +37,22 @@ export type RemoteView = {
 
 export type ImplementationView = { address: string; name: string | null; used: boolean }
 
-export type ProviderView = { name: string; answer: string; state: 'unknown' | 'good' | 'bad' | 'running' }
+// Why a provider warns: the flag in words, what the provider means with
+// it, and the field of its answer.
+export type ProviderReason = { text: string; meaning: string; field: string }
+
+export type ProviderView = {
+  name: string
+  answer: string
+  state: 'unknown' | 'good' | 'bad' | 'running'
+  // Empty unless the state is 'bad'.
+  reasons: ProviderReason[]
+  // Who the provider names as the source of a warning.
+  sources: string[]
+  // True: the plan of the Blockscout key does not have the chain, so the
+  // public Blockscout answered.
+  open?: boolean
+}
 
 // 'remote': this machine has no source code for the contract, and the
 // remote sources in `by` say that they have one.
@@ -285,27 +301,36 @@ export const blockListsOf = (hits: Hit[]): string[] => [
 
 function goPlusView(fact: GoPlusFact): ProviderView {
   const name = 'GoPlus'
-  if (fact.state === 'off') return { name, answer: 'not asked · off in the settings', state: 'unknown' }
-  if (fact.state === 'pending') return { name, answer: 'asking', state: 'running' }
-  if (fact.state === 'unknown') return { name, answer: `unknown · ${fact.reason}`, state: 'unknown' }
-  const { flags } = fact.value
-  return flags.length === 0
-    ? { name, answer: 'no flags', state: 'good' }
-    : { name, answer: flags.map((flag) => flag.text).join(' · '), state: 'bad' }
+  const none = { reasons: [], sources: [] }
+  if (fact.state === 'off') return { name, answer: 'not asked · off in the settings', state: 'unknown', ...none }
+  if (fact.state === 'pending') return { name, answer: 'asking', state: 'running', ...none }
+  if (fact.state === 'unknown') return { name, answer: `unknown · ${fact.reason}`, state: 'unknown', ...none }
+  const { flags, sources } = fact.value
+  if (flags.length === 0) return { name, answer: 'no flags', state: 'good', ...none }
+  const reasons = flags.map((flag) => ({ text: flag.text, meaning: flagMeaning(flag), field: flag.id }))
+  return { name, answer: flags.map((flag) => flag.text).join(' · '), state: 'bad', reasons, sources }
 }
 
-function blockscoutView(fact: Fact<'ok' | 'scam'>): ProviderView {
+const SCAM_MARK: ProviderReason = {
+  text: 'marked as a scam',
+  meaning: 'The address page of Blockscout has the mark "scam" for this address.',
+  field: 'is_scam, reputation',
+}
+
+function blockscoutView(fact: Fact<'ok' | 'scam'>, open: boolean): ProviderView {
   const name = 'Blockscout'
-  if (fact.state === 'pending') return { name, answer: 'asking', state: 'running' }
-  if (fact.state === 'unknown') return { name, answer: `unknown · ${fact.reason}`, state: 'unknown' }
+  const rest = { reasons: [], sources: [], ...(open ? { open } : {}) }
+  if (fact.state === 'pending') return { name, answer: 'asking', state: 'running', ...rest }
+  if (fact.state === 'unknown') return { name, answer: `unknown · ${fact.reason}`, state: 'unknown', ...rest }
   return fact.value === 'scam'
-    ? { name, answer: 'marked as a scam', state: 'bad' }
-    : { name, answer: 'no flags', state: 'good' }
+    ? { name, answer: 'marked as a scam', state: 'bad', ...rest, reasons: [SCAM_MARK], sources: [name] }
+    : { name, answer: 'no flags', state: 'good', ...rest }
 }
 
-export function providersOf(profile: Profile | AccountProfile): ProviderView[] {
+// `open`: the public Blockscout answered in place of the PRO API.
+export function providersOf(profile: Profile | AccountProfile, open = false): ProviderView[] {
   const { blockscout, goPlus } = 'security' in profile ? profile.security : profile
-  return [blockscoutView(blockscout), goPlusView(goPlus)]
+  return [blockscoutView(blockscout, open), goPlusView(goPlus)]
 }
 
 export type DeployerView = {
@@ -329,7 +354,7 @@ export type DeploymentView = {
 const known = <T>(fact: Fact<T>): T | null => (fact.state === 'known' ? fact.value : null)
 
 // The facts of the "Contract details" panel.
-export function deploymentOf(profile: Profile): DeploymentView {
+export function deploymentOf(profile: Profile, coin: string): DeploymentView {
   const { deployer } = profile
   const deployment = known(profile.deployment)
   const deployedAt = known(profile.deployedAt)
@@ -344,7 +369,7 @@ export function deploymentOf(profile: Profile): DeploymentView {
     deployed: deployedAt === null ? null : dayText(deployedAt),
     block: deployment?.block ?? null,
     creationTx: deployment?.transactionHash ?? null,
-    balance: eth === null ? null : `${amountText(eth, 18)} ETH`,
+    balance: eth === null ? null : `${amountText(eth, 18)} ${coin}`,
     deployer:
       address === null
         ? null
@@ -353,7 +378,7 @@ export function deploymentOf(profile: Profile): DeploymentView {
             kind: kind === null ? null : kind === 'account' ? 'an account' : 'a contract',
             sent: nonce === null ? null : nonce.toLocaleString('en-US'),
             first: first ? dayText(first.time) : null,
-            balance: deployerEth === null ? null : `${amountText(deployerEth, 18)} ETH`,
+            balance: deployerEth === null ? null : `${amountText(deployerEth, 18)} ${coin}`,
           },
     running: facts.some((fact) => fact.state === 'pending'),
   }

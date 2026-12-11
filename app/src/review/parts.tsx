@@ -4,6 +4,7 @@
 import { useState, type ReactNode } from 'react'
 import { ExternalLink } from '../ExternalLink.tsx'
 import { WarningIcon } from '../Icons.tsx'
+import { chainIconOf } from '../rpc/catalog.ts'
 import { PaneLink } from './Panel.tsx'
 import { copyText } from './clipboard.ts'
 import type { ArgNode } from './transaction.ts'
@@ -296,6 +297,19 @@ export function CopyButton({
       {copied ? <TickIcon /> : icon}
       {copied ? 'Copied' : children}
     </button>
+  )
+}
+
+// The logo of a chain. A chain with no logo in the app shows the first
+// letter of its name.
+export function ChainIcon({ chainId, name }: { chainId: number | null; name: string }) {
+  const icon = chainIconOf(chainId)
+  return icon ? (
+    <img src={icon} alt="" className="h-4 w-4 shrink-0 rounded-full object-contain" />
+  ) : (
+    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gray-200 text-[9px] font-semibold text-gray-600">
+      {name.trim()[0]?.toUpperCase() ?? '?'}
+    </span>
   )
 }
 

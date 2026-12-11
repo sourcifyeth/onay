@@ -1,13 +1,16 @@
 // The chains that the app knows: the list of Sourcify, on which the app can
 // check the source code of a contract, and the endpoints that the app
-// starts with. The list is a claim of Sourcify. This module has no browser
-// or Tauri calls, so the tests run it.
+// starts with. The list is a claim of Sourcify, and the symbol of a native
+// coin is a claim of the chain list of ethereum-lists/chains. This module
+// has no browser or Tauri calls, so the tests run it.
 
 import { CATALOG_DATA } from './catalogData.ts'
 
 export type CatalogChain = {
   id: number
   name: string
+  // The symbol of the native coin, such as POL. Null: not known.
+  coin: string | null
   // Etherscan has the chain.
   etherscan: boolean
   // The Blockscout instance of the chain, if any.
@@ -90,6 +93,39 @@ export const CATALOG: CatalogChain[] = [...CATALOG_DATA].sort(
 const byId = new Map(CATALOG.map((chain) => [chain.id, chain]))
 
 export const catalogChain = (id: number): CatalogChain | undefined => byId.get(id)
+
+// How the page names the native coin of a chain that has no known symbol.
+export const UNKNOWN_COIN = 'native coin'
+
+// The native coin of a chain as the Clear Signing library takes it.
+// Null: no known symbol, so the library shows its amounts raw.
+export function nativeCurrencyOf(id: number): { name: string; symbol: string; decimals: number } | null {
+  const coin = byId.get(id)?.coin
+  return coin ? { name: coin === 'ETH' ? 'Ether' : coin, symbol: coin, decimals: 18 } : null
+}
+
+// The chains with a logo in `public/chains/`, from the icon set of Trust
+// Wallet. The app ships the files, so a logo needs no request.
+const CHAIN_ICONS = new Set([
+  1, 10, 25, 56, 100, 137, 143, 146, 204, 250, 324, 999, 1088, 1101, 1329, 5000, 8453, 9745, 42161, 42220, 43114, 59144,
+  81457, 534352, 1313161554,
+])
+// A test network of Ethereum has the logo of Ethereum.
+const ICON_OF: Record<number, number> = { 11155111: 1, 560048: 1, 17000: 1 }
+
+// The path of the logo of a chain. Null: the app has none.
+export function chainIconOf(id: number | null): string | null {
+  if (id === null) return null
+  const icon = ICON_OF[id] ?? id
+  return CHAIN_ICONS.has(icon) ? `chains/${icon}.png` : null
+}
+
+// The logo of the native coin: ether has the logo of Ethereum on each
+// chain, and another coin has the logo of its chain.
+export const coinIconOf = (id: number): string | null => chainIconOf(coinOf(id) === 'ETH' ? 1 : id)
+
+// The symbol of the native coin of a chain. It has 18 decimals.
+export const coinOf = (id: number | null): string => (id === null ? undefined : byId.get(id)?.coin) ?? UNKNOWN_COIN
 
 // The free endpoint of a chain, if any: the one of the app, else the open
 // one of the chain file.

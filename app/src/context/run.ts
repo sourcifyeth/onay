@@ -40,6 +40,7 @@ import {
   blockscoutContract,
   blockscoutLink,
   withApiKey,
+  withOpenFallback,
   ETHERSCAN_API,
   etherscanLink,
   etherscanSource,
@@ -85,6 +86,7 @@ import {
   type ProfileReads,
 } from './profile.ts'
 import type { ContextSettings } from './settings.ts'
+import { coinOf } from '../rpc/catalog.ts'
 
 export type ExplorerState = { status: 'running' } | { status: 'done'; result: ExplorerStatus }
 
@@ -111,6 +113,9 @@ export type Context = {
   // (an account, or an account with a delegate). No key is in both maps.
   accounts: Partial<Record<Hex, AccountProfile>>
   lines: TimedLine[]
+  // True: the plan of the Blockscout key does not have this chain, so
+  // the public instance answered.
+  blockscoutRefused?: boolean
 }
 
 export type ContextStore = {
@@ -336,7 +341,13 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     const settings = deps.settings()
     const { etherscanKey, blockscoutKey } = settings
     const hosts = explorersOf(chain, blockscoutKey)
-    const blockscoutFetch = hosts.blockscoutPro ? withApiKey(deps.proFetch, blockscoutKey) : deps.fetch
+    const keyed = withApiKey(deps.proFetch, blockscoutKey)
+    const blockscoutFetch =
+      hosts.blockscoutPro && hosts.blockscoutApi && hosts.blockscoutOpenApi
+        ? withOpenFallback(keyed, deps.fetch, hosts.blockscoutApi, hosts.blockscoutOpenApi, () =>
+            set({ blockscoutRefused: true }),
+          )
+        : deps.fetch
     const queues: Record<Explorer, Queue> = {
       etherscan: queueOf(ETHERSCAN_GAP, deps.wait, stop),
       blockscout: queueOf(0, deps.wait, stop),
@@ -577,7 +588,8 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
         holder.account = await chainRead(
           `${prefix}eth_getProof ${short(target)}`,
           () => accountState(access, target, block!),
-          (state) => `${amountText(state.balance, 18)} ETH · nonce ${state.nonce.toLocaleString('en-US')}`,
+          (state) =>
+            `${amountText(state.balance, 18)} ${coinOf(chain.id)} · nonce ${state.nonce.toLocaleString('en-US')}`,
         )
         publish()
       }

@@ -443,7 +443,7 @@
           "amount": "1.9899",
           "symbol": "ETH",
           "usd": 3004.05,
-          "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+          "icon": "chains/1.png"
         }
       ],
       "fees": [

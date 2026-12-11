@@ -360,7 +360,11 @@ test('describe: one frame in words', () => {
     error: null,
     revert: null,
   }
-  assert.equal(describe(frame), `call ${CALLEE} · 0x12345678 · 1 ETH`)
-  assert.equal(describe({ ...frame, selector: null, value: 0n }), `call ${CALLEE}`)
-  assert.equal(describe({ ...frame, kind: 'create', address: `0x${'0'.repeat(40)}`, value: 0n }), 'create · 0x12345678')
+  assert.equal(describe(frame, 'ETH'), `call ${CALLEE} · 0x12345678 · 1 ETH`)
+  assert.equal(describe(frame, 'POL'), `call ${CALLEE} · 0x12345678 · 1 POL`)
+  assert.equal(describe({ ...frame, selector: null, value: 0n }, 'ETH'), `call ${CALLEE}`)
+  assert.equal(
+    describe({ ...frame, kind: 'create', address: `0x${'0'.repeat(40)}`, value: 0n }, 'ETH'),
+    'create · 0x12345678',
+  )
 })

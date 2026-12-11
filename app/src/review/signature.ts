@@ -486,11 +486,11 @@ export type RefundView = {
   receiver: string | null
 }
 
-export function refundView(refund: Refund, tokens: Tokens): RefundView {
+export function refundView(refund: Refund, tokens: Tokens, coin: string): RefundView {
   const facts = refund.token === null ? undefined : tokens[refund.token]
   const decimals = refund.token === null ? 18 : (facts?.decimals ?? 0)
   return {
-    symbol: refund.token === null ? 'ETH' : (facts?.symbol ?? 'units of the token'),
+    symbol: refund.token === null ? coin : (facts?.symbol ?? 'units of the token'),
     token: refund.token && checksum(refund.token),
     forEachGas: exactText(refund.gasPrice, decimals),
     onTop: amountText(refund.baseGas * refund.gasPrice, decimals),

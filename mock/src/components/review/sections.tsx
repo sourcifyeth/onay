@@ -934,12 +934,32 @@ export function ContractSection() {
                     </span>
                   }
                 >
-                  <b className="block pb-1.5 font-semibold text-gray-900">A claim of {provider.name}</b>
-                  {provider.name} is a security service.{' '}
-                  {provider.state === 'bad'
-                    ? 'It has a warning for this contract.'
-                    : 'It has no warning for this contract.'}{' '}
-                  Onay did not check this answer on this machine.
+                  {provider.state === 'bad' ? (
+                    <>
+                      <b className="block pb-1.5 font-semibold text-gray-900">Why {provider.name} warns</b>
+                      {(provider.reasons ?? []).map((reason) => (
+                        <span key={reason.field} className="block pb-2">
+                          <span className="font-medium text-light-coral-800">{reason.text}</span>
+                          {reason.meaning && <span className="block">{reason.meaning}</span>}
+                          <span className="block font-mono text-[11px] text-gray-400">{reason.field}</span>
+                        </span>
+                      ))}
+                      <span className="block">
+                        Source: {(provider.sources ?? []).join(', ')}. It gives no reason for this address.
+                      </span>
+                      {lists.length > 0 && (
+                        <span className="block pt-2">
+                          {lists.join(', ')} {lists.length === 1 ? 'knows' : 'know'} this address. Onay shows both
+                          claims.
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <b className="block pb-1.5 font-semibold text-gray-900">A claim of {provider.name}</b>
+                      {provider.name} has no warning for this address.
+                    </>
+                  )}
                 </Hint>
               )}
             </span>

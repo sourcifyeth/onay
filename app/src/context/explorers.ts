@@ -43,6 +43,9 @@ export type ChainExplorers = {
   blockscoutApi: string | null
   // True: the API is the PRO API of Blockscout, which needs the key of the user.
   blockscoutPro?: boolean
+  // With `blockscoutPro`: the API of the public instance. It answers
+  // for a chain that the plan of the key does not have.
+  blockscoutOpenApi?: string
 }
 
 // The PRO API of Blockscout: one host for each chain that it has, with the
@@ -55,6 +58,22 @@ export function withApiKey(fetch: Fetch, key: string): Fetch {
     const target = new URL(url)
     target.searchParams.set('apikey', key)
     return fetch(target.href, init)
+  }
+}
+
+// The PRO API answers 402 for a chain that the plan of the key does not
+// have. That request, and each later one, goes to the public instance
+// with no key.
+export function withOpenFallback(pro: Fetch, open: Fetch, proApi: string, openApi: string, refused: () => void): Fetch {
+  let closed = false
+  return async (url, init) => {
+    const openUrl = `${openApi}${url.slice(proApi.length)}`
+    if (closed) return open(openUrl, init)
+    const answer = await pro(url, init)
+    if (answer.status !== 402) return answer
+    if (!closed) refused()
+    closed = true
+    return open(openUrl, init)
   }
 }
 
@@ -73,18 +92,16 @@ export function explorersOf(chain: ChainConfig, proKey = ''): ChainExplorers {
   const table = EXPLORER_HOSTS[chain.id] as ExplorerHosts | undefined
   const etherscan = pick(chain.etherscan, table?.etherscan)
   const blockscout = pick(chain.blockscout, table?.blockscout)
-  let blockscoutApi: string | null = null
-  if (blockscout !== null && chain.blockscoutPro && proKey !== '') {
-    return { etherscan, blockscout, blockscoutApi: `${BLOCKSCOUT_PRO}/${chain.id}`, blockscoutPro: true }
+  if (blockscout === null) return { etherscan, blockscout, blockscoutApi: null }
+  let open = blockscout
+  if (chain.blockscoutApi !== undefined && chain.blockscoutApi.trim() !== '') open = trimmed(chain.blockscoutApi)
+  // An own instance serves its API on its own host.
+  else if (blockscout === table?.blockscout) open = table.blockscoutApi ?? blockscout
+  if (chain.blockscoutPro && proKey !== '') {
+    const blockscoutApi = `${BLOCKSCOUT_PRO}/${chain.id}`
+    return { etherscan, blockscout, blockscoutApi, blockscoutPro: true, blockscoutOpenApi: open }
   }
-  if (blockscout !== null) {
-    if (chain.blockscoutApi !== undefined && chain.blockscoutApi.trim() !== '')
-      blockscoutApi = trimmed(chain.blockscoutApi)
-    // An own instance serves its API on its own host.
-    else if (blockscout === table?.blockscout) blockscoutApi = table.blockscoutApi ?? blockscout
-    else blockscoutApi = blockscout
-  }
-  return { etherscan, blockscout, blockscoutApi }
+  return { etherscan, blockscout, blockscoutApi: open }
 }
 
 export const etherscanLink = (host: string, address: Hex) => `${host}/address/${address}#code`

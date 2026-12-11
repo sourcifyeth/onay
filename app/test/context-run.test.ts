@@ -216,6 +216,22 @@ test('with a key of the PRO API of Blockscout: the Rust side asks it, with the k
   assert.deepEqual(statusCalls(open.calls), [`https://eth.blockscout.com/api/v2/smart-contracts/${A}`])
 })
 
+test('the plan of the Blockscout key does not have the chain: the public instance answers, and the context says so', async () => {
+  const pro = network(() => ({ status: 402, body: { error: 'Featured chain 1 requires one of the following plans' } }))
+  const open = network(verifiedEverywhere)
+  const { deps } = depsWith(open.fetch, { blockscoutKey: 'proapi_key' })
+  deps.proFetch = pro.fetch
+  const chain: ChainConfig = { ...MAINNET, blockscoutPro: true }
+  const context = await ended(startContext(verification([called(A)], chain), deps))
+  assert.deepEqual(statusCalls(pro.calls), [
+    `https://api.blockscout.com/1/api/v2/smart-contracts/${A}?apikey=proapi_key`,
+  ])
+  assert.deepEqual(statusCalls(open.calls), [`https://eth.blockscout.com/api/v2/smart-contracts/${A}`])
+  assert.deepEqual(results(context, A)?.[1], ['blockscout', { kind: 'verified', name: 'Token', partial: false }])
+  assert.equal(context.blockscoutRefused, true)
+  assert.ok(open.calls.every((url) => !url.includes('proapi_key')))
+})
+
 test('with a key: Etherscan is asked on the chain id, with a gap between the requests', async () => {
   const net = network(verifiedEverywhere)
   const { deps, waits } = depsWith(net.fetch, { etherscanKey: KEY })

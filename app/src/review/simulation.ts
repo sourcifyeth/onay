@@ -8,6 +8,7 @@ import type { AssetChange, Effects, Permission, TokenFacts } from '../gates/effe
 import type { Hex } from '../messages.ts'
 import { isUnlimited } from '../simulationCard.ts'
 import { amountText, checksum } from './words.ts'
+import { coinIconOf, coinOf } from '../rpc/catalog.ts'
 
 // What the page knows about one token.
 export type TokenView = {
@@ -52,16 +53,27 @@ const ICON_FOLDERS: Record<number, string> = {
   1: 'ethereum',
   10: 'optimism',
   56: 'smartchain',
+  100: 'xdai',
   137: 'polygon',
+  146: 'sonic',
+  204: 'opbnb',
+  250: 'fantom',
+  324: 'zksync',
+  1101: 'polygonzkevm',
+  5000: 'mantle',
   8453: 'base',
   42161: 'arbitrum',
+  42220: 'celo',
+  43114: 'avalanchec',
   59144: 'linea',
+  81457: 'blast',
+  534352: 'scroll',
 }
 
-export function iconOf(chainId: number, token: string | null): string | null {
+// The icon of a token. Null for a chain with no folder.
+export function iconOf(chainId: number, token: string): string | null {
   const folder = ICON_FOLDERS[chainId]
-  if (!folder) return null
-  return token === null ? `${ICONS}/${folder}/info/logo.png` : `${ICONS}/${folder}/assets/${checksum(token)}/logo.png`
+  return folder ? `${ICONS}/${folder}/assets/${checksum(token)}/logo.png` : null
 }
 
 export type TokenSources = {
@@ -71,7 +83,7 @@ export type TokenSources = {
 }
 
 export function nativeToken(chainId: number): TokenView {
-  return { symbol: 'ETH', name: null, address: null, lists: [], nft: false, icon: iconOf(chainId, null) }
+  return { symbol: coinOf(chainId), name: null, address: null, lists: [], nft: false, icon: coinIconOf(chainId) }
 }
 
 export function tokenView(

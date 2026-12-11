@@ -27,6 +27,7 @@ import { usePanel } from './panelContext.ts'
 import { Alert, AlertMark, CheckMark, Fact, Hint, Negative, OutLink, Positive, Section, Spinner } from './parts.tsx'
 import { accountOf } from './request.ts'
 import { checksum, short } from './words.ts'
+import { coinOf } from '../rpc/catalog.ts'
 
 const OFAC = 'OFAC sanctions'
 
@@ -269,7 +270,7 @@ const Unknown = ({ running }: { running: boolean }) =>
 
 // The facts about the contract and its deployer.
 function ContractPanel({ address }: { address: Hex }) {
-  const { context } = useReview()
+  const { context, verification } = useReview()
   const profile = context?.profiles[address]
   if (!profile) {
     return (
@@ -279,7 +280,7 @@ function ContractPanel({ address }: { address: Hex }) {
       </p>
     )
   }
-  const view = deploymentOf(profile)
+  const view = deploymentOf(profile, coinOf(verification.chainId))
   const running = context?.status === 'running'
   const { deployer } = view
   return (
@@ -322,7 +323,12 @@ function ContractPanel({ address }: { address: Hex }) {
   )
 }
 
-function Provider({ provider }: { provider: ProviderView }) {
+// The public Blockscout answered, because the PRO API refused the chain.
+const OPEN_NOTE = 'The plan of your Blockscout key does not have this chain, so the public Blockscout answered.'
+
+// `trusted`: the trusted lists that know the address. The warning of a
+// provider stays next to them: the page does not choose between two claims.
+function Provider({ provider, trusted }: { provider: ProviderView; trusted: string[] }) {
   return (
     <span className="block py-0.5">
       {provider.name}:{' '}
@@ -332,7 +338,10 @@ function Provider({ provider }: { provider: ProviderView }) {
           asking
         </span>
       ) : provider.state === 'unknown' ? (
-        <span className="text-gray-400">{provider.answer}</span>
+        <span className="text-gray-400">
+          {provider.answer}
+          {provider.open && <span className="block text-xs">{OPEN_NOTE}</span>}
+        </span>
       ) : (
         <Hint
           label={
@@ -345,10 +354,30 @@ function Provider({ provider }: { provider: ProviderView }) {
             </span>
           }
         >
-          <b className="block pb-1.5 font-semibold text-gray-900">A claim of {provider.name}</b>
-          {provider.name} is a security service.{' '}
-          {provider.state === 'bad' ? 'It has a warning for this contract.' : 'It has no warning for this contract.'}{' '}
-          Onay did not check this answer on this machine.
+          {provider.state === 'bad' ? (
+            <>
+              <b className="block pb-1.5 font-semibold text-gray-900">Why {provider.name} warns</b>
+              {provider.reasons.map((reason) => (
+                <span key={reason.field} className="block pb-2">
+                  <span className="font-medium text-light-coral-800">{reason.text}</span>
+                  {reason.meaning && <span className="block">{reason.meaning}</span>}
+                  <span className="block font-mono text-[11px] text-gray-400">{reason.field}</span>
+                </span>
+              ))}
+              <span className="block">Source: {provider.sources.join(', ')}. It gives no reason for this address.</span>
+              {trusted.length > 0 && (
+                <span className="block pt-2">
+                  {trusted.join(', ')} {trusted.length === 1 ? 'knows' : 'know'} this address. Onay shows both claims.
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <b className="block pb-1.5 font-semibold text-gray-900">A claim of {provider.name}</b>
+              {provider.name} has no warning for this address.
+            </>
+          )}
+          {provider.open && <span className="block pt-2">{OPEN_NOTE}</span>}
         </Hint>
       )}
     </span>
@@ -585,7 +614,9 @@ function ContractCard({ contract, signature }: { contract: Contract; signature: 
         <span className="text-xs text-gray-500">Security providers</span>
         <span className="text-sm text-gray-900">
           {profile ? (
-            providersOf(profile).map((provider) => <Provider key={provider.name} provider={provider} />)
+            providersOf(profile, context?.blockscoutRefused).map((provider) => (
+              <Provider key={provider.name} provider={provider} trusted={trusted} />
+            ))
           ) : (
             <span className="flex items-center gap-2 text-sm text-gray-400">
               <Spinner />

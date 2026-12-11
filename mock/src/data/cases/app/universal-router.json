@@ -67,7 +67,7 @@
       "amount": "0.2475",
       "symbol": "ETH",
       "usd": 379.27,
-      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+      "icon": "chains/1.png"
     },
     {
       "sign": "+",
@@ -163,12 +163,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],

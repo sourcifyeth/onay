@@ -20,6 +20,7 @@ import {
   sourcifyLink,
   statusText,
   withApiKey,
+  withOpenFallback,
 } from '../src/context/explorers.ts'
 import type { Fetch } from '../src/gates/gate.ts'
 import type { Hex } from '../src/messages.ts'
@@ -151,6 +152,7 @@ test('explorersOf: with a key, a chain of the PRO API of Blockscout is asked the
     blockscout: 'https://eth.blockscout.com',
     blockscoutApi: 'https://api.blockscout.com/1',
     blockscoutPro: true,
+    blockscoutOpenApi: 'https://eth.blockscout.com',
   })
   assert.equal(
     blockscoutUrl('https://api.blockscout.com/1', USDC),
@@ -160,6 +162,44 @@ test('explorersOf: with a key, a chain of the PRO API of Blockscout is asked the
   assert.equal(explorersOf(pro).blockscoutApi, 'https://eth.blockscout.com')
   assert.equal(explorersOf(chain(1), 'proapi_key').blockscoutApi, 'https://eth.blockscout.com')
   assert.equal(explorersOf(chain(1, { blockscoutPro: true, blockscout: '' }), 'proapi_key').blockscoutApi, null)
+})
+
+test('withOpenFallback: after a 402 of the PRO API, the public instance answers, with no key', async () => {
+  const proCalls: string[] = []
+  const openCalls: string[] = []
+  let refusals = 0
+  const pro: Fetch = async (url) => {
+    proCalls.push(url)
+    return new Response('{}', { status: url.includes('/8453/') ? 402 : 200 })
+  }
+  const open: Fetch = async (url) => {
+    openCalls.push(url)
+    return new Response('{}')
+  }
+  const refused = () => {
+    refusals += 1
+  }
+  const base = withOpenFallback(
+    withApiKey(pro, 'proapi_key'),
+    open,
+    'https://api.blockscout.com/8453',
+    'https://base.blockscout.com',
+    refused,
+  )
+  assert.equal((await base(`https://api.blockscout.com/8453/api/v2/smart-contracts/${USDC}`)).status, 200)
+  await base(`https://api.blockscout.com/8453/api/v2/addresses/${USDC}/tokens?type=ERC-20`)
+  // The first request went to the PRO API one time. The second did not go there.
+  assert.deepEqual(proCalls, [`https://api.blockscout.com/8453/api/v2/smart-contracts/${USDC}?apikey=proapi_key`])
+  assert.deepEqual(openCalls, [
+    `https://base.blockscout.com/api/v2/smart-contracts/${USDC}`,
+    `https://base.blockscout.com/api/v2/addresses/${USDC}/tokens?type=ERC-20`,
+  ])
+  assert.equal(refusals, 1)
+  // A chain that the plan has: the PRO API answers, and nothing goes to the public instance.
+  const mainnet = withOpenFallback(pro, open, 'https://api.blockscout.com/1', 'https://eth.blockscout.com', refused)
+  await mainnet(`https://api.blockscout.com/1/api/v2/smart-contracts/${USDC}`)
+  assert.equal(openCalls.length, 2)
+  assert.equal(refusals, 1)
 })
 
 test('withApiKey: each request carries the key in its query', async () => {

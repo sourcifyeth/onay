@@ -52,7 +52,7 @@
       "amount": "9.9998",
       "symbol": "ETH",
       "usd": 15314.71,
-      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+      "icon": "chains/1.png"
     },
     {
       "sign": "+",

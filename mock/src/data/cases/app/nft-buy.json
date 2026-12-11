@@ -10,9 +10,9 @@
       "eth_getCode 0x1e0049783f008a0085193e00003d00cd54003c71 · 3190 bytes · read by the simulation",
       "eth_getCode 0xbd3531da5cf5857e7cfaa92426877b022e612cf8 · 18878 bytes · read by the simulation",
       "eth_getCode 0x0000a26b00c1f0df003000390027140000faa719 · 1250 bytes · read by the simulation",
-      "creation transaction 0xe632…81d4 · block 12,876,179 · block hash and receipts root verified",
       "creation transaction 0x59ce…4be0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "3/4 contracts verified"
+      "creation transaction 0xe632…81d4 · block 12,876,179 · block hash and receipts root verified",
+      "4/4 contracts verified"
     ],
     "simulation": [
       "block 26,549,775 · header verified",
@@ -60,7 +60,7 @@
       "amount": "2.01",
       "symbol": "ETH",
       "usd": 3034.39,
-      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png"
+      "icon": "chains/1.png"
     },
     {
       "sign": "+",
@@ -254,12 +254,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -291,11 +295,8 @@
     {
       "name": "PayableProxy",
       "address": "0x0000a26b00c1F0DF003000390027140000fAa719",
-      "state": "remote",
-      "by": [
-        "Blockscout",
-        "Etherscan"
-      ]
+      "state": "verified",
+      "by": []
     }
   ],
   "details": {

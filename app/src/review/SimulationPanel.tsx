@@ -10,6 +10,7 @@ import { remoteNameOf } from './contract.ts'
 import { useReview } from './context.ts'
 import { accountRows, callRows, changedContracts, eventViews } from './details.ts'
 import { count, short } from './words.ts'
+import { coinOf } from '../rpc/catalog.ts'
 
 const Delta = ({ children }: { children: ReactNode }) => (
   <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 font-medium whitespace-nowrap text-gray-700">{children}</span>
@@ -23,10 +24,11 @@ function Details({ simulation }: { simulation: Simulation }) {
   const tone = verification.chain?.mode === 'helios' ? 'proven' : 'warn'
   const block = simulation.header.number.toLocaleString('en-US')
   const remote = (address: Hex) => remoteNameOf(context, address)
-  const accounts = accountRows(simulation, contracts, you, remote)
+  const coin = coinOf(verification.chainId)
+  const accounts = accountRows(simulation, contracts, you, coin, remote)
   const others = changedContracts(accounts)
   const { events, more: moreEvents } = eventViews(simulation, contracts, you, remote)
-  const { calls, more: moreCalls } = callRows(simulation, contracts, you, remote)
+  const { calls, more: moreCalls } = callRows(simulation, contracts, you, coin, remote)
   const lines = verification.lines.filter((line) => line.source === 'evm').map((line) => line.text)
   return (
     <div>

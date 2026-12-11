@@ -30,7 +30,8 @@ export function exactText(value: bigint, decimals: number): string {
   return fraction ? `${whole}.${fraction}` : whole
 }
 
-export const etherText = (wei: bigint) => `${amountText(wei, 18)} ETH`
+// An amount of the native coin of a chain, such as "1.5 POL".
+export const coinText = (wei: bigint, coin: string) => `${amountText(wei, 18)} ${coin}`
 
 // A day in UTC: "5 June 2020". The time is in milliseconds.
 export const dayText = (time: number) =>

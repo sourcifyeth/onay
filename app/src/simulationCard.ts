@@ -108,10 +108,10 @@ export function tokenAmount(value: bigint, token: Hex, facts: TokenFacts | undef
 
 // One asset row in words, without the sign: "1.5 ETH", "250 USDC",
 // "BAYC #3941", "3 × ITEM #5".
-export function assetText(change: AssetChange, tokens: Effects['tokens']): string {
+export function assetText(change: AssetChange, tokens: Effects['tokens'], coin: string): string {
   const { asset } = change
   const size = change.delta < 0n ? -change.delta : change.delta
-  if (asset.kind === 'native') return `${amountText(size, 18)} ETH`
+  if (asset.kind === 'native') return `${amountText(size, 18)} ${coin}`
   const facts = tokens[asset.token]
   if (asset.kind === 'erc20') return tokenAmount(size, asset.token, facts)
   const ticker = tickerOf(asset.token, facts)

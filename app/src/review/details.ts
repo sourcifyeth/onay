@@ -61,6 +61,8 @@ export function accountRows(
   simulation: Simulation,
   contracts: Contract[],
   you: Hex,
+  // The symbol of the native coin of the chain.
+  coin: string,
   remote: RemoteName = noRemote,
 ): AccountRow[] {
   const bySlots = new Map(stateChanges(simulation, contracts).map((change) => [change.address, change.slots]))
@@ -77,10 +79,10 @@ export function accountRows(
       const { before, after } = account.balance
       const up = after > before
       values.push({
-        label: 'ETH balance',
+        label: `${coin} balance`,
         from: amountText(before, 18),
         to: amountText(after, 18),
-        delta: `${up ? '+' : '−'} ${amountText(up ? after - before : before - after, 18)} ETH`,
+        delta: `${up ? '+' : '−'} ${amountText(up ? after - before : before - after, 18)} ${coin}`,
       })
     }
     if (account && account.nonce.before !== account.nonce.after) {
@@ -147,6 +149,7 @@ export function callRows(
   simulation: Simulation,
   contracts: Contract[],
   you: Hex,
+  coin: string,
   remote: RemoteName = noRemote,
 ): { calls: CallRow[]; more: number } {
   const frames = simulation.calls.flatMap((call) => call.frames)
@@ -159,7 +162,7 @@ export function callRows(
       address: known ? checksum(frame.address) : null,
       name: frame.kind === 'create' ? 'new contract' : labelOf(frame.address, simulation, contracts, you, remote),
       selector: frame.selector ?? '',
-      value: frame.value > 0n ? `${amountText(frame.value, 18)} ETH` : null,
+      value: frame.value > 0n ? `${amountText(frame.value, 18)} ${coin}` : null,
       error: frame.error,
     }
   })

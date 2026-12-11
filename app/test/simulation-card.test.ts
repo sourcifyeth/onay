@@ -133,7 +133,7 @@ test('names and sources: you, the name of verified code, nothing for the rest', 
 })
 
 test('assetText: ETH, a token, an NFT, a count of NFTs, and a token with no symbol', () => {
-  const asset = (change: Parameters<typeof assetText>[0]) => assetText(change, tokens)
+  const asset = (change: Parameters<typeof assetText>[0]) => assetText(change, tokens, 'ETH')
   assert.equal(asset({ asset: { kind: 'native' }, delta: -(15n * 10n ** 17n) }), '1.5 ETH')
   assert.equal(asset({ asset: { kind: 'erc20', token: PROXY }, delta: 2_500_000n }), '2.5 TKN')
   const nft = { kind: 'nft', standard: 'erc721', token: PROXY, id: 3941n } as const

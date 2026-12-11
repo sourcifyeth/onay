@@ -9,7 +9,8 @@ import { useReview } from './context.ts'
 import { PaneLink } from './Panel.tsx'
 import { usePanel } from './panelContext.ts'
 import { Alert, Fact, Groups, Section } from './parts.tsx'
-import { etherText } from './words.ts'
+import { coinText } from './words.ts'
+import { coinOf } from '../rpc/catalog.ts'
 
 // The explanation of the Calldata Digest, for the panel.
 export const DIGEST_HELP = (
@@ -87,6 +88,7 @@ function Digest({ call }: { call: CallFields }) {
 }
 
 function CallFacts({ call }: { call: CallFields }) {
+  const { verification } = useReview()
   return (
     <>
       <Fact label="To">
@@ -96,7 +98,7 @@ function CallFacts({ call }: { call: CallFields }) {
         {call.value === null ? (
           <span className="text-amber-700">not a quantity that reads</span>
         ) : (
-          etherText(call.value)
+          coinText(call.value, coinOf(verification.chainId))
         )}
       </Fact>
     </>

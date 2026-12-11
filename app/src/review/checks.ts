@@ -14,6 +14,7 @@ import { recognisedOf, signInOf } from './signature.ts'
 import { allowancesOf, changesOf, type TokenSources } from './simulation.ts'
 import type { SiteCheck } from './site.ts'
 import { clearViewOf, clearViewOfCall } from './transaction.ts'
+import { coinOf } from '../rpc/catalog.ts'
 
 // A big number as text, so that the JSON keeps each digit.
 const plain = (_key: string, value: unknown) => (typeof value === 'bigint' ? value.toString() : value)
@@ -79,7 +80,9 @@ export function checksOf(review: Review, site: SiteCheck | null, sources: TokenS
                   allowances: accountEffects ? allowancesOf(accountEffects, sources) : 'not read',
                 }
               : undefined,
-            calls: callRows(simulation, contracts, you, (address) => remoteNameOf(context, address)).calls,
+            calls: callRows(simulation, contracts, you, coinOf(verification.chainId), (address) =>
+              remoteNameOf(context, address),
+            ).calls,
             events: eventViews(simulation, contracts, you, (address) => remoteNameOf(context, address)).events,
           }
         : signature

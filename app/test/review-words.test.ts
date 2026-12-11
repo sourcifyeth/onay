@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { amountText, checksum, count, dayText, dollarText, etherText, exactText, short } from '../src/review/words.ts'
+import { amountText, checksum, coinText, count, dayText, dollarText, exactText, short } from '../src/review/words.ts'
 
 const USDC = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
 const ETH = 10n ** 18n
@@ -29,9 +29,9 @@ test('amountText: no zeros at the end, and no point for a whole amount', () => {
   assert.equal(amountText(1_000_000n, 0), '1,000,000')
 })
 
-test('etherText: wei as ETH', () => {
-  assert.equal(etherText(15n * 10n ** 17n), '1.5 ETH')
-  assert.equal(etherText(0n), '0 ETH')
+test('coinText: wei as an amount of the native coin', () => {
+  assert.equal(coinText(15n * 10n ** 17n, 'ETH'), '1.5 ETH')
+  assert.equal(coinText(0n, 'POL'), '0 POL')
 })
 
 test('dayText: the day in UTC, not in the time zone of the machine', () => {

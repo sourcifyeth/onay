@@ -177,7 +177,7 @@ test('a Safe transaction with a gas price: the Safe pays a refund, and the page 
   const paid = { ...safeMessage, baseGas: '1000000000000', gasPrice: '1', gasToken: TOKEN, refundReceiver: SPENDER }
   const known = recognise(typedOf('SafeTx', SAFE_TX, paid, OTHER), YOU) as Extract<Recognised, { kind: 'safeTx' }>
   assert.deepEqual(known.refund, { token: TOKEN, gasPrice: 1n, baseGas: 1000000000000n, receiver: SPENDER })
-  assert.deepEqual(refundView(known.refund!, { [TOKEN]: USDC }), {
+  assert.deepEqual(refundView(known.refund!, { [TOKEN]: USDC }, 'ETH'), {
     symbol: 'USDC',
     token: TOKEN,
     forEachGas: '0.000001',
@@ -192,7 +192,7 @@ test('a Safe transaction with a gas price: the Safe pays a refund, and the page 
   const native = recognise(typedOf('SafeTx', SAFE_TX, { ...safeMessage, gasPrice: '2000000000' }, OTHER), YOU)
   const refund = native?.kind === 'safeTx' ? native.refund : null
   assert.deepEqual(refund, { token: null, gasPrice: 2000000000n, baseGas: 0n, receiver: null })
-  assert.deepEqual(refundView(refund!, {}), {
+  assert.deepEqual(refundView(refund!, {}, 'ETH'), {
     symbol: 'ETH',
     token: null,
     forEachGas: '0.000000002',
@@ -201,7 +201,7 @@ test('a Safe transaction with a gas price: the Safe pays a refund, and the page 
     receiver: null,
   })
   // A token that did not read: the amounts are in its smallest unit.
-  assert.equal(refundView(known.refund!, {}).onTop, '1,000,000,000,000')
+  assert.equal(refundView(known.refund!, {}, 'ETH').onTop, '1,000,000,000,000')
   // A base gas with no gas price pays nothing.
   const free = recognise(typedOf('SafeTx', SAFE_TX, { ...safeMessage, baseGas: '5' }, OTHER), YOU)
   assert.equal(free?.kind === 'safeTx' && free.refund, null)
@@ -227,7 +227,7 @@ test('a number that does not fit 256 bits: the form is not known, and the page d
   // The largest refund still shows as an amount.
   const max = (2n ** 256n - 1n).toString()
   const paid = recognise(typedOf('SafeTx', SAFE_TX, { ...safeMessage, baseGas: max, gasPrice: max }, OTHER), YOU)
-  assert.match(refundView((paid?.kind === 'safeTx' && paid.refund) || fail(), {}).onTop, /^[0-9,]+(\.[0-9]+)?$/)
+  assert.match(refundView((paid?.kind === 'safeTx' && paid.refund) || fail(), {}, 'ETH').onTop, /^[0-9,]+(\.[0-9]+)?$/)
 })
 
 const item = (itemType: number, token: string, id: string, amount: string, end = amount) => ({

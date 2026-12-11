@@ -18,7 +18,7 @@ import { ContractSection } from './ContractSection.tsx'
 import { ReviewContext, type Review } from './context.ts'
 import { useAddressFacts } from './hooks.ts'
 import { PanelHost, PanelProvider } from './Panel.tsx'
-import { Alert } from './parts.tsx'
+import { Alert, ChainIcon } from './parts.tsx'
 import { accountOf, kindOf, siteOf, whatOf } from './request.ts'
 import { empoweredOf, recognisedOf } from './signature.ts'
 import { MessageSection, SignatureCompare, SignatureSimulation } from './signature.tsx'
@@ -131,9 +131,7 @@ export function ReviewPage({ request }: { request: SigningRequest }) {
                   <span className="flex items-center gap-2">
                     <span className="text-gray-500">Network</span>
                     <span className="flex items-center gap-1.5 font-medium text-gray-900">
-                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#627eea] text-[9px] text-white">
-                        Ξ
-                      </span>
+                      <ChainIcon chainId={chainId} name={chainName(chainId)} />
                       {chainName(chainId)}
                     </span>
                     <span className="text-xs text-gray-400">chainId: {chainId}</span>

@@ -12,6 +12,7 @@ import { remember } from '../gates/remember.ts'
 import { requestKey, type TimedLine, type Verification, type VerificationStore } from '../gates/verification.ts'
 import type { ChainRequestArgs, Hex, SigningRequest } from '../messages.ts'
 import { attesterStore } from './attesters.ts'
+import { nativeCurrencyOf } from '../rpc/catalog.ts'
 import { providerFor, type Reader } from './provider.ts'
 import { inputsKey } from './inputs.ts'
 import { EMPTY_INDEX, registryIndex } from './registry.ts'
@@ -66,13 +67,11 @@ export function forgetClearSigning(request: SigningRequest) {
   stores.delete(key)
 }
 
-// The chains that pay their fees in ether. A chain that is not here has
-// no known native currency, so the library shows its amounts raw.
-const ETHER_CHAINS = new Set([1, 11155111, 560048, 17000, 10, 8453, 42161, 59144, 480, 7777777, 130])
-
+// A chain with no known native coin gives null, so the library shows its
+// amounts raw.
 export function chainInfoOf(chain: ChainConfig | undefined): ChainInfoResult | null {
-  if (!chain || !ETHER_CHAINS.has(chain.id)) return null
-  return { name: chain.name, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 } }
+  const nativeCurrency = chain && nativeCurrencyOf(chain.id)
+  return chain && nativeCurrency ? { name: chain.name, nativeCurrency } : null
 }
 
 function readerFor(chain: ChainConfig): Reader {

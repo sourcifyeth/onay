@@ -5,6 +5,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1,
   "name": "Ethereum Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://eth.blockscout.com",
   "pro": true,
@@ -15,6 +16,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 10,
   "name": "OP Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://explorer.optimism.io",
   "pro": true,
@@ -25,6 +27,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 14,
   "name": "Flare Mainnet",
+  "coin": "FLR",
   "etherscan": false,
   "blockscout": "https://flare-explorer.flare.network",
   "pro": false,
@@ -35,6 +38,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 19,
   "name": "Songbird Canary Network",
+  "coin": "SGB",
   "etherscan": false,
   "blockscout": "https://songbird-explorer.flare.network",
   "pro": false,
@@ -45,6 +49,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 25,
   "name": "Cronos Mainnet",
+  "coin": "CRO",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -55,6 +60,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 30,
   "name": "Rootstock",
+  "coin": "RBTC",
   "etherscan": false,
   "blockscout": "https://rootstock.blockscout.com",
   "pro": true,
@@ -65,6 +71,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 31,
   "name": "Rootstock Testnet",
+  "coin": "tRBTC",
   "etherscan": false,
   "blockscout": "https://rootstock-testnet.blockscout.com",
   "pro": true,
@@ -75,6 +82,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 40,
   "name": "Telos Mainnet",
+  "coin": "TLOS",
   "etherscan": false,
   "blockscout": "https://teloscan.io",
   "pro": false,
@@ -85,6 +93,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 50,
   "name": "XDC Mainnet",
+  "coin": "XDC",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -95,6 +104,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 51,
   "name": "XDC Apothem Testnet",
+  "coin": "TXDC",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -105,6 +115,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 56,
   "name": "BNB Smart Chain Mainnet",
+  "coin": "BNB",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -115,6 +126,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 57,
   "name": "Syscoin Mainnet",
+  "coin": "SYS",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -125,6 +137,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 61,
   "name": "Ethereum Classic",
+  "coin": "ETC",
   "etherscan": false,
   "blockscout": "https://etc.blockscout.com",
   "pro": true,
@@ -135,6 +148,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 63,
   "name": "Ethereum Classic Mordor",
+  "coin": "METC",
   "etherscan": false,
   "blockscout": "https://etc-mordor.blockscout.com",
   "pro": true,
@@ -145,6 +159,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 66,
   "name": "OKXChain Mainnet",
+  "coin": "OKT",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -155,6 +170,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 81,
   "name": "Astar Shibuya",
+  "coin": "JOC",
   "etherscan": false,
   "blockscout": "https://shibuya.blockscout.com",
   "pro": true,
@@ -165,6 +181,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 83,
   "name": "Meter Testnet",
+  "coin": "MTR",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -175,6 +192,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 88,
   "name": "Viction",
+  "coin": "VIC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -185,6 +203,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 89,
   "name": "Viction Testnet",
+  "coin": "VIC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -195,6 +214,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 96,
   "name": "Bitkub Chain",
+  "coin": "KUB",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -205,6 +225,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 97,
   "name": "BNB Smart Chain Testnet",
+  "coin": "tBNB",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -215,6 +236,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 100,
   "name": "Gnosis",
+  "coin": "XDAI",
   "etherscan": true,
   "blockscout": "https://gnosisscan.io",
   "pro": true,
@@ -225,6 +247,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 106,
   "name": "Velas Mainnet",
+  "coin": "VLX",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -235,6 +258,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 109,
   "name": "Shibarium",
+  "coin": "BONE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -245,6 +269,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 114,
   "name": "Flare Testnet Coston2",
+  "coin": "C2FLR",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -255,6 +280,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 122,
   "name": "Fuse",
+  "coin": "FUSE",
   "etherscan": false,
   "blockscout": "https://explorer.fuse.io",
   "pro": true,
@@ -265,6 +291,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 123,
   "name": "Fuse Sparknet",
+  "coin": "SPARK",
   "etherscan": false,
   "blockscout": "https://explorer.fusespark.io",
   "pro": true,
@@ -275,6 +302,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 130,
   "name": "Unichain Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://unichain.blockscout.com",
   "pro": true,
@@ -285,6 +313,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 133,
   "name": "HSKChain Testnet",
+  "coin": "HSK",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -295,6 +324,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 137,
   "name": "Polygon Mainnet",
+  "coin": "POL",
   "etherscan": true,
   "blockscout": "https://polygon.blockscout.com",
   "pro": true,
@@ -305,6 +335,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 143,
   "name": "Monad Mainnet",
+  "coin": "MON",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -315,6 +346,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 146,
   "name": "Sonic Mainnet",
+  "coin": "S",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -325,6 +357,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 169,
   "name": "Manta Pacific Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -335,6 +368,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 177,
   "name": "HashKey",
+  "coin": "HSK",
   "etherscan": false,
   "blockscout": "https://hsk.blockscout.com",
   "pro": true,
@@ -345,6 +379,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 196,
   "name": "X Layer Mainnet",
+  "coin": "OKB",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -355,6 +390,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 199,
   "name": "BitTorrent Chain Mainnet",
+  "coin": "BTT",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -365,6 +401,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 204,
   "name": "opBNB Mainnet",
+  "coin": "BNB",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -375,6 +412,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 223,
   "name": "B2 Mainnet",
+  "coin": "BTC",
   "etherscan": false,
   "blockscout": "https://mainnet-backend.bsquared.network",
   "pro": false,
@@ -385,6 +423,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 232,
   "name": "Lens",
+  "coin": "GHO",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -395,6 +434,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 239,
   "name": "TAC Mainnet",
+  "coin": "TAC",
   "etherscan": false,
   "blockscout": "https://explorer.tac.build",
   "pro": true,
@@ -405,6 +445,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 240,
   "name": "Cronos zkEVM Testnet",
+  "coin": "zkTCRO",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -415,6 +456,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 250,
   "name": "Fantom Opera",
+  "coin": "FTM",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -425,6 +467,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 252,
   "name": "Fraxtal Mainnet",
+  "coin": "FRAX",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -435,6 +478,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 288,
   "name": "Boba Network",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -445,6 +489,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 291,
   "name": "Orderly",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.orderly.network",
   "pro": true,
@@ -455,6 +500,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 295,
   "name": "Hedera Mainnet",
+  "coin": "HBAR",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -465,6 +511,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 296,
   "name": "Hedera Testnet",
+  "coin": "HBAR",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -475,6 +522,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 300,
   "name": "ZKsync Era Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://zksync-sepolia.blockscout.com",
   "pro": true,
@@ -485,6 +533,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 314,
   "name": "Filecoin Virtual Machine",
+  "coin": "FIL",
   "etherscan": false,
   "blockscout": "https://filecoin.blockscout.com",
   "pro": true,
@@ -495,6 +544,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 324,
   "name": "ZKsync Era",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://zksync.blockscout.com",
   "pro": true,
@@ -505,6 +555,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 338,
   "name": "Cronos Testnet",
+  "coin": "TCRO",
   "etherscan": false,
   "blockscout": "https://cronos-testnet.blockscout.com",
   "pro": true,
@@ -515,6 +566,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 360,
   "name": "Shape",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://shapescan.xyz",
   "pro": true,
@@ -525,6 +577,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 369,
   "name": "PulseChain Mainnet",
+  "coin": "PLS",
   "etherscan": false,
   "blockscout": "https://api.scan.pulsechain.com",
   "pro": false,
@@ -535,6 +588,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 388,
   "name": "Cronos zkEVM Mainnet",
+  "coin": "zkCRO",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -545,6 +599,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 401,
   "name": "Ozone Chain Testnet",
+  "coin": "OZO",
   "etherscan": false,
   "blockscout": "https://testnet.ozonescan.io",
   "pro": false,
@@ -555,6 +610,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 480,
   "name": "World Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://worldchain-mainnet.explorer.alchemy.com",
   "pro": true,
@@ -565,6 +621,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 488,
   "name": "BXN",
+  "coin": "BXN",
   "etherscan": false,
   "blockscout": "https://blackfortscan.com",
   "pro": true,
@@ -575,6 +632,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 545,
   "name": "Flow Testnet",
+  "coin": "FLOW",
   "etherscan": false,
   "blockscout": "https://testnet.evm.flow.com",
   "pro": true,
@@ -585,6 +643,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 592,
   "name": "Astar",
+  "coin": "ASTR",
   "etherscan": false,
   "blockscout": "https://astar.blockscout.com",
   "pro": true,
@@ -595,6 +654,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 714,
   "name": "Eden",
+  "coin": "TIA",
   "etherscan": false,
   "blockscout": "https://eden.blockscout.com",
   "pro": true,
@@ -605,6 +665,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 731,
   "name": "Telcoin Network Mainnet",
+  "coin": "TEL",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -615,6 +676,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 747,
   "name": "Flow Mainnet",
+  "coin": "FLOW",
   "etherscan": false,
   "blockscout": "https://evm.flow.com",
   "pro": true,
@@ -625,6 +687,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 869,
   "name": "World Mobile",
+  "coin": "WMTX",
   "etherscan": false,
   "blockscout": "https://explorer.worldmobile.io",
   "pro": true,
@@ -635,6 +698,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 888,
   "name": "Wanchain Mainnet",
+  "coin": "WAN",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -645,6 +709,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 904,
   "name": "Ault Blockchain Mainnet",
+  "coin": "AULT",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -655,6 +720,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 919,
   "name": "Mode Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -665,6 +731,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 964,
   "name": "Subtensor EVM",
+  "coin": "TAO",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -675,6 +742,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 988,
   "name": "Stable Mainnet",
+  "coin": "USDT0",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -685,6 +753,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 998,
   "name": "Hyperliquid EVM Testnet",
+  "coin": "HYPE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -695,6 +764,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 999,
   "name": "HyperEVM Mainnet",
+  "coin": "WAN",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -705,6 +775,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1001,
   "name": "Kaia Kairos Testnet",
+  "coin": "KAIA",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -715,6 +786,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1029,
   "name": "BitTorrent Chain Testnet",
+  "coin": "BTT",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -725,6 +797,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1030,
   "name": "Conflux eSpace",
+  "coin": "CFX",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -735,6 +808,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1088,
   "name": "Metis Andromeda Mainnet",
+  "coin": "METIS",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -745,6 +819,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1101,
   "name": "Polygon zkEVM",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -755,6 +830,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1111,
   "name": "WEMIX3.0 Mainnet",
+  "coin": "WEMIX",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -765,6 +841,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1112,
   "name": "WEMIX3.0 Testnet",
+  "coin": "tWEMIX",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -775,6 +852,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1114,
   "name": "Core Blockchain Testnet2",
+  "coin": "tCORE2",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -785,6 +863,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1116,
   "name": "Core Blockchain Mainnet",
+  "coin": "CORE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -795,6 +874,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1135,
   "name": "Lisk ",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://blockscout.lisk.com",
   "pro": true,
@@ -805,6 +885,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1285,
   "name": "Moonriver",
+  "coin": "MOVR",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -815,6 +896,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1287,
   "name": "Moonbase Alpha",
+  "coin": "DEV",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -825,6 +907,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1301,
   "name": "Unichain Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://unichain-sepolia.blockscout.com",
   "pro": true,
@@ -835,6 +918,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1315,
   "name": "DATA Network Aeneid",
+  "coin": "DATA",
   "etherscan": false,
   "blockscout": "https://aeneid.datanetscan.io",
   "pro": true,
@@ -845,6 +929,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1328,
   "name": "Sei Testnet",
+  "coin": "SEI",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -855,6 +940,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1329,
   "name": "Sei Mainnet",
+  "coin": "SEI",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -865,6 +951,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1439,
   "name": "Injective Testnet",
+  "coin": "INJ",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -875,6 +962,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1480,
   "name": "Vana",
+  "coin": "VANA",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -885,6 +973,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1514,
   "name": "DATA Network",
+  "coin": "DATA",
   "etherscan": false,
   "blockscout": "https://www.datanetscan.io",
   "pro": true,
@@ -895,6 +984,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1597,
   "name": "Reactive Network Mainnet",
+  "coin": "REACT",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -905,6 +995,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1625,
   "name": "Gravity Alpha Mainnet",
+  "coin": "G",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -915,6 +1006,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1643,
   "name": "XGR Mainnet",
+  "coin": "XGR",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -925,6 +1017,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1672,
   "name": "Pharos Mainnet",
+  "coin": "PROS",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -935,6 +1028,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1729,
   "name": "Reya",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.reya.network",
   "pro": true,
@@ -945,6 +1039,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1740,
   "name": "Metal L2 Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -955,6 +1050,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1750,
   "name": "Metal L2",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -965,6 +1061,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1776,
   "name": "Injective",
+  "coin": "INJ",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -975,6 +1072,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1829,
   "name": "Playnance Playblock",
+  "coin": "PBG",
   "etherscan": false,
   "blockscout": "https://explorer.playblock.io",
   "pro": true,
@@ -985,6 +1083,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1868,
   "name": "Soneium",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://soneium.blockscout.com",
   "pro": true,
@@ -995,6 +1094,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1874,
   "name": "Whitechain Sepolia Testnet",
+  "coin": "WBT",
   "etherscan": false,
   "blockscout": "https://explorer.testnet.whitechain.io",
   "pro": false,
@@ -1005,6 +1105,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1875,
   "name": "Whitechain",
+  "coin": "WBT",
   "etherscan": false,
   "blockscout": "https://explorer.whitechain.io",
   "pro": false,
@@ -1015,6 +1116,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1890,
   "name": "LightLink Phoenix Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://phoenix.lightlink.io",
   "pro": true,
@@ -1025,6 +1127,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1891,
   "name": "LightLink Pegasus Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://pegasus.lightlink.io",
   "pro": true,
@@ -1035,6 +1138,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1923,
   "name": "Swellchain",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1045,6 +1149,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1924,
   "name": "Swellchain Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1055,6 +1160,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1946,
   "name": "Soneium Minato Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://soneium-minato.blockscout.com",
   "pro": true,
@@ -1065,6 +1171,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1952,
   "name": "X Layer Testnet",
+  "coin": "OKB",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1075,6 +1182,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2017,
   "name": "Telcoin Network Testnet",
+  "coin": "TEL",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1085,6 +1193,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2020,
   "name": "Ronin Mainnet",
+  "coin": "RON",
   "etherscan": false,
   "blockscout": "https://explorer.roninchain.com",
   "pro": true,
@@ -1095,6 +1204,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2201,
   "name": "Stable Testnet",
+  "coin": "USDT0",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1105,6 +1215,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2221,
   "name": "Kava Testnet",
+  "coin": "TKAVA",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1115,6 +1226,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2222,
   "name": "Kava",
+  "coin": "KAVA",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1125,6 +1237,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2288,
   "name": "Moca Chain",
+  "coin": "MOCA",
   "etherscan": false,
   "blockscout": "https://scan.mocachain.org",
   "pro": true,
@@ -1135,6 +1248,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2345,
   "name": "GOAT Network",
+  "coin": "BTC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1145,6 +1259,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2366,
   "name": "KiteAI Mainnet",
+  "coin": "KITE",
   "etherscan": false,
   "blockscout": "https://kitescan.ai",
   "pro": true,
@@ -1155,6 +1270,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2368,
   "name": "KiteAI Testnet",
+  "coin": "KITE",
   "etherscan": false,
   "blockscout": "https://testnet.kitescan.ai",
   "pro": true,
@@ -1165,6 +1281,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2391,
   "name": "TAC SPB",
+  "coin": "TAC",
   "etherscan": false,
   "blockscout": "https://spb.explorer.tac.build",
   "pro": true,
@@ -1175,6 +1292,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2442,
   "name": "Polygon zkEVM Cardona Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1185,6 +1303,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2523,
   "name": "Fraxtal Hoodi Testnet",
+  "coin": "FRAX",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1195,6 +1314,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2700,
   "name": "Orbinum Testnet",
+  "coin": "ORB",
   "etherscan": false,
   "blockscout": "https://explorer.testnet.orbinum.network",
   "pro": false,
@@ -1205,6 +1325,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2741,
   "name": "Abstract Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1215,6 +1336,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2818,
   "name": "Morph",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1225,6 +1347,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2910,
   "name": "Morph Hoodi",
+  "coin": null,
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1235,6 +1358,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 3111,
   "name": "Alpha Chain Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://scan.goalpha.org",
   "pro": false,
@@ -1245,6 +1369,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 3338,
   "name": "peaq",
+  "coin": "PEAQ",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1255,6 +1380,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 3343,
   "name": "Edge",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1265,6 +1391,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 3637,
   "name": "Botanix Mainnet",
+  "coin": "BTC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1275,6 +1402,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4000,
   "name": "Ozone Chain Mainnet",
+  "coin": "OZO",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1285,6 +1413,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4114,
   "name": "Citrea Mainnet",
+  "coin": "cBTC",
   "etherscan": false,
   "blockscout": "https://explorer.mainnet.citrea.xyz",
   "pro": false,
@@ -1295,6 +1424,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4153,
   "name": "RISE",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.risechain.com",
   "pro": false,
@@ -1305,6 +1435,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4200,
   "name": "Merlin Mainnet",
+  "coin": "BTC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1315,6 +1446,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4202,
   "name": "Lisk Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1325,6 +1457,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4217,
   "name": "Tempo Mainnet",
+  "coin": "USD",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1335,6 +1468,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4326,
   "name": "MegaETH Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://megaeth.blockscout.com",
   "pro": true,
@@ -1345,6 +1479,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4352,
   "name": "Memecore Mainnet",
+  "coin": "M",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1355,6 +1490,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4460,
   "name": "Orderly Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://testnet-explorer.orderly.org",
   "pro": false,
@@ -1365,6 +1501,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4663,
   "name": "Robinhood Chain",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://robinhoodchain.blockscout.com",
   "pro": true,
@@ -1375,6 +1512,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4689,
   "name": "IoTeX Network Mainnet",
+  "coin": "IOTX",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1385,6 +1523,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4690,
   "name": "IoTeX Network Testnet",
+  "coin": "IOTX",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1395,6 +1534,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4801,
   "name": "World Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://worldchain-sepolia.explorer.alchemy.com",
   "pro": true,
@@ -1405,6 +1545,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 4888,
   "name": "BXN Testnet",
+  "coin": "BXNT",
   "etherscan": false,
   "blockscout": "https://testnet.blackfortscan.com",
   "pro": true,
@@ -1415,6 +1556,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5000,
   "name": "Mantle Mainnet",
+  "coin": "MNT",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1425,6 +1567,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5003,
   "name": "Mantle Sepolia Testnet",
+  "coin": "MNT",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1435,6 +1578,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5042,
   "name": "Arc Mainnet",
+  "coin": "USDC",
   "etherscan": true,
   "blockscout": "https://explorer.arc.io",
   "pro": true,
@@ -1445,6 +1589,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5115,
   "name": "Citrea Testnet",
+  "coin": "cBTC",
   "etherscan": false,
   "blockscout": "https://explorer.testnet.citrea.xyz",
   "pro": false,
@@ -1455,6 +1600,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5330,
   "name": "Superseed",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1465,6 +1611,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5611,
   "name": "opBNB Testnet",
+  "coin": "tBNB",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1475,6 +1622,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5700,
   "name": "Syscoin Testnet Tanenbaum",
+  "coin": "tSYS",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1485,6 +1633,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 6122,
   "name": "Tea Mainnet",
+  "coin": "TEA",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1495,6 +1644,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 6292,
   "name": "MAYA CHAIN",
+  "coin": "M3G",
   "etherscan": false,
   "blockscout": "https://scan.mayachain.io",
   "pro": false,
@@ -1505,6 +1655,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 6343,
   "name": "MegaETH Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1515,6 +1666,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 6497,
   "name": "Awaji",
+  "coin": "MIZU",
   "etherscan": false,
   "blockscout": "https://awaji.blockscout.com",
   "pro": true,
@@ -1525,6 +1677,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 6498,
   "name": "Mizuhiki",
+  "coin": "MIZU",
   "etherscan": false,
   "blockscout": "https://mizuhiki.blockscout.com",
   "pro": true,
@@ -1535,6 +1688,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 7000,
   "name": "ZetaChain",
+  "coin": "ZETA",
   "etherscan": false,
   "blockscout": "https://zetascan.com",
   "pro": true,
@@ -1545,6 +1699,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 7001,
   "name": "ZetaChain: Athens Testnet",
+  "coin": "ZETA",
   "etherscan": false,
   "blockscout": "https://testnet.zetascan.com",
   "pro": true,
@@ -1555,6 +1710,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 7560,
   "name": "Cyber Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1565,6 +1721,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 7741,
   "name": "RWA Chain",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.rwa-chain.io",
   "pro": false,
@@ -1575,6 +1732,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 8217,
   "name": "Kaia Mainnet",
+  "coin": "KAIA",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1585,6 +1743,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 8453,
   "name": "Base Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://base.blockscout.com",
   "pro": true,
@@ -1595,6 +1754,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 9745,
   "name": "Plasma Mainnet",
+  "coin": "XPL",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1605,6 +1765,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 9746,
   "name": "Plasma Testnet",
+  "coin": "XPL",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1615,6 +1776,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 10143,
   "name": "Monad Testnet",
+  "coin": "MON",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1625,6 +1787,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 10200,
   "name": "Gnosis Chiado Testnet",
+  "coin": "XDAI",
   "etherscan": false,
   "blockscout": "https://gnosis-chiado.blockscout.com",
   "pro": true,
@@ -1635,6 +1798,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 10904,
   "name": "Ault Blockchain Testnet",
+  "coin": "AULT",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1645,6 +1809,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 11011,
   "name": "Shape Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://sepolia.shapescan.xyz",
   "pro": true,
@@ -1655,6 +1820,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 11124,
   "name": "Abstract Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1665,6 +1831,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 11235,
   "name": "Haqq Network",
+  "coin": "ISLM",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1675,6 +1842,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 13371,
   "name": "Immutable zkEVM",
+  "coin": "IMX",
   "etherscan": false,
   "blockscout": "https://explorer.immutable.com",
   "pro": true,
@@ -1685,6 +1853,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 13473,
   "name": "Immutable zkEVM Testnet",
+  "coin": "tIMX",
   "etherscan": false,
   "blockscout": "https://explorer.testnet.immutable.com",
   "pro": true,
@@ -1695,6 +1864,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 14601,
   "name": "Sonic Testnet",
+  "coin": "S",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -1705,6 +1875,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 14800,
   "name": "Vana Moksha Testnet",
+  "coin": "VANA",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1715,6 +1886,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 16602,
   "name": "0G Galileo Testnet",
+  "coin": "0G",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1725,6 +1897,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 16661,
   "name": "0G Mainnet",
+  "coin": "0G",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1735,6 +1908,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 17000,
   "name": "Holesky",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1745,6 +1919,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 19480,
   "name": "QMS Testnet",
+  "coin": "QMS",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1755,6 +1930,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 20310,
   "name": "Alpen Testnet III",
+  "coin": "sBTC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1765,6 +1941,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 23294,
   "name": "Oasis Sapphire Mainnet",
+  "coin": "ROSE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1775,6 +1952,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 23295,
   "name": "Oasis Sapphire Testnet",
+  "coin": "TEST",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1785,6 +1963,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 25925,
   "name": "Bitkub Chain Testnet",
+  "coin": "tKUB",
   "etherscan": false,
   "blockscout": "https://testnet.kubscan.com",
   "pro": false,
@@ -1795,6 +1974,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 29032,
   "name": "Alpen",
+  "coin": "BTC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1805,6 +1985,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 31611,
   "name": "Mezo Testnet",
+  "coin": "BTC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1815,6 +1996,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 31612,
   "name": "Mezo",
+  "coin": "BTC",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1825,6 +2007,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 32026,
   "name": "Numen Mainnet",
+  "coin": "NUMN",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1835,6 +2018,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 32769,
   "name": "Zilliqa 2 Mainnet",
+  "coin": "ZIL",
   "etherscan": false,
   "blockscout": "https://zilliqa.blockscout.com",
   "pro": true,
@@ -1845,6 +2029,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 33111,
   "name": "APE Curtis",
+  "coin": "APE",
   "etherscan": false,
   "blockscout": "https://apechain-curtis.blockscout.com",
   "pro": true,
@@ -1855,6 +2040,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 33139,
   "name": "ApeChain",
+  "coin": "APE",
   "etherscan": false,
   "blockscout": "https://apechain.blockscout.com",
   "pro": true,
@@ -1865,6 +2051,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 33431,
   "name": "Edge Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1875,6 +2062,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 34443,
   "name": "Mode",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.mode.network",
   "pro": true,
@@ -1885,6 +2073,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 36888,
   "name": "AB Core Mainnet",
+  "coin": "AB",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1895,6 +2084,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 36900,
   "name": "ADI Chain",
+  "coin": "ADI",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1905,6 +2095,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 37111,
   "name": "Lens Testnet",
+  "coin": "GRASS",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1915,6 +2106,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 42161,
   "name": "Arbitrum One Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://arbitrum.blockscout.com",
   "pro": true,
@@ -1925,6 +2117,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 42170,
   "name": "Arbitrum Nova",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://arbitrum-nova.blockscout.com",
   "pro": true,
@@ -1935,6 +2128,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 42220,
   "name": "Celo Mainnet",
+  "coin": "CELO",
   "etherscan": true,
   "blockscout": "https://celo.blockscout.com",
   "pro": true,
@@ -1945,6 +2139,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 42261,
   "name": "Oasis Emerald Testnet",
+  "coin": "TEST",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1955,6 +2150,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 42262,
   "name": "Oasis Emerald Mainnet",
+  "coin": "ROSE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1965,6 +2161,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 42431,
   "name": "Tempo Testnet Moderato",
+  "coin": "USD",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1975,6 +2172,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 42793,
   "name": "Etherlink",
+  "coin": "XTZ",
   "etherscan": false,
   "blockscout": "https://explorer.etherlink.com",
   "pro": true,
@@ -1985,6 +2183,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 43111,
   "name": "Hemi",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -1995,6 +2194,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 43113,
   "name": "Avalanche Fuji Testnet",
+  "coin": "AVAX",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2005,6 +2205,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 43114,
   "name": "Avalanche C-Chain",
+  "coin": "AVAX",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2015,6 +2216,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 43522,
   "name": "Memecore Insectarium Testnet",
+  "coin": "M",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2025,6 +2227,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 46630,
   "name": "Robinhood Chain Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2035,6 +2238,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 47763,
   "name": "Neo X Mainnet",
+  "coin": "GAS",
   "etherscan": false,
   "blockscout": "https://xexplorer.neo.org",
   "pro": false,
@@ -2045,6 +2249,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 48898,
   "name": "Zircuit Garfield Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2055,6 +2260,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 48900,
   "name": "Zircuit Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2065,6 +2271,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 52014,
   "name": "Electroneum",
+  "coin": "ETN",
   "etherscan": false,
   "blockscout": "https://electroneum.blockscout.com",
   "pro": true,
@@ -2075,6 +2282,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 52401,
   "name": "Quinvium",
+  "coin": "QU",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2085,6 +2293,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 53302,
   "name": "Superseed Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2095,6 +2304,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 54211,
   "name": "Haqq Chain Testnet",
+  "coin": "ISLMT",
   "etherscan": false,
   "blockscout": "https://explorer.testedge2.haqq.network",
   "pro": false,
@@ -2105,6 +2315,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 57057,
   "name": "zkTanenbaum Testnet",
+  "coin": null,
   "etherscan": false,
   "blockscout": "https://explorer-zk.tanenbaum.io",
   "pro": false,
@@ -2115,6 +2326,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 57073,
   "name": "Ink",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.inkonchain.com",
   "pro": true,
@@ -2125,6 +2337,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 59141,
   "name": "Linea Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2135,6 +2348,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 59144,
   "name": "Linea Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2145,6 +2359,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 59902,
   "name": "Metis Sepolia Testnet",
+  "coin": "tMETIS",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2155,6 +2370,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 60808,
   "name": "BOB",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2165,6 +2381,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 61803,
   "name": "Etica Mainnet",
+  "coin": "EGAZ",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2175,6 +2392,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 61901,
   "name": "Mova Mainnet V2",
+  "coin": null,
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2185,6 +2403,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 69420,
   "name": "Alchemy Sepolia",
+  "coin": "CHEESE",
   "etherscan": false,
   "blockscout": "https://alchemy-sepolia.explorer.alchemy.com",
   "pro": true,
@@ -2195,6 +2414,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 69797,
   "name": "OysBio Chain",
+  "coin": "OYS",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2205,6 +2425,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 77410,
   "name": "RWA Chain Sepolia",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://sepolia-explorer.rwa-chain.io",
   "pro": false,
@@ -2215,6 +2436,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 80002,
   "name": "Polygon Amoy Testnet",
+  "coin": "POL",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2225,6 +2447,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 80069,
   "name": "Berachain Bepolia Testnet",
+  "coin": "BERA",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2235,6 +2458,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 80094,
   "name": "Berachain Mainnet",
+  "coin": "BERA",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2245,6 +2469,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 81224,
   "name": "Codex",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2255,6 +2480,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 81457,
   "name": "Blast",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2265,6 +2491,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 84532,
   "name": "Base Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://base-sepolia.blockscout.com",
   "pro": true,
@@ -2275,6 +2502,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 97476,
   "name": "Doma Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer-testnet.doma.xyz",
   "pro": true,
@@ -2285,6 +2513,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 97477,
   "name": "Doma Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.doma.xyz",
   "pro": true,
@@ -2295,6 +2524,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 97741,
   "name": "Pepe Unchained",
+  "coin": "PEPU",
   "etherscan": false,
   "blockscout": "https://pepuscan.com",
   "pro": true,
@@ -2305,6 +2535,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 98866,
   "name": "Plume Mainnet",
+  "coin": "PLUME",
   "etherscan": false,
   "blockscout": "https://explorer.plume.org",
   "pro": true,
@@ -2315,6 +2546,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 98867,
   "name": "Plume Testnet",
+  "coin": "PLUME",
   "etherscan": false,
   "blockscout": "https://testnet-explorer.plume.org",
   "pro": true,
@@ -2325,6 +2557,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 99801,
   "name": "Kinetiq Elysium Testnet",
+  "coin": "HYPE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2335,6 +2568,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 99901,
   "name": "Elysium",
+  "coin": "HYPE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2345,6 +2579,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 100009,
   "name": "VeChain Mainnet",
+  "coin": "VET",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2355,6 +2590,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 101010,
   "name": "Stability Global Trust Network",
+  "coin": "FREE",
   "etherscan": false,
   "blockscout": "https://explorer.stabilityprotocol.com",
   "pro": false,
@@ -2365,6 +2601,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 102030,
   "name": "Creditcoin",
+  "coin": "CTC",
   "etherscan": false,
   "blockscout": "https://creditcoin.blockscout.com",
   "pro": true,
@@ -2375,6 +2612,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 102031,
   "name": "Creditcoin Testnet",
+  "coin": "tCTC",
   "etherscan": false,
   "blockscout": "https://creditcoin-testnet.blockscout.com",
   "pro": true,
@@ -2385,6 +2623,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 102032,
   "name": "Creditcoin Devnet",
+  "coin": "devCTC",
   "etherscan": false,
   "blockscout": "https://creditcoin-devnet.blockscout.com",
   "pro": true,
@@ -2395,6 +2634,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 127001,
   "name": "Gravity",
+  "coin": "G",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2405,6 +2645,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 127823,
   "name": "Etherlink Shadownet",
+  "coin": "XTZ",
   "etherscan": false,
   "blockscout": "https://shadownet.explorer.etherlink.com",
   "pro": true,
@@ -2415,6 +2656,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 167000,
   "name": "Taiko Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2425,6 +2667,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 167013,
   "name": "Taiko Hoodi",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2435,6 +2678,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 181228,
   "name": "HPP Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://sepolia-explorer.hpp.io",
   "pro": true,
@@ -2445,6 +2689,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 190415,
   "name": "HPP Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.hpp.io",
   "pro": true,
@@ -2455,6 +2700,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 202601,
   "name": "Ronin Saigon Testnet",
+  "coin": "RON",
   "etherscan": false,
   "blockscout": "https://saigon-explorer.roninchain.com",
   "pro": true,
@@ -2465,6 +2711,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 205205,
   "name": "Auroria Testnet",
+  "coin": "tSTRAX",
   "etherscan": false,
   "blockscout": "https://auroria.explorer.xertra.com",
   "pro": false,
@@ -2475,6 +2722,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 222888,
   "name": "Moca Chain Testnet",
+  "coin": "MOCA",
   "etherscan": false,
   "blockscout": "https://testnet-scan.mocachain.org",
   "pro": true,
@@ -2485,6 +2733,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 314159,
   "name": "Filecoin Calibration Testnet",
+  "coin": "tFIL",
   "etherscan": false,
   "blockscout": "https://filecoin-testnet.blockscout.com",
   "pro": true,
@@ -2495,6 +2744,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 320261,
   "name": "Numen Testnet",
+  "coin": "tNUMN",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2505,6 +2755,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 323432,
   "name": "World Mobile Testnet",
+  "coin": "WOMOX",
   "etherscan": false,
   "blockscout": "https://testnet-explorer.worldmobile.net",
   "pro": true,
@@ -2515,6 +2766,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 421614,
   "name": "Arbitrum Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://arbitrum-sepolia.blockscout.com",
   "pro": true,
@@ -2525,6 +2777,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 482120,
   "name": "Bitcoin Swap",
+  "coin": "BTCw",
   "etherscan": false,
   "blockscout": "https://explorer.btcw.tech",
   "pro": false,
@@ -2535,6 +2788,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 511111,
   "name": "Alpha Chain Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://testnet-scan.goalpha.org",
   "pro": false,
@@ -2545,6 +2799,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 534352,
   "name": "Scroll",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://scrollscan.com",
   "pro": true,
@@ -2555,6 +2810,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 560048,
   "name": "Ethereum Hoodi Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://eth-hoodi.blockscout.com",
   "pro": true,
@@ -2565,6 +2821,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 612044,
   "name": "Cross Testnet",
+  "coin": "tONE",
   "etherscan": false,
   "blockscout": "https://testnet.crossscan.io",
   "pro": true,
@@ -2575,6 +2832,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 612055,
   "name": "Cross Mainnet",
+  "coin": "ONE",
   "etherscan": false,
   "blockscout": "https://www.crossscan.io",
   "pro": true,
@@ -2585,6 +2843,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 660279,
   "name": "Xai Mainnet",
+  "coin": "XAI",
   "etherscan": false,
   "blockscout": "https://explorer.xai-chain.net",
   "pro": false,
@@ -2595,6 +2854,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 685685,
   "name": "Gensyn Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://gensyn-testnet.explorer.alchemy.com",
   "pro": true,
@@ -2605,6 +2865,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 685689,
   "name": "Gensyn",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://gensyn-mainnet.explorer.alchemy.com",
   "pro": true,
@@ -2615,6 +2876,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 688689,
   "name": "Pharos Atlantic Testnet",
+  "coin": null,
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2625,6 +2887,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 737373,
   "name": "Katana Bokuto",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2635,6 +2898,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 743111,
   "name": "Hemi Sepolia",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2645,6 +2909,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 747474,
   "name": "Katana Mainnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": null,
   "pro": false,
@@ -2655,6 +2920,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 763373,
   "name": "Ink Sepolia",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer-sepolia.inkonchain.com",
   "pro": true,
@@ -2665,6 +2931,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 808813,
   "name": "BOB Sepolia",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2675,6 +2942,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 812242,
   "name": "Codex Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2685,6 +2953,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1234571,
   "name": "Primium Testnet",
+  "coin": "DEX",
   "etherscan": false,
   "blockscout": "https://explorer-testnet.codexnetwork.org",
   "pro": false,
@@ -2695,6 +2964,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1440000,
   "name": "XRPL EVM Sidechain",
+  "coin": "XRP",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2705,6 +2975,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1449000,
   "name": "XRPL EVM Sidechain Testnet",
+  "coin": "XRP",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2715,6 +2986,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 3441006,
   "name": "Manta Pacific Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2725,6 +2997,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5042002,
   "name": "Arc Testnet",
+  "coin": "USDC",
   "etherscan": false,
   "blockscout": "https://testnet.arcscan.app",
   "pro": true,
@@ -2735,6 +3008,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5201420,
   "name": "Electroneum Testnet",
+  "coin": "ETN",
   "etherscan": false,
   "blockscout": "https://electroneum-testnet.blockscout.com",
   "pro": true,
@@ -2745,6 +3019,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5318007,
   "name": "Reactive Network Lasna",
+  "coin": "lREACT",
   "etherscan": false,
   "blockscout": "https://lasna-api.reactscan.net",
   "pro": false,
@@ -2755,6 +3030,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 5734951,
   "name": "Jovay Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2765,6 +3041,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 6281971,
   "name": "DogeOS Chikyu Testnet",
+  "coin": "DOGE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2775,6 +3052,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 7777777,
   "name": "Zora",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.zora.energy",
   "pro": false,
@@ -2785,6 +3063,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 11142220,
   "name": "Celo Sepolia Testnet",
+  "coin": "CELO",
   "etherscan": true,
   "blockscout": "https://celo-sepolia.blockscout.com",
   "pro": true,
@@ -2795,6 +3074,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 11155111,
   "name": "Ethereum Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://eth-sepolia.blockscout.com",
   "pro": true,
@@ -2805,6 +3085,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 11155420,
   "name": "OP Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": true,
   "blockscout": "https://testnet-explorer.optimism.io",
   "pro": true,
@@ -2815,6 +3096,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 11155931,
   "name": "RISE Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.testnet.riselabs.xyz",
   "pro": false,
@@ -2825,6 +3107,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 12227332,
   "name": "Neo X Testnet T4",
+  "coin": "GAS",
   "etherscan": false,
   "blockscout": "https://xt4scan.ngd.network",
   "pro": false,
@@ -2835,6 +3118,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 20180427,
   "name": "Stability Testnet",
+  "coin": "FREE",
   "etherscan": false,
   "blockscout": "https://explorer.testnet.stabilityprotocol.com",
   "pro": false,
@@ -2845,6 +3129,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 245022934,
   "name": "Neon",
+  "coin": "NEON",
   "etherscan": false,
   "blockscout": "https://neon.blockscout.com",
   "pro": true,
@@ -2855,6 +3140,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 728126428,
   "name": "Tron Mainnet",
+  "coin": null,
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2865,6 +3151,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 999999999,
   "name": "Zora Sepolia Testnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://sepolia.explorer.zora.energy",
   "pro": false,
@@ -2875,6 +3162,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1213549903,
   "name": "Mirasmanda",
+  "coin": "GAS",
   "etherscan": false,
   "blockscout": "https://blockscout-backend.evm.mirasmanda.uz",
   "pro": false,
@@ -2885,6 +3173,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1215655279,
   "name": "Mirasmanda UAT Testnet",
+  "coin": "GAS",
   "etherscan": false,
   "blockscout": "https://blockscout-backend-uat.evm.mirasmanda.uz",
   "pro": false,
@@ -2895,6 +3184,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1313161554,
   "name": "Aurora Mainnet",
+  "coin": "ETH",
   "etherscan": false,
   "blockscout": "https://explorer.mainnet.aurora.dev",
   "pro": false,
@@ -2905,6 +3195,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 1666600000,
   "name": "Harmony Mainnet Shard 0",
+  "coin": "ONE",
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2915,6 +3206,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 2494104990,
   "name": "Tron Shasta",
+  "coin": null,
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2925,6 +3217,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 3448148188,
   "name": "Tron Nile",
+  "coin": null,
   "etherscan": false,
   "blockscout": null,
   "pro": false,
@@ -2935,6 +3228,7 @@ export const CATALOG_DATA: CatalogChain[] = [
  {
   "id": 60531373273,
   "name": "Latheon Testnet",
+  "coin": "LTH",
   "etherscan": false,
   "blockscout": "https://explorer.testnet.latheon.xyz",
   "pro": false,

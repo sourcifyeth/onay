@@ -95,7 +95,14 @@ export interface Target {
   source?: [string, string][]
   /** the transactions that the account sent to this contract before; null if the count is not known */
   interactions?: number | null
-  providers?: { name: string; answer: string; state: 'unknown' | 'good' | 'bad' }[]
+  providers?: {
+    name: string
+    answer: string
+    state: 'unknown' | 'good' | 'bad'
+    /** why the provider warns: the flag, what it means, and the field of the answer */
+    reasons?: { text: string; meaning: string; field: string }[]
+    sources?: string[]
+  }[]
   deployed?: string | null
   deployedBlock?: number | null
   creationTx?: string | null
