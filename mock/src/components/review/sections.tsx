@@ -12,6 +12,7 @@ import { Bang, Seal, Tick } from './SiteMark'
 import {
   AddressBookIcon,
   Alert,
+  ArgList,
   ChatIcon,
   CopyButton,
   copyText,
@@ -621,22 +622,12 @@ export function TransactionSection() {
               </>
             )}
           </p>
-          <dl className="border-t border-gray-100">
+          <div className="border-y border-gray-100">
             {c.decoded.args.length === 0 && (
               <p className="py-2 text-sm text-gray-500">This function has no arguments.</p>
             )}
-            {c.decoded.args.map((arg, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-[190px_minmax(0,1fr)] items-baseline gap-x-4 border-b border-gray-100 py-2"
-              >
-                <dt className="text-sm break-words text-gray-900">
-                  {arg.name} <span className="block font-mono text-[11px] text-gray-400">{arg.type}</span>
-                </dt>
-                <dd className="min-w-0 font-mono text-xs leading-relaxed break-all text-gray-700">{arg.value}</dd>
-              </div>
-            ))}
-          </dl>
+            <ArgList args={c.decoded.args} />
+          </div>
           {(c.decoded.more ?? 0) > 0 && (
             <p className="pt-2 text-xs text-gray-500">
               and {c.decoded.more} more {c.decoded.more === 1 ? 'value' : 'values'}. The Raw tab shows the full

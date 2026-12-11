@@ -9,7 +9,7 @@ import { InfoIcon } from '../cases/marks'
 import { PaneLink, usePanel } from '../cases/SidePanel'
 import { ClearSigning } from './ClearSigning'
 import { useCase } from './context'
-import { ChatIcon, CopyButton, DataIcon, Fact, LLM_PROMPT_SIGNATURE, Section, short } from './parts'
+import { ArgList, ChatIcon, CopyButton, DataIcon, Fact, LLM_PROMPT_SIGNATURE, Section, short } from './parts'
 import { AllowanceList, ChangeColumn, Note } from './sections'
 
 /** the signature of the open case. These sections show only for a case that has one. */
@@ -101,11 +101,9 @@ export function SignatureSimulation() {
               {safeTx.call ? (
                 <>
                   <span className="font-mono text-xs break-words">{safeTx.call.signature}</span>
-                  {safeTx.call.args.map((arg, i) => (
-                    <span key={i} className="block pt-1 font-mono text-xs break-all text-gray-600">
-                      {arg.name}: {arg.value}
-                    </span>
-                  ))}
+                  <div className="mt-1.5 border-t border-gray-100">
+                    <ArgList args={safeTx.call.args} />
+                  </div>
                 </>
               ) : safeTx.dataBytes === 0 ? (
                 'no call data'

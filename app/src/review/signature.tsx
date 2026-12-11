@@ -17,7 +17,7 @@ import { useReview } from './context.ts'
 import { useAddressFacts, useInnerCall, usePrices, useSafe, useTokenLists, useTokens } from './hooks.ts'
 import { PaneLink } from './Panel.tsx'
 import { usePanel } from './panelContext.ts'
-import { Alert, Fact, Groups, InfoIcon, Loading, Note, Section, Spinner, TabBar } from './parts.tsx'
+import { Alert, ArgList, Fact, Groups, InfoIcon, Loading, Note, Section, Spinner, TabBar } from './parts.tsx'
 import { accountOf, siteOf } from './request.ts'
 import {
   orderView,
@@ -263,11 +263,9 @@ function SafeTransaction({ safeTx }: { safeTx: Known<'safeTx'> }) {
           ) : call?.state === 'known' && call.value ? (
             <>
               <span className="font-mono text-xs break-words">{call.value.signature}</span>
-              {call.value.args.map((arg, index) => (
-                <span key={index} className="block pt-1 font-mono text-xs break-all text-gray-600">
-                  {arg.name}: {arg.value}
-                </span>
-              ))}
+              <div className="mt-1.5 border-t border-gray-100">
+                <ArgList args={call.value.args} />
+              </div>
             </>
           ) : dataBytes === 0 ? (
             'no call data'

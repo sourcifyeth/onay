@@ -5,9 +5,10 @@
 import { useSyncExternalStore } from 'react'
 import { requestKey, verificationFor } from '../gates/verification.ts'
 import type { SigningRequest } from '../messages.ts'
-import { siteOf, whatOf } from '../review/request.ts'
+import { accountOf, siteOf, whatOf } from '../review/request.ts'
 import type { SiteCheck } from '../review/site.ts'
 import { useSite } from '../review/siteStore.ts'
+import { checksum } from '../review/words.ts'
 import { alarmStore } from './alarms.ts'
 import { requestItem, type RequestItem } from './home.ts'
 
@@ -16,6 +17,8 @@ export type RequestInfo = RequestItem & {
   // Null while the site lists load, and for a request with no site.
   site: SiteCheck | null
   pasted: boolean
+  // The account that signs, with its checksum. Null if the request names none.
+  account: string | null
   // The time of day when the request came.
   time: string
 }
@@ -37,5 +40,6 @@ export function useRequestInfo(request: SigningRequest): RequestInfo {
     alarmed: site?.state === 'scam' || alarms[requestKey(request)] === true,
   })
   const time = new Date(request.receivedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-  return { ...item, host, site, pasted, time }
+  const account = accountOf(request)
+  return { ...item, host, site, pasted, account: account && checksum(account), time }
 }

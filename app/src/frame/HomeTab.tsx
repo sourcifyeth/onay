@@ -233,7 +233,7 @@ export function HomeTab({
     chainCount: chains.length,
     ownRpc: rpc.providers.length > 0 || rpc.customRpcs.length > 0,
     auditors: attesters.length > 0,
-    etherscanKey: context.etherscanKey !== '',
+    explorerKeys: context.etherscanKey !== '' && context.blockscoutKey !== '',
     dismissed,
     version: update.current,
     release: statusOf(update),

@@ -6,7 +6,7 @@ import { AbiCoder } from 'ethers'
 import { decodeCalldata } from '../clear-signing/decode.ts'
 import { textOf, uintOf, type TokenFacts } from '../gates/effects.ts'
 import type { Hex } from '../messages.ts'
-import { argRows, type ArgRow } from './transaction.ts'
+import { argsOf, type ArgNode } from './transaction.ts'
 
 // An eth_call at the block of the review. Rejects if the call fails.
 export type EthCall = (to: Hex, data: Hex) => Promise<Hex>
@@ -47,7 +47,7 @@ export async function readSafe(call: EthCall, safe: Hex): Promise<SafeFacts> {
 export type InnerCall = {
   // The function with the names of its parameters.
   signature: string
-  args: ArgRow[]
+  args: ArgNode[]
 }
 
 // The verified ABI of a contract, and the implementations that Sourcify
@@ -64,8 +64,8 @@ export async function readInnerCall(abiOf: AbiReader, to: Hex, data: Hex): Promi
   if (!target) return null
   const decode = (abi: unknown[]): InnerCall | null => {
     const decoded = decodeCalldata(abi, data)
-    const args = decoded && argRows(abi, data)
-    return decoded && args ? { signature: decoded.signature, args: args.rows } : null
+    const args = decoded && argsOf(abi, data)
+    return decoded && args ? { signature: decoded.signature, args: args.args } : null
   }
   const direct = decode(target.abi)
   if (direct) return direct

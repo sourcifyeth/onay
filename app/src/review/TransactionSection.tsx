@@ -8,8 +8,8 @@ import { reasonOf, type Call } from '../clear-signing/render.ts'
 import type { ClearSigning } from '../clear-signing/store.ts'
 import { fieldsOf } from '../compare/fields.ts'
 import { useReview } from './context.ts'
-import { Alert, Hint, InfoIcon, Loading, Note, Section, Spinner, TabBar } from './parts.tsx'
-import { abiOfCall, abiState, argRows, clearViewOfCall, rawText, runsOf, type ClearView } from './transaction.ts'
+import { Alert, ArgList, Hint, InfoIcon, Loading, Note, Section, Spinner, TabBar } from './parts.tsx'
+import { abiOfCall, abiState, argsOf, clearViewOfCall, rawText, runsOf, type ClearView } from './transaction.ts'
 import { checksum } from './words.ts'
 
 type Tab = 'clear' | 'abi' | 'raw'
@@ -209,7 +209,7 @@ function AbiTab({ call }: { call: Call }) {
   const { contracts } = verification
   const { decoded } = call
   const abi = abiOfCall(call, contracts)
-  const args = decoded && abi ? argRows(abi, call.data) : null
+  const args = decoded && abi ? argsOf(abi, call.data) : null
   const state = abiState(call, verification)
   if ((!decoded || !args) && state === 'pending') {
     return (
@@ -263,20 +263,10 @@ function AbiTab({ call }: { call: Call }) {
           Decoded with the ABI that Sourcify gives. The check of the source code on this machine still runs.
         </p>
       )}
-      <dl className="border-t border-gray-100">
-        {args.rows.length === 0 && <p className="py-2 text-sm text-gray-500">This function has no arguments.</p>}
-        {args.rows.map((arg, index) => (
-          <div
-            key={index}
-            className="grid grid-cols-[190px_minmax(0,1fr)] items-baseline gap-x-4 border-b border-gray-100 py-2"
-          >
-            <dt className="text-sm break-words text-gray-900">
-              {arg.name} <span className="block font-mono text-[11px] text-gray-400">{arg.type}</span>
-            </dt>
-            <dd className="min-w-0 font-mono text-xs leading-relaxed break-all text-gray-700">{arg.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="border-y border-gray-100">
+        {args.args.length === 0 && <p className="py-2 text-sm text-gray-500">This function has no arguments.</p>}
+        <ArgList args={args.args} />
+      </div>
       {args.more > 0 && (
         <p className="pt-2 text-xs text-gray-500">
           and {args.more} more {args.more === 1 ? 'value' : 'values'}. The Raw tab shows the full calldata.

@@ -35,7 +35,7 @@ const READY: HomeInput = {
   chainCount: 294,
   ownRpc: true,
   auditors: true,
-  etherscanKey: true,
+  explorerKeys: true,
   dismissed: [],
   version: '0.4.0',
   release: 'latest',
@@ -61,7 +61,7 @@ test('all is well: ready, three good states, no problem and no step', () => {
 })
 
 test('a first start: no browser, and three steps in their order', () => {
-  const home = homeOf({ ...READY, connections: [], ownRpc: false, auditors: false, etherscanKey: false })
+  const home = homeOf({ ...READY, connections: [], ownRpc: false, auditors: false, explorerKeys: false })
   assert.equal(home.head.title, 'No browser is connected')
   assert.equal(home.head.tone, 'bad')
   assert.deepEqual(home.status[0], {
@@ -84,14 +84,14 @@ test('a first start: no browser, and three steps in their order', () => {
     [
       ['rpc', 'rpcs', false],
       ['auditors', 'clear-signing', false],
-      ['etherscan', 'sources', true],
+      ['explorers', 'sources', true],
     ],
   )
   // A dismissed step is off the list. A done step also.
-  const later = homeOf({ ...READY, ownRpc: false, auditors: false, etherscanKey: false, dismissed: ['rpc'] })
+  const later = homeOf({ ...READY, ownRpc: false, auditors: false, explorerKeys: false, dismissed: ['rpc'] })
   assert.deepEqual(
     later.steps.map((step) => step.id),
-    ['auditors', 'etherscan'],
+    ['auditors', 'explorers'],
   )
 })
 
@@ -190,7 +190,7 @@ test('browserName: from the path of the program, or from its name with its bundl
 })
 
 test('parseDismissed: the known steps only', () => {
-  assert.deepEqual(parseDismissed(['etherscan', 'rpc', 'other', 5]), ['rpc', 'etherscan'])
+  assert.deepEqual(parseDismissed(['explorers', 'rpc', 'other', 5]), ['rpc', 'explorers'])
   assert.deepEqual(parseDismissed('rpc'), [])
 })
 

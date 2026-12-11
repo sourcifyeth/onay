@@ -5,28 +5,34 @@ import { CheckMark, Spinner } from '../../cases/marks'
 import type { AppState } from '../state'
 import { BUTTON, Card, INPUT, LABEL, LINK, PageTitle, QUIET, Text } from './parts'
 
+// the one auditor that the registry holds on 2026-12-11
+const REGISTRY_AUDITORS = [
+  { address: '0x3846c3A30E62075Fa916216b35EF04B8F53931f6', name: 'Patrick Collins', organization: 'Cyfrin' },
+]
+
+const REGISTRY_MARK = (
+  <ThirdPartyIcon className="h-3.5 w-3.5 shrink-0" title="From the registry on GitHub, not checked here" />
+)
+
 export function ClearSigning({ app, onApp }: { app: AppState; onApp: (next: AppState) => void }) {
   const [draft, setDraft] = useState('')
+  const [auditor] = REGISTRY_AUDITORS
   return (
     <>
       <PageTitle title="Clear Signing" />
       <Card title="Trusted auditors">
         <Text>
-          Onay counts a descriptor as reviewed only after an auditor that you trust attested it. Find auditors in the{' '}
-          <span className={LINK}>directory of the registry ↗</span>
+          Onay counts a descriptor as reviewed only after an auditor that you trust attested it (ERC-8176). Each auditor
+          signs with an Ethereum address.
         </Text>
         {app.auditors ? (
           <div className="flex items-baseline justify-between gap-4 border-y border-gray-100 py-3">
             <div className="min-w-0">
-              <p className="font-mono text-[13px] break-all text-gray-800">
-                0x2a1b8d5c7e9f4a6b3c0d1e2f3a4b5c6d7e8f9a0b
-              </p>
+              <p className="font-mono text-[13px] break-all text-gray-800">{auditor.address}</p>
               <p className="flex items-center gap-1.5 pt-0.5 text-xs text-gray-700">
-                <ThirdPartyIcon
-                  className="h-3.5 w-3.5 shrink-0"
-                  title="From the registry on GitHub, not checked here"
-                />
-                Cyfrin · <span className="text-gray-400">as the registry says</span>
+                {REGISTRY_MARK}
+                {auditor.name} <span className="text-gray-500">· {auditor.organization}</span>
+                <span className="text-gray-400">· as the registry says</span>
               </p>
             </div>
             <button className={QUIET} onClick={() => onApp({ ...app, auditors: false })}>
@@ -38,9 +44,45 @@ export function ClearSigning({ app, onApp }: { app: AppState; onApp: (next: AppS
             No auditor is trusted: each descriptor shows as a preview.
           </p>
         )}
-        <div className="flex items-end gap-3 pt-3">
+
+        <div className="mt-4 rounded-2xl bg-gray-50 px-4 py-3.5 ring-1 ring-gray-200">
+          <div className="flex items-baseline justify-between gap-4">
+            <p className="text-sm font-medium text-gray-900">Auditors in the registry</p>
+            <button className={QUIET}>refresh</button>
+          </div>
+          <p className="flex items-start gap-1.5 pt-1 text-xs leading-relaxed text-gray-500">
+            <span className="pt-0.5">{REGISTRY_MARK}</span>
+            <span>
+              The names are a claim of the registry on GitHub. Onay does not check who holds an address. See the{' '}
+              <span className={LINK}>directory of the registry ↗</span>
+            </span>
+          </p>
+          <ul className="mt-2 divide-y divide-gray-200 border-t border-gray-200">
+            {REGISTRY_AUDITORS.map((listed) => (
+              <li key={listed.address} className="flex items-center justify-between gap-4 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-sm text-gray-900">
+                    {listed.name} <span className="text-gray-500">· {listed.organization}</span>
+                  </p>
+                  <p className="font-mono text-xs break-all text-gray-600">{listed.address}</p>
+                </div>
+                {app.auditors ? (
+                  <span className="flex shrink-0 items-center gap-1 text-xs text-gray-500">
+                    <CheckMark className="h-3.5 w-3.5 text-green-700" /> trusted
+                  </span>
+                ) : (
+                  <button className={`shrink-0 ${BUTTON}`} onClick={() => onApp({ ...app, auditors: true })}>
+                    Trust
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex items-end gap-3 pt-4">
           <label className="block min-w-0 flex-1">
-            <span className={LABEL}>Address of the auditor</span>
+            <span className={LABEL}>Or give the address of an auditor</span>
             <input
               value={draft}
               placeholder="0x…"

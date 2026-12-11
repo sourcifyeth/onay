@@ -7,7 +7,7 @@ import type { Site } from '../../data/cases/types'
 import { WarningIcon } from '../Icons'
 import { Spinner } from '../cases/marks'
 import { OnayLogo } from '../OnayLogo'
-import { ThreatBubble } from '../review/parts'
+import { short, ThreatBubble } from '../review/parts'
 import { alarmedBy, type Active, type RequestTab } from './state'
 
 /** the icon of the site of a request. A phishing site copies the icon of the real one, so a reported site gets a warning mark. */
@@ -74,18 +74,20 @@ const GearIcon = () => (
   </svg>
 )
 
-/** one tab. `onClose` adds the button that closes it. */
+/** one tab. `onClose` adds the button that closes it. `tall`: the tab has two lines. */
 function Tab({
   selected,
   title,
   dim = false,
   alarm = false,
+  tall = false,
   onSelect,
   onClose,
   children,
 }: {
   selected: boolean
   title: string
+  tall?: boolean
   /** the request is over: the wallet signed or rejected it */
   dim?: boolean
   alarm?: boolean
@@ -103,7 +105,7 @@ function Tab({
       role="tab"
       aria-selected={selected}
       title={title}
-      className={`group flex h-8 shrink-0 items-center rounded-lg text-[13px] font-medium transition-colors ${tone}`}
+      className={`group flex ${tall ? 'h-10' : 'h-8'} shrink-0 items-center rounded-lg text-[13px] font-medium transition-colors ${tone}`}
     >
       <button
         onClick={onSelect}
@@ -204,7 +206,7 @@ export function TabStrip({
               hidden.right ? 'black calc(100% - 28px), transparent' : 'black'
             })`,
           }}
-          className="relative flex min-w-0 items-center gap-1 overflow-x-auto px-1 py-2 [scrollbar-width:none]"
+          className="relative flex min-w-0 items-center gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none]"
         >
           {tabs.map((tab) => {
             const c = caseOf(tab.caseId)
@@ -222,12 +224,18 @@ export function TabStrip({
                 selected={active.kind === 'request' && active.id === tab.id}
                 dim={tab.outcome !== null}
                 alarm={alarm}
-                title={`${tab.pasted ? 'You pasted' : c.site.host + ' asks for'} a ${what} · ${tab.time} · ${state}`}
+                tall
+                title={`${tab.pasted ? 'You pasted' : c.site.host + ' asks for'} a ${what} · from ${c.from.address} · ${tab.time} · ${state}`}
                 onSelect={() => onSelect({ kind: 'request', id: tab.id })}
                 onClose={() => onClose(tab.id)}
               >
                 <SiteIcon site={c.site} pasted={tab.pasted} />
-                <span className="truncate">{tab.pasted ? 'Pasted request' : c.site.host}</span>
+                <span className="flex min-w-0 flex-col items-start">
+                  <span className="max-w-full truncate leading-4">{tab.pasted ? 'Pasted request' : c.site.host}</span>
+                  <span className="font-mono text-[10px] leading-3 font-normal opacity-70">
+                    From: {short(c.from.address)}
+                  </span>
+                </span>
                 {running && !tab.outcome && <Spinner />}
                 {tab.outcome && <span className="shrink-0 text-[11px] font-normal">{tab.outcome}</span>}
               </Tab>

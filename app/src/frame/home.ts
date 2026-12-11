@@ -9,9 +9,9 @@ import type { SettingsSection } from './tabs.ts'
 
 export type Tone = 'good' | 'wait' | 'warn' | 'bad'
 
-export type SetupStep = 'rpc' | 'auditors' | 'etherscan'
+export type SetupStep = 'rpc' | 'auditors' | 'explorers'
 
-export const SETUP_STEPS: SetupStep[] = ['rpc', 'auditors', 'etherscan']
+export const SETUP_STEPS: SetupStep[] = ['rpc', 'auditors', 'explorers']
 
 // A chain whose state the home page shows.
 export type ChainState = {
@@ -38,7 +38,8 @@ export type HomeInput = {
   // True: the user gave a key of a provider or an RPC of their own.
   ownRpc: boolean
   auditors: boolean
-  etherscanKey: boolean
+  // The user gave the key of Etherscan and the key of Blockscout.
+  explorerKeys: boolean
   // The steps of the setup that the user closed without doing them.
   dismissed: SetupStep[]
   // The version of the app. Null until the app read it.
@@ -164,10 +165,10 @@ const STEPS: Record<SetupStep, Omit<StepItem, 'id'>> = {
     optional: false,
     section: 'clear-signing',
   },
-  etherscan: {
-    title: 'Add an Etherscan key',
-    text: 'A second source for who deployed a contract.',
-    action: 'Add a key',
+  explorers: {
+    title: 'Add Etherscan and Blockscout keys',
+    text: 'They say who deployed a contract. Etherscan answers only with a key.',
+    action: 'Add the keys',
     optional: true,
     section: 'sources',
   },
@@ -245,7 +246,7 @@ export function homeOf(input: HomeInput): Home {
   const done: Record<SetupStep, boolean> = {
     rpc: input.ownRpc,
     auditors: input.auditors,
-    etherscan: input.etherscanKey,
+    explorers: input.explorerKeys,
   }
   const steps = SETUP_STEPS.filter((id) => !done[id] && !input.dismissed.includes(id)).map((id) => ({
     id,

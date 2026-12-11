@@ -104,39 +104,47 @@
         "value": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
       },
       {
-        "name": "desc.srcToken",
-        "type": "address",
-        "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
-      },
-      {
-        "name": "desc.dstToken",
-        "type": "address",
-        "value": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2"
-      },
-      {
-        "name": "desc.srcReceiver",
-        "type": "address",
-        "value": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
-      },
-      {
-        "name": "desc.dstReceiver",
-        "type": "address",
-        "value": "0x2b5F277A79652a70FB3ea3843f1A76619C40D810"
-      },
-      {
-        "name": "desc.amount",
-        "type": "uint256",
-        "value": "5000000000"
-      },
-      {
-        "name": "desc.minReturnAmount",
-        "type": "uint256",
-        "value": "3403864450101705309890"
-      },
-      {
-        "name": "desc.flags",
-        "type": "uint256",
-        "value": "0"
+        "name": "desc",
+        "type": "tuple",
+        "kind": "struct",
+        "count": 7,
+        "parts": [
+          {
+            "name": "srcToken",
+            "type": "address",
+            "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+          },
+          {
+            "name": "dstToken",
+            "type": "address",
+            "value": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2"
+          },
+          {
+            "name": "srcReceiver",
+            "type": "address",
+            "value": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
+          },
+          {
+            "name": "dstReceiver",
+            "type": "address",
+            "value": "0x2b5F277A79652a70FB3ea3843f1A76619C40D810"
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "value": "5000000000"
+          },
+          {
+            "name": "minReturnAmount",
+            "type": "uint256",
+            "value": "3403864450101705309890"
+          },
+          {
+            "name": "flags",
+            "type": "uint256",
+            "value": "0"
+          }
+        ]
       },
       {
         "name": "data",

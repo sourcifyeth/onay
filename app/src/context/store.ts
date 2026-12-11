@@ -4,17 +4,19 @@
 // network, chain, lists and settings. React reads it through
 // `useSyncExternalStore`.
 
+import { invoke } from '@tauri-apps/api/core'
 import type { ChainConfig } from '../chains.ts'
 import { registryIndex } from '../clear-signing/registry.ts'
 import { tokenListStore } from '../clear-signing/tokenLists.ts'
 import { chainReaderFor, creationReaderFor, rpcRequest } from '../gates/helios.ts'
 import { remember } from '../gates/remember.ts'
 import { requestKey, type VerificationStore } from '../gates/verification.ts'
-import type { SigningRequest } from '../messages.ts'
+import type { SigningRequest, WebAnswer } from '../messages.ts'
 import { bookStore } from './book.ts'
 import type { ChainAccess } from './chain.ts'
 import type { ExplorerStatus } from './explorers.ts'
 import { addressListStore, LIST_CHAINS } from './lists.ts'
+import { nativeFetch } from './native.ts'
 import {
   changeAction,
   contextStep,
@@ -41,6 +43,7 @@ const claims: Deps['claims'] = new Map()
 // The parts of the dependencies that are the same for each review.
 const deps: Omit<Deps, 'security' | 'chainReaderFor' | 'creationReaderFor'> = {
   fetch,
+  proFetch: nativeFetch((args) => invoke<WebAnswer>('web_get', args)),
   settings: () => contextSettingsStore.getSnapshot(),
   now: () => performance.now(),
   date: () => Date.now(),

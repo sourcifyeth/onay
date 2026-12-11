@@ -116,36 +116,61 @@ export function clearViewOf(
 export const clearViewOfCall = (call: Call) =>
   clearViewOf(call.display, call.source, call.attested, call.attestationError)
 
-export type ArgRow = { name: string; type: string; value: string }
+// One value of a call. A struct and a list hold their parts. `count` is
+// the count of the parts of the value: `parts` holds fewer after the cap.
+export type ArgNode =
+  | { name: string; type: string; value: string }
+  | { name: string; type: string; kind: 'struct' | 'list'; count: number; parts: ArgNode[] }
 
+// The cap of the values, the structs and the lists that the page shows.
 export const MAX_ARG_ROWS = 60
 
-type ArgRows = { rows: ArgRow[]; more: number }
+type Args = { args: ArgNode[]; more: number }
 
-// A value of the ABI as text. A list or a struct gives one row for each
-// part: "path[0]", "order.maker". A row after the cap is only counted.
-function addRows(name: string, type: ParamType, value: unknown, out: ArgRows) {
-  const add = (row: ArgRow) => {
-    if (out.rows.length < MAX_ARG_ROWS) out.rows.push(row)
-    else out.more++
-  }
+// `left`: the nodes that still fit. `more`: the values that did not.
+type Budget = { left: number; more: number }
+
+// The type without the parts of a struct: "tuple", "tuple[]", "uint256[2]".
+function typeName(type: ParamType): string {
   if (type.baseType === 'array' && type.arrayChildren) {
-    const items = value as unknown[]
-    if (items.length === 0) add({ name, type: type.type, value: '[]' })
-    for (let index = 0; index < items.length; index++)
-      addRows(`${name}[${index}]`, type.arrayChildren, items[index], out)
-  } else if (type.baseType === 'tuple' && type.components) {
-    const parts = value as unknown[]
-    type.components.forEach((part, index) => addRows(`${name}.${part.name || index}`, part, parts[index], out))
-  } else {
-    add({ name, type: type.type, value: typeof value === 'string' ? value : String(value) })
+    return `${typeName(type.arrayChildren)}[${type.arrayLength === null || type.arrayLength < 0 ? '' : type.arrayLength}]`
   }
+  return type.baseType === 'tuple' ? 'tuple' : type.type
 }
 
-// The arguments of a call, one row for each value, and how many rows
-// the cap left out. Null if the ABI has no function with the selector,
-// or if the calldata does not decode.
-export function argRows(abi: unknown[], data: Hex): ArgRows | null {
+// A value of the ABI as a node. A part of a list has its place as its
+// name: "[0]". Null after the cap: a value is only counted then.
+function nodeOf(name: string, type: ParamType, value: unknown, budget: Budget): ArgNode | null {
+  const items = type.baseType === 'array' ? type.arrayChildren : null
+  const fields = type.baseType === 'tuple' ? type.components : null
+  if (!items && !fields) {
+    if (budget.left === 0) {
+      budget.more++
+      return null
+    }
+    budget.left--
+    return { name, type: type.type, value: typeof value === 'string' ? value : String(value) }
+  }
+  const values = value as unknown[]
+  const shown = budget.left > 0
+  if (shown) budget.left--
+  // An empty list after the cap counts as one value.
+  else if (values.length === 0) budget.more++
+  const parts: ArgNode[] = []
+  for (let index = 0; index < values.length; index++) {
+    const field = fields?.[index]
+    const part = items
+      ? nodeOf(`[${index}]`, items, values[index], budget)
+      : field && nodeOf(field.name || String(index), field, values[index], budget)
+    if (part) parts.push(part)
+  }
+  return shown ? { name, type: typeName(type), kind: items ? 'list' : 'struct', count: values.length, parts } : null
+}
+
+// The arguments of a call as a tree, and how many values the cap left
+// out. Null if the ABI has no function with the selector, or if the
+// calldata does not decode.
+export function argsOf(abi: unknown[], data: Hex): Args | null {
   let parsed
   try {
     parsed = new Interface(abi as InterfaceAbi).parseTransaction({ data })
@@ -153,9 +178,13 @@ export function argRows(abi: unknown[], data: Hex): ArgRows | null {
     return null
   }
   if (!parsed) return null
-  const out: ArgRows = { rows: [], more: 0 }
-  parsed.fragment.inputs.forEach((input, index) => addRows(input.name || `arg${index}`, input, parsed.args[index], out))
-  return out
+  const budget: Budget = { left: MAX_ARG_ROWS, more: 0 }
+  const args: ArgNode[] = []
+  parsed.fragment.inputs.forEach((input, index) => {
+    const node = nodeOf(input.name || `arg${index}`, input, parsed.args[index], budget)
+    if (node) args.push(node)
+  })
+  return { args, more: budget.more }
 }
 
 // The ABI that decoded a call: the one of the contract that `decodedBy`

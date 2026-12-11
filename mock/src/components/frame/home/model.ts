@@ -117,10 +117,10 @@ const STEPS: Record<SetupStep, Pick<StepItem, 'title' | 'text' | 'action' | 'opt
     optional: false,
     at: 'clear-signing',
   },
-  etherscan: {
-    title: 'Add an Etherscan key',
-    text: 'A second source for who deployed a contract.',
-    action: 'Add a key',
+  explorers: {
+    title: 'Add Etherscan and Blockscout keys',
+    text: 'They say who deployed a contract. Etherscan answers only with a key.',
+    action: 'Add the keys',
     optional: true,
     at: 'sources',
   },
@@ -183,7 +183,7 @@ export function homeOf({ app, tabs, onApp, onSelect }: HomeProps): Home {
   const done: Record<SetupStep, boolean> = {
     rpc: own || app.customRpcs.length > 0,
     auditors: app.auditors,
-    etherscan: app.etherscanKey,
+    explorers: app.etherscanKey && app.blockscoutKey,
   }
   const steps: StepItem[] = (Object.keys(STEPS) as SetupStep[])
     .filter((id) => !done[id] && !app.dismissed.includes(id))

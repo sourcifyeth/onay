@@ -2,13 +2,16 @@
 // app.
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { getAddress } from 'ethers'
 import {
   attesterStore,
   AUDITORS_URL,
+  fetchListed,
   fetchProfile,
   isAddress,
   saveAttesters,
   withAttester,
+  type Listed,
   type Profile,
 } from '../clear-signing/attesters.ts'
 import { ExternalLink } from '../ExternalLink.tsx'
@@ -52,6 +55,111 @@ function useProfile(address: Hex): { profile: Profile | null; error: string | nu
   return state
 }
 
+// The auditors of the registry, asked once in a session. A row of a
+// trusted auditor takes its profile from this answer.
+let listing: Promise<Listed[]> | undefined
+
+function askListing(): Promise<Listed[]> {
+  listing ??= fetchListed(fetch).then((listed) => {
+    for (const { address, profile } of listed) if (profile) profiles.set(address, Promise.resolve(profile))
+    return listed
+  })
+  return listing
+}
+
+type ListingState = { step: 'loading' } | { step: 'failed'; error: string } | { step: 'ready'; listed: Listed[] }
+
+function useListing(): { state: ListingState; refresh: () => void } {
+  const [state, setState] = useState<ListingState>({ step: 'loading' })
+  const [round, setRound] = useState(0)
+  useEffect(() => {
+    let current = true
+    askListing()
+      .then((listed) => current && setState({ step: 'ready', listed }))
+      .catch((error: unknown) => {
+        listing = undefined
+        if (current) setState({ step: 'failed', error: errorText(error) })
+      })
+    return () => {
+      current = false
+    }
+  }, [round])
+  const refresh = () => {
+    listing = undefined
+    setState({ step: 'loading' })
+    setRound(round + 1)
+  }
+  return { state, refresh }
+}
+
+const REGISTRY_MARK = (
+  <ThirdPartyIcon className="h-3.5 w-3.5 shrink-0" title="From the registry on GitHub, not checked here" />
+)
+
+// The auditors that the registry holds, each with a button that adds it
+// to the trusted ones.
+function RegistryAuditors({ attesters }: { attesters: Hex[] }) {
+  const { state, refresh } = useListing()
+  return (
+    <div className="mt-4 rounded-2xl bg-gray-50 px-4 py-3.5 ring-1 ring-gray-200">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="text-sm font-medium text-gray-900">Auditors in the registry</p>
+        <button className={QUIET} disabled={state.step === 'loading'} onClick={refresh}>
+          refresh
+        </button>
+      </div>
+      <p className="flex items-start gap-1.5 pt-1 text-xs leading-relaxed text-gray-500">
+        <span className="pt-0.5">{REGISTRY_MARK}</span>
+        <span>
+          The names are a claim of the registry on GitHub. Onay does not check who holds an address. See the{' '}
+          <ExternalLink href={AUDITORS_URL} className={LINK}>
+            directory of the registry ↗
+          </ExternalLink>
+        </span>
+      </p>
+      {state.step === 'loading' && (
+        <p className="flex items-center gap-2 pt-3 text-xs text-gray-500">
+          <Spinner /> Asking the registry
+        </p>
+      )}
+      {state.step === 'failed' && <p className={`pt-3 ${PROBLEM}`}>The registry did not answer: {state.error}</p>}
+      {state.step === 'ready' && state.listed.length === 0 && (
+        <p className="pt-3 text-xs text-gray-500">The registry holds no auditor.</p>
+      )}
+      {state.step === 'ready' && state.listed.length > 0 && (
+        <ul className="mt-2 divide-y divide-gray-200 border-t border-gray-200">
+          {state.listed.map(({ address, profile }) => (
+            <li key={address} className="flex items-center justify-between gap-4 py-2.5">
+              <div className="min-w-0">
+                <p className="text-sm break-words text-gray-900">
+                  {profile ? (
+                    <>
+                      {profile.name}
+                      {profile.organization && <span className="text-gray-500"> · {profile.organization}</span>}
+                    </>
+                  ) : (
+                    <span className="text-amber-700">no profile in the registry</span>
+                  )}
+                </p>
+                <p className="font-mono text-xs break-all text-gray-600">{getAddress(address)}</p>
+              </div>
+              {attesters.includes(address) ? (
+                <span className="flex shrink-0 items-center gap-1 text-xs text-gray-500">
+                  <CheckMark /> trusted
+                </span>
+              ) : (
+                <button className={`shrink-0 ${BUTTON}`} onClick={() => saveAttesters([...attesters, address])}>
+                  Trust
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function AuditorRow({ address, onRemove }: { address: Hex; onRemove: () => void }) {
   const { profile, error, loading } = useProfile(address)
   let about
@@ -60,7 +168,7 @@ function AuditorRow({ address, onRemove }: { address: Hex; onRemove: () => void 
   else if (profile) {
     about = (
       <span className="inline-flex items-center gap-1.5 text-gray-700">
-        <ThirdPartyIcon className="h-3.5 w-3.5 shrink-0" title="From the registry on GitHub, not checked here" />
+        {REGISTRY_MARK}
         <span>
           {profile.name}
           {profile.organization && <span className="text-gray-500"> · {profile.organization}</span>}
@@ -72,7 +180,7 @@ function AuditorRow({ address, onRemove }: { address: Hex; onRemove: () => void 
   return (
     <div className="flex items-baseline justify-between gap-4 py-3">
       <div className="min-w-0">
-        <p className="font-mono text-[13px] break-all text-gray-800">{address}</p>
+        <p className="font-mono text-[13px] break-all text-gray-800">{getAddress(address)}</p>
         <p className="pt-0.5 text-xs">{about}</p>
       </div>
       <button className={`shrink-0 ${QUIET}`} onClick={onRemove}>
@@ -101,10 +209,7 @@ export function ClearSigning() {
       <Card title="Trusted auditors">
         <Text>
           Onay counts a descriptor as reviewed only after an auditor that you trust attested it (ERC-8176). Each auditor
-          signs with an Ethereum address. Find auditors in the{' '}
-          <ExternalLink href={AUDITORS_URL} className={LINK}>
-            directory of the registry ↗
-          </ExternalLink>
+          signs with an Ethereum address.
         </Text>
         {attesters.length === 0 ? (
           <p className="rounded-lg border-l-2 border-amber-400 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
@@ -121,9 +226,10 @@ export function ClearSigning() {
             ))}
           </div>
         )}
-        <div className="flex items-end gap-3 pt-3">
+        <RegistryAuditors attesters={attesters} />
+        <div className="flex items-end gap-3 pt-4">
           <label className="block min-w-0 flex-1">
-            <span className={LABEL}>Address of the auditor</span>
+            <span className={LABEL}>Or give the address of an auditor</span>
             <input
               value={draft}
               placeholder="0x…"

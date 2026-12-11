@@ -9,6 +9,7 @@ import { WarningIcon } from '../Icons.tsx'
 import type { SigningRequest } from '../messages.ts'
 import { OnayLogo, ThreatBubble } from '../review/OnayLogo.tsx'
 import { Spinner } from '../review/parts.tsx'
+import { short } from '../review/words.ts'
 import { activeKey, type Active } from './tabs.ts'
 import { useRequestInfo, type RequestInfo } from './useRequest.ts'
 
@@ -79,12 +80,13 @@ const GearIcon = () => (
 )
 
 // One tab. `onClose` adds the button that closes it. `dim`: the wallet
-// answered the request.
+// answered the request. `tall`: the tab has two lines.
 function Tab({
   selected,
   title,
   dim = false,
   alarm = false,
+  tall = false,
   onSelect,
   onClose,
   children,
@@ -93,6 +95,7 @@ function Tab({
   title: string
   dim?: boolean
   alarm?: boolean
+  tall?: boolean
   onSelect: () => void
   onClose?: () => void
   children: ReactNode
@@ -107,7 +110,7 @@ function Tab({
       data-tab
       data-selected={selected}
       title={title}
-      className={`group flex h-8 shrink-0 items-center rounded-lg text-[13px] font-medium transition-colors ${tone}`}
+      className={`group flex ${tall ? 'h-10' : 'h-8'} shrink-0 items-center rounded-lg text-[13px] font-medium transition-colors ${tone}`}
     >
       <button
         onClick={onSelect}
@@ -149,12 +152,20 @@ function RequestTab({
       selected={selected}
       dim={info.over}
       alarm={info.alarmed}
-      title={`${info.who} ${info.what} · ${info.time} · ${info.sentence}`}
+      tall
+      title={[`${info.who} ${info.what}`, info.account && `from ${info.account}`, info.time, info.sentence]
+        .filter(Boolean)
+        .join(' · ')}
       onSelect={onSelect}
       onClose={onClose}
     >
       <SiteIcon info={info} />
-      <span className="truncate">{info.tab}</span>
+      <span className="flex min-w-0 flex-col items-start">
+        <span className="max-w-full truncate leading-4">{info.tab}</span>
+        {info.account && (
+          <span className="font-mono text-[10px] leading-3 font-normal opacity-70">From: {short(info.account)}</span>
+        )}
+      </span>
       {info.running && <Spinner />}
       {info.over && <span className="shrink-0 text-[11px] font-normal">{info.state}</span>}
     </Tab>
@@ -249,7 +260,7 @@ export function TabStrip({
               hidden.right ? 'black calc(100% - 28px), transparent' : 'black'
             })`,
           }}
-          className="relative flex min-w-0 items-center gap-1 overflow-x-auto px-1 py-2 [scrollbar-width:none]"
+          className="relative flex min-w-0 items-center gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none]"
         >
           {requests.map((request) => {
             const key = requestKey(request)

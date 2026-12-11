@@ -4,6 +4,8 @@
 
 use std::process::Command;
 
+use tauri::Url;
+
 // LINK_PREFIXES in src/context/explorers.ts holds the same sites, apart
 // from 4byte, onay.sh, and the sites where the user gets a key for the
 // settings. A test in profile-card.test.ts compares them.
@@ -74,6 +76,16 @@ pub fn allowed(url: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || b"-._~:/?#[]@!$&'()*+,;=%".contains(&c))
 }
 
+/// True if the URL is a page of another site. A page of the app has the
+/// scheme of Tauri, or the host of the webview or of the dev server.
+pub fn outside(url: &Url) -> bool {
+    matches!(url.scheme(), "http" | "https")
+        && !matches!(
+            url.host_str(),
+            Some("localhost" | "127.0.0.1" | "tauri.localhost")
+        )
+}
+
 /// The command of the desktop that opens a URL in the default browser.
 /// None of them goes through a shell, so the URL is one argument and
 /// never a command.
@@ -109,6 +121,21 @@ pub fn open_url(url: String) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_of_another_site_is_outside() {
+        let outside_of = |url: &str| outside(&Url::parse(url).unwrap());
+        assert!(outside_of("https://github.com/sourcifyeth/onay"));
+        assert!(outside_of("http://example.com/"));
+        assert!(outside_of("https://localhost.evil.com/"));
+        // The webview on macOS and Linux, on Windows, and the dev server.
+        assert!(!outside_of("tauri://localhost/index.html"));
+        assert!(!outside_of("http://tauri.localhost/"));
+        assert!(!outside_of("https://tauri.localhost/"));
+        assert!(!outside_of("http://localhost:1420/"));
+        assert!(!outside_of("http://127.0.0.1:1420/"));
+        assert!(!outside_of("about:blank"));
+    }
 
     #[test]
     fn allows_the_linked_sites_only() {

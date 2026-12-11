@@ -133,6 +133,9 @@ export function changeAction(change: Change, watched: boolean): 'rerun' | 'later
 
 export type Deps = {
   fetch: Fetch
+  // Asks the PRO API of Blockscout. Its answers have no CORS header, so
+  // the Rust side asks for the webview.
+  proFetch: Fetch
   settings(): ContextSettings
   // A monotonic clock for the log, in milliseconds.
   now(): number
@@ -333,7 +336,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     const settings = deps.settings()
     const { etherscanKey, blockscoutKey } = settings
     const hosts = explorersOf(chain, blockscoutKey)
-    const blockscoutFetch = hosts.blockscoutPro ? withApiKey(deps.fetch, blockscoutKey) : deps.fetch
+    const blockscoutFetch = hosts.blockscoutPro ? withApiKey(deps.proFetch, blockscoutKey) : deps.fetch
     const queues: Record<Explorer, Queue> = {
       etherscan: queueOf(ETHERSCAN_GAP, deps.wait, stop),
       blockscout: queueOf(0, deps.wait, stop),

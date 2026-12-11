@@ -1,6 +1,7 @@
 // Parts that the sections of the review page share: the card of a section, the rows of a list, the
 // window frame, the sidebar frame and the small controls of the mock.
 import { useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import type { ArgNode } from '../../data/cases/types'
 import { WarningIcon } from '../Icons'
 import { CheckMark } from '../cases/marks'
 import { PaneLink, PanelHost } from '../cases/SidePanel'
@@ -416,5 +417,80 @@ export function MockSidebar({ children }: { children: ReactNode }) {
         {!open && 'mock options'}
       </button>
     </aside>
+  )
+}
+
+/** how many parts a struct or a list has, in words */
+function countText(arg: Extract<ArgNode, { kind: string }>): string {
+  if (arg.kind === 'struct') return arg.count === 1 ? '1 field' : `${arg.count} fields`
+  if (arg.count === 0) return 'empty'
+  return arg.count === 1 ? '1 item' : `${arg.count} items`
+}
+
+/** the size of a hex value, in words */
+function byteCount(value: string): string {
+  const bytes = (value.length - 2) / 2
+  return bytes === 1 ? '1 byte' : `${bytes.toLocaleString('en-US')} bytes`
+}
+
+/** a value of the type bytes, in a box that scrolls */
+function BytesBox({ name, value }: { name: string; value: string }) {
+  const rows = Math.min(6, Math.max(1, Math.ceil(value.length / 64)))
+  return (
+    <textarea
+      readOnly
+      spellCheck={false}
+      rows={rows}
+      value={value}
+      aria-label={name}
+      className="block w-full resize-y rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 font-mono text-[11px] leading-relaxed break-all text-gray-700 outline-none focus:border-cerulean-blue-400"
+    />
+  )
+}
+
+function Arg({ arg }: { arg: ArgNode }) {
+  if ('value' in arg) {
+    const box = arg.type === 'bytes' && arg.value.length > 2
+    return (
+      <div className="grid grid-cols-[minmax(0,170px)_minmax(0,1fr)] items-baseline gap-x-4 border-b border-gray-100 py-2 last:border-b-0">
+        <dt className="text-sm break-words text-gray-900">
+          {arg.name}{' '}
+          <span className="block font-mono text-[11px] text-gray-400">
+            {arg.type}
+            {box && ` · ${byteCount(arg.value)}`}
+          </span>
+        </dt>
+        <dd className="min-w-0 font-mono text-xs leading-relaxed break-all text-gray-700">
+          {box ? <BytesBox name={arg.name} value={arg.value} /> : arg.value}
+        </dd>
+      </div>
+    )
+  }
+  return (
+    <div className="border-b border-gray-100 py-2 last:border-b-0">
+      <div className="overflow-hidden rounded-lg border border-l-[3px] border-gray-200 border-l-cerulean-blue-300">
+        <dt className="flex flex-wrap items-baseline gap-x-2 bg-gray-50 px-3 py-1.5 text-sm text-gray-900">
+          <span className="font-medium">{arg.name}</span>
+          <span className="font-mono text-[11px] text-gray-500">{arg.type}</span>
+          <span className="text-xs text-gray-500">· {countText(arg)}</span>
+        </dt>
+        {arg.parts.length > 0 && (
+          <dd className="border-t border-gray-200 px-3">
+            <ArgList args={arg.parts} />
+          </dd>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** the values of a call. The parts of a struct or of a list stand one step in, behind a line. */
+export function ArgList({ args }: { args: ArgNode[] }) {
+  return (
+    <dl>
+      {args.map((arg, i) => (
+        <Arg key={i} arg={arg} />
+      ))}
+    </dl>
   )
 }

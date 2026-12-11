@@ -109,6 +109,9 @@ function depsWith(fetch: Fetch, settings: Partial<ContextSettings> = {}, cache =
   const waits: number[] = []
   const deps: Deps = {
     fetch,
+    proFetch: async () => {
+      throw new Error('no PRO API in this test')
+    },
     settings: () => ({
       etherscanKey: '',
       blockscoutKey: '',
@@ -190,6 +193,27 @@ test('a named and a called contract without a key: Blockscout for both, no reque
       ['explorer', 'Blockscout · eth.blockscout.com · verified · Token', false],
     ],
   )
+})
+
+test('with a key of the PRO API of Blockscout: the Rust side asks it, with the key, and the webview does not', async () => {
+  const net = network(verifiedEverywhere)
+  const pro = network(verifiedEverywhere)
+  const { deps } = depsWith(net.fetch, { blockscoutKey: 'proapi_key' })
+  deps.proFetch = pro.fetch
+  const chain: ChainConfig = { ...MAINNET, blockscoutPro: true }
+  const context = await ended(startContext(verification([called(A)], chain), deps))
+  assert.deepEqual(statusCalls(pro.calls), [
+    `https://api.blockscout.com/1/api/v2/smart-contracts/${A}?apikey=proapi_key`,
+  ])
+  assert.ok(net.calls.every((url) => !url.includes('blockscout')))
+  assert.deepEqual(results(context, A)?.[1], ['blockscout', { kind: 'verified', name: 'Token', partial: false }])
+  // The link for the user stays the public site of the chain.
+  assert.equal(context.explorers[A]?.[1].link, `https://eth.blockscout.com/address/${A}?tab=contract`)
+  // Without the key, the public instance answers the webview.
+  const open = network(verifiedEverywhere)
+  const none = depsWith(open.fetch)
+  await ended(startContext(verification([called(A)], chain), none.deps))
+  assert.deepEqual(statusCalls(open.calls), [`https://eth.blockscout.com/api/v2/smart-contracts/${A}`])
 })
 
 test('with a key: Etherscan is asked on the chain id, with a gap between the requests', async () => {

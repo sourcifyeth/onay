@@ -14,12 +14,13 @@ import {
   abiOfCall,
   abiState,
   actionOf,
-  argRows,
+  argsOf,
   clearViewOf,
   clearViewOfCall,
   flatFields,
   rawText,
   runsOf,
+  type ArgNode,
   type FieldView,
 } from '../src/review/transaction.ts'
 
@@ -182,11 +183,11 @@ test('clearViewOfCall: the view of the rendering of a call', () => {
 const abiOf = (...fragments: string[]) => JSON.parse(new Interface(fragments).formatJson()) as unknown[]
 const ERC20 = abiOf('function transfer(address to, uint256 value) returns (bool)')
 
-test('argRows: one row for each argument, by its name or by its place', () => {
+test('argsOf: one value for each argument, by its name or by its place', () => {
   const abi = abiOf('function set(address owner, uint256, bool on, bytes data, string note)')
   const data = new Interface(abi as string[]).encodeFunctionData('set', [FRIEND, 5n, true, '0x1234', 'hi']) as Hex
-  assert.deepEqual(argRows(abi, data), {
-    rows: [
+  assert.deepEqual(argsOf(abi, data), {
+    args: [
       { name: 'owner', type: 'address', value: FRIEND },
       { name: 'arg1', type: 'uint256', value: '5' },
       { name: 'on', type: 'bool', value: 'true' },
@@ -197,53 +198,135 @@ test('argRows: one row for each argument, by its name or by its place', () => {
   })
 })
 
-test('argRows: a list and a struct give one row for each part, and an empty list one row', () => {
+test('argsOf: a struct and a list hold their parts, and an empty list holds none', () => {
   const abi = abiOf(
     'function fill((address maker, (uint256 amount, uint8) terms) order, address[] path, uint256[] none)',
   )
   const order = [YOU, [7n, 2]]
   const data = new Interface(abi as string[]).encodeFunctionData('fill', [order, [FRIEND, YOU], []]) as Hex
-  assert.deepEqual(argRows(abi, data)?.rows, [
-    { name: 'order.maker', type: 'address', value: YOU },
-    { name: 'order.terms.amount', type: 'uint256', value: '7' },
-    { name: 'order.terms.1', type: 'uint8', value: '2' },
-    { name: 'path[0]', type: 'address', value: FRIEND },
-    { name: 'path[1]', type: 'address', value: YOU },
-    { name: 'none', type: 'uint256[]', value: '[]' },
+  assert.deepEqual(argsOf(abi, data)?.args, [
+    {
+      name: 'order',
+      type: 'tuple',
+      kind: 'struct',
+      count: 2,
+      parts: [
+        { name: 'maker', type: 'address', value: YOU },
+        {
+          name: 'terms',
+          type: 'tuple',
+          kind: 'struct',
+          count: 2,
+          parts: [
+            { name: 'amount', type: 'uint256', value: '7' },
+            { name: '1', type: 'uint8', value: '2' },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'path',
+      type: 'address[]',
+      kind: 'list',
+      count: 2,
+      parts: [
+        { name: '[0]', type: 'address', value: FRIEND },
+        { name: '[1]', type: 'address', value: YOU },
+      ],
+    },
+    { name: 'none', type: 'uint256[]', kind: 'list', count: 0, parts: [] },
   ])
 })
 
-test('argRows: sixty rows at most, and the count of the values after them', () => {
+test('argsOf: the type of a list names its items without the parts of a struct', () => {
+  const abi = abiOf('function run((address to, bytes data)[] calls, uint256[2] pair, bytes32[][] proofs)')
+  const data = new Interface(abi as string[]).encodeFunctionData('run', [
+    [[FRIEND, '0x12']],
+    [1n, 2n],
+    [[`0x${'11'.repeat(32)}`]],
+  ]) as Hex
+  const args = argsOf(abi, data)?.args ?? []
+  assert.deepEqual(
+    args.map((arg) => [arg.name, arg.type]),
+    [
+      ['calls', 'tuple[]'],
+      ['pair', 'uint256[2]'],
+      ['proofs', 'bytes32[][]'],
+    ],
+  )
+  const [calls, , proofs] = args
+  assert.ok('parts' in calls && 'parts' in proofs)
+  assert.deepEqual(calls.parts, [
+    {
+      name: '[0]',
+      type: 'tuple',
+      kind: 'struct',
+      count: 2,
+      parts: [
+        { name: 'to', type: 'address', value: FRIEND },
+        { name: 'data', type: 'bytes', value: '0x12' },
+      ],
+    },
+  ])
+  assert.deepEqual(
+    proofs.parts.map((part) => [part.name, part.type]),
+    [['[0]', 'bytes32[]']],
+  )
+})
+
+// The values, the structs and the lists of a tree, each one counted.
+const nodes = (args: ArgNode[]): number =>
+  args.reduce((sum, arg) => sum + 1 + ('parts' in arg ? nodes(arg.parts) : 0), 0)
+
+test('argsOf: sixty nodes at most, and the count of the values after them', () => {
   const abi = abiOf('function drop(uint256[] ids, address to)')
   const ids = Array.from({ length: 100 }, (_, index) => BigInt(index))
-  const args = argRows(abi, new Interface(abi as string[]).encodeFunctionData('drop', [ids, FRIEND]) as Hex)
-  assert.equal(args?.rows.length, 60)
-  assert.equal(args?.rows[59].name, 'ids[59]')
-  // 40 more ids, and the address after the list.
-  assert.equal(args?.more, 41)
-  const exact = argRows(
+  const args = argsOf(abi, new Interface(abi as string[]).encodeFunctionData('drop', [ids, FRIEND]) as Hex)
+  assert.equal(nodes(args?.args ?? []), 60)
+  const [list] = args?.args ?? []
+  // The list is one node. It keeps its true count.
+  assert.ok('parts' in list)
+  assert.equal(list.count, 100)
+  assert.equal(list.parts.length, 59)
+  assert.equal(list.parts[58].name, '[58]')
+  // 41 more ids, and the address after the list.
+  assert.equal(args?.more, 42)
+  const exact = argsOf(
     abi,
-    new Interface(abi as string[]).encodeFunctionData('drop', [ids.slice(0, 59), FRIEND]) as Hex,
+    new Interface(abi as string[]).encodeFunctionData('drop', [ids.slice(0, 58), FRIEND]) as Hex,
   )
-  assert.equal(exact?.rows.length, 60)
-  assert.equal(exact?.rows[59].name, 'to')
+  assert.equal(nodes(exact?.args ?? []), 60)
+  assert.equal(exact?.args[1].name, 'to')
   assert.equal(exact?.more, 0)
 })
 
-test('argRows: a function with no argument gives no row', () => {
+test('argsOf: after the cap, a struct gives no node, and each of its values counts', () => {
+  const abi = abiOf('function drop(uint256[] ids, (address to, uint256 tip) last, uint256[] none)')
+  const ids = Array.from({ length: 59 }, (_, index) => BigInt(index))
+  const data = new Interface(abi as string[]).encodeFunctionData('drop', [ids, [FRIEND, 1n], []]) as Hex
+  const args = argsOf(abi, data)
+  assert.deepEqual(
+    args?.args.map((arg) => arg.name),
+    ['ids'],
+  )
+  // The two values of the struct, and the empty list.
+  assert.equal(args?.more, 3)
+})
+
+test('argsOf: a function with no argument gives no value', () => {
   const abi = abiOf('function pause()')
-  assert.deepEqual(argRows(abi, new Interface(abi as string[]).encodeFunctionData('pause') as Hex), {
-    rows: [],
+  assert.deepEqual(argsOf(abi, new Interface(abi as string[]).encodeFunctionData('pause') as Hex), {
+    args: [],
     more: 0,
   })
 })
 
-test('argRows: null for an ABI without the function, and for calldata that does not decode', () => {
+test('argsOf: null for an ABI without the function, and for calldata that does not decode', () => {
   const transfer = new Interface(ERC20 as string[]).encodeFunctionData('transfer', [FRIEND, 5n]) as Hex
-  assert.equal(argRows(abiOf('function pause()'), transfer), null)
-  assert.equal(argRows([], transfer), null)
-  assert.equal(argRows(ERC20, transfer.slice(0, 40) as Hex), null)
-  assert.equal(argRows(ERC20, '0x'), null)
+  assert.equal(argsOf(abiOf('function pause()'), transfer), null)
+  assert.equal(argsOf([], transfer), null)
+  assert.equal(argsOf(ERC20, transfer.slice(0, 40) as Hex), null)
+  assert.equal(argsOf(ERC20, '0x'), null)
 })
 
 function contract(address: Hex, abi: unknown[] | null): Contract {

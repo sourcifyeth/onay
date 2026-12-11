@@ -143,39 +143,47 @@
         "value": "7789074990"
       },
       {
-        "name": "_swapData.callTo",
-        "type": "address",
-        "value": "0xa929c559E5e6537359680F39CB4E3708E1a14dd1"
-      },
-      {
-        "name": "_swapData.approveTo",
-        "type": "address",
-        "value": "0xa929c559E5e6537359680F39CB4E3708E1a14dd1"
-      },
-      {
-        "name": "_swapData.sendingAssetId",
-        "type": "address",
-        "value": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
-      },
-      {
-        "name": "_swapData.receivingAssetId",
-        "type": "address",
-        "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
-      },
-      {
-        "name": "_swapData.fromAmount",
-        "type": "uint256",
-        "value": "15000000"
-      },
-      {
-        "name": "_swapData.callData",
-        "type": "bytes",
-        "value": "0x3f0bde255e18e6eeda550918638529c6cf2ea14f9ea0572d6f8800000000000000000000000000e4e1c0000000000000000000000001d043da2e07e6eeda550918638529c6cf2ea14f9ea0572d6f881231deb6f5749ef6ce6943a275a1d3e7486f4eae2260fac5e5542a773aa44fbcfedf7c193bc2c599a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000004444c5dc75cb358380d2e3de08a9056534741cd8b152df6d48adf7ac51f75169a83b22bfd1fc5e25a8f55c2e849492ad7966ea8a0dd9efa040068042260fac5e5542a773aa44fbcfedf7c193bc2c599000000000004444c5dc75cb358380d2e3de08a90a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000f5007300012e9b8e7900020001f400000a03f7028c02ff460502fa04006604dac17f958d2ee523a2206206994597c13d831ec7000000000004444c5dc75cb358380d2e3de08a90a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000f5007100018e78020000000800000103f7028c02fff909d4f197db0306710301ff"
-      },
-      {
-        "name": "_swapData.requiresDeposit",
-        "type": "bool",
-        "value": "true"
+        "name": "_swapData",
+        "type": "tuple",
+        "kind": "struct",
+        "count": 7,
+        "parts": [
+          {
+            "name": "callTo",
+            "type": "address",
+            "value": "0xa929c559E5e6537359680F39CB4E3708E1a14dd1"
+          },
+          {
+            "name": "approveTo",
+            "type": "address",
+            "value": "0xa929c559E5e6537359680F39CB4E3708E1a14dd1"
+          },
+          {
+            "name": "sendingAssetId",
+            "type": "address",
+            "value": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+          },
+          {
+            "name": "receivingAssetId",
+            "type": "address",
+            "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+          },
+          {
+            "name": "fromAmount",
+            "type": "uint256",
+            "value": "15000000"
+          },
+          {
+            "name": "callData",
+            "type": "bytes",
+            "value": "0x3f0bde255e18e6eeda550918638529c6cf2ea14f9ea0572d6f8800000000000000000000000000e4e1c0000000000000000000000001d043da2e07e6eeda550918638529c6cf2ea14f9ea0572d6f881231deb6f5749ef6ce6943a275a1d3e7486f4eae2260fac5e5542a773aa44fbcfedf7c193bc2c599a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000004444c5dc75cb358380d2e3de08a9056534741cd8b152df6d48adf7ac51f75169a83b22bfd1fc5e25a8f55c2e849492ad7966ea8a0dd9efa040068042260fac5e5542a773aa44fbcfedf7c193bc2c599000000000004444c5dc75cb358380d2e3de08a90a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000f5007300012e9b8e7900020001f400000a03f7028c02ff460502fa04006604dac17f958d2ee523a2206206994597c13d831ec7000000000004444c5dc75cb358380d2e3de08a90a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000f5007100018e78020000000800000103f7028c02fff909d4f197db0306710301ff"
+          },
+          {
+            "name": "requiresDeposit",
+            "type": "bool",
+            "value": "true"
+          }
+        ]
       }
     ]
   },

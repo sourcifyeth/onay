@@ -245,16 +245,24 @@ async function abiOf(address) {
 }
 
 /** a value of the ABI as text; a list or a struct becomes one row for each part */
-function rows(name, type, value, out, depth = 0) {
-  if (out.length > 60) return
+/** the type of a value without the parts of a struct: "tuple", "tuple[]" */
+function typeName(type) {
+  if (type.baseType === 'array')
+    return `${typeName(type.arrayChildren)}[${type.arrayLength < 0 ? '' : type.arrayLength}]`
+  return type.baseType === 'tuple' ? 'tuple' : type.type
+}
+
+/** a value of the ABI as a node: a struct and a list hold their parts (`argsOf` of the app, with no cap) */
+function node(name, type, value) {
   if (type.baseType === 'array') {
-    if (value.length === 0) out.push({ name, type: type.type, value: '[]' })
-    value.forEach((item, i) => rows(`${name}[${i}]`, type.arrayChildren, item, out, depth + 1))
-  } else if (type.baseType === 'tuple') {
-    type.components.forEach((part, i) => rows(`${name}.${part.name || i}`, part, value[i], out, depth + 1))
-  } else {
-    out.push({ name, type: type.type, value: typeof value === 'string' ? value : value.toString() })
+    const parts = [...value].map((item, i) => node(`[${i}]`, type.arrayChildren, item))
+    return { name, type: typeName(type), kind: 'list', count: parts.length, parts }
   }
+  if (type.baseType === 'tuple') {
+    const parts = type.components.map((part, i) => node(part.name || String(i), part, value[i]))
+    return { name, type: 'tuple', kind: 'struct', count: parts.length, parts }
+  }
+  return { name, type: type.type, value: typeof value === 'string' ? value : value.toString() }
 }
 
 /**
@@ -1018,8 +1026,7 @@ async function makeSignatureCase(def) {
       if (abi && message.data.length >= 10) {
         try {
           const parsed = abi.parseTransaction({ data: message.data })
-          const args = []
-          parsed.fragment.inputs.forEach((input, i) => rows(input.name || `arg${i}`, input, parsed.args[i], args))
+          const args = parsed.fragment.inputs.map((input, i) => node(input.name || `arg${i}`, input, parsed.args[i]))
           call = {
             signature: parsed.fragment
               .format('full')
@@ -1344,8 +1351,7 @@ async function makeCase(def) {
   if (abi && calldata.length >= 10) {
     try {
       const parsed = abi.parseTransaction({ data: calldata, value: tx.value })
-      const args = []
-      parsed.fragment.inputs.forEach((input, i) => rows(input.name || `arg${i}`, input, parsed.args[i], args))
+      const args = parsed.fragment.inputs.map((input, i) => node(input.name || `arg${i}`, input, parsed.args[i]))
       decoded = {
         selector: parsed.selector,
         signature: parsed.fragment

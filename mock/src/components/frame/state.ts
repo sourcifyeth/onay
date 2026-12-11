@@ -89,7 +89,7 @@ export interface CustomRpc {
   chains: number[]
 }
 
-export type SetupStep = 'rpc' | 'auditors' | 'etherscan'
+export type SetupStep = 'rpc' | 'auditors' | 'explorers'
 
 /** what the mock options set */
 export interface AppState {

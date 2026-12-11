@@ -20,7 +20,7 @@ async function readReview(request) {
   const { codeRows, hostOf } = await load('/src/review/chainState.ts')
   const contract = await load('/src/review/contract.ts')
   const { warningText, sourceOf, nameOf } = await load('/src/simulationCard.ts')
-  const { argRows, abiOfCall, clearViewOfCall } = await load('/src/review/transaction.ts')
+  const { argsOf, abiOfCall, clearViewOfCall } = await load('/src/review/transaction.ts')
   const { accountOf, siteOf } = await load('/src/review/request.ts')
   const { siteLists } = await load('/src/review/siteStore.ts')
   const { checkSite } = await load('/src/review/site.ts')
@@ -136,14 +136,14 @@ async function readReview(request) {
   const call = rendering?.kind === 'transaction' ? rendering.call : null
   if (call) {
     const abi = abiOfCall(call, contracts)
-    const args = call.decoded && abi ? argRows(abi, call.data) : null
+    const args = call.decoded && abi ? argsOf(abi, call.data) : null
     const by = call.decodedBy
     out.decoded =
       call.decoded && args
         ? {
             selector: call.decoded.selector,
             signature: call.decoded.signature,
-            args: args.rows,
+            args: args.args,
             more: args.more,
             by:
               by && by.address !== call.to ? { name: by.name ?? 'the contract', address: checksum(by.address) } : null,

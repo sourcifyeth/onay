@@ -114,8 +114,10 @@ export async function dumpPage(page, root) {
       await page.waitForTimeout(120)
       const name = clean(await tabs.nth(at).innerText())
       out.push(`## section · ${title} · tab ${name}`, clean(await section.innerText()))
-      const area = section.locator('textarea')
-      if ((await area.count()) > 0) out.push(`### text area`, clean(await area.first().inputValue()))
+      // each box of text: the raw request, and a value of the type bytes
+      const areas = section.locator('textarea')
+      for (let box = 0; box < (await areas.count()); box++)
+        out.push(`### text area${box > 0 ? ` ${box + 1}` : ''}`, clean(await areas.nth(box).inputValue()))
       await hints(section, `${title} · ${name}`)
     }
     if (tabCount > 0) await tabs.first().click()

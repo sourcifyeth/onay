@@ -3,6 +3,14 @@
 // `tools/compare/run.mjs --adopt` writes the values that only a run of the app gives into `app/`,
 // and `index.ts` lays them over the case.
 
+/**
+ * One value of a call. A struct and a list hold their parts. `count` is the count of the parts of
+ * the value: `parts` holds fewer after the cap of the page.
+ */
+export type ArgNode =
+  | { name: string; type: string; value: string }
+  | { name: string; type: string; kind: 'struct' | 'list'; count: number; parts: ArgNode[] }
+
 export interface Change {
   sign: '−' | '+'
   amount: string
@@ -59,7 +67,7 @@ export interface SignatureRequest {
     value: string
     operation: 'call' | 'delegate call'
     dataBytes: number
-    call: { signature: string; args: { name: string; type: string; value: string }[] } | null
+    call: { signature: string; args: ArgNode[] } | null
     nonce: string
   } | null
 }
@@ -211,8 +219,8 @@ export interface RealCase {
   decoded: {
     selector: string
     signature: string
-    args: { name: string; type: string; value: string }[]
-    /** how many values the page leaves out after the rows */
+    args: ArgNode[]
+    /** how many values the page leaves out after the cap */
     more?: number
     by?: { name: string; address: string } | null
   } | null

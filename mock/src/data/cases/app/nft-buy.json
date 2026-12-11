@@ -80,99 +80,123 @@
     "signature": "fulfillBasicOrder_efficient_6GL6yc((address considerationToken, uint256 considerationIdentifier, uint256 considerationAmount, address offerer, address zone, address offerToken, uint256 offerIdentifier, uint256 offerAmount, uint8 basicOrderType, uint256 startTime, uint256 endTime, bytes32 zoneHash, uint256 salt, bytes32 offererConduitKey, bytes32 fulfillerConduitKey, uint256 totalOriginalAdditionalRecipients, (uint256 amount, address recipient)[] additionalRecipients, bytes signature))",
     "args": [
       {
-        "name": "arg0.considerationToken",
-        "type": "address",
-        "value": "0x0000000000000000000000000000000000000000"
-      },
-      {
-        "name": "arg0.considerationIdentifier",
-        "type": "uint256",
-        "value": "0"
-      },
-      {
-        "name": "arg0.considerationAmount",
-        "type": "uint256",
-        "value": "1989900000000000000"
-      },
-      {
-        "name": "arg0.offerer",
-        "type": "address",
-        "value": "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
-      },
-      {
-        "name": "arg0.zone",
-        "type": "address",
-        "value": "0x0000000000000000000000000000000000000000"
-      },
-      {
-        "name": "arg0.offerToken",
-        "type": "address",
-        "value": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8"
-      },
-      {
-        "name": "arg0.offerIdentifier",
-        "type": "uint256",
-        "value": "985"
-      },
-      {
-        "name": "arg0.offerAmount",
-        "type": "uint256",
-        "value": "1"
-      },
-      {
-        "name": "arg0.basicOrderType",
-        "type": "uint8",
-        "value": "0"
-      },
-      {
-        "name": "arg0.startTime",
-        "type": "uint256",
-        "value": "1796302218"
-      },
-      {
-        "name": "arg0.endTime",
-        "type": "uint256",
-        "value": "1796388618"
-      },
-      {
-        "name": "arg0.zoneHash",
-        "type": "bytes32",
-        "value": "0x0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      {
-        "name": "arg0.salt",
-        "type": "uint256",
-        "value": "27855337018906766782546881864045825683096516384821792734235839816322926017998"
-      },
-      {
-        "name": "arg0.offererConduitKey",
-        "type": "bytes32",
-        "value": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
-      },
-      {
-        "name": "arg0.fulfillerConduitKey",
-        "type": "bytes32",
-        "value": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
-      },
-      {
-        "name": "arg0.totalOriginalAdditionalRecipients",
-        "type": "uint256",
-        "value": "1"
-      },
-      {
-        "name": "arg0.additionalRecipients[0].amount",
-        "type": "uint256",
-        "value": "20100000000000000"
-      },
-      {
-        "name": "arg0.additionalRecipients[0].recipient",
-        "type": "address",
-        "value": "0x0000a26b00c1F0DF003000390027140000fAa719"
-      },
-      {
-        "name": "arg0.signature",
-        "type": "bytes",
-        "value": "0x4ab3b01513faa55491b26c128f6be70778721c08c056f034082ce6da7aadbbed73a9d4de1dca0d9d3d66c80464c08d995cbe4f25984e1d891b0990ef817b0fa71c"
+        "name": "arg0",
+        "type": "tuple",
+        "kind": "struct",
+        "count": 18,
+        "parts": [
+          {
+            "name": "considerationToken",
+            "type": "address",
+            "value": "0x0000000000000000000000000000000000000000"
+          },
+          {
+            "name": "considerationIdentifier",
+            "type": "uint256",
+            "value": "0"
+          },
+          {
+            "name": "considerationAmount",
+            "type": "uint256",
+            "value": "1989900000000000000"
+          },
+          {
+            "name": "offerer",
+            "type": "address",
+            "value": "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
+          },
+          {
+            "name": "zone",
+            "type": "address",
+            "value": "0x0000000000000000000000000000000000000000"
+          },
+          {
+            "name": "offerToken",
+            "type": "address",
+            "value": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8"
+          },
+          {
+            "name": "offerIdentifier",
+            "type": "uint256",
+            "value": "985"
+          },
+          {
+            "name": "offerAmount",
+            "type": "uint256",
+            "value": "1"
+          },
+          {
+            "name": "basicOrderType",
+            "type": "uint8",
+            "value": "0"
+          },
+          {
+            "name": "startTime",
+            "type": "uint256",
+            "value": "1796302218"
+          },
+          {
+            "name": "endTime",
+            "type": "uint256",
+            "value": "1796388618"
+          },
+          {
+            "name": "zoneHash",
+            "type": "bytes32",
+            "value": "0x0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "name": "salt",
+            "type": "uint256",
+            "value": "27855337018906766782546881864045825683096516384821792734235839816322926017998"
+          },
+          {
+            "name": "offererConduitKey",
+            "type": "bytes32",
+            "value": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
+          },
+          {
+            "name": "fulfillerConduitKey",
+            "type": "bytes32",
+            "value": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
+          },
+          {
+            "name": "totalOriginalAdditionalRecipients",
+            "type": "uint256",
+            "value": "1"
+          },
+          {
+            "name": "additionalRecipients",
+            "type": "tuple[]",
+            "kind": "list",
+            "count": 1,
+            "parts": [
+              {
+                "name": "[0]",
+                "type": "tuple",
+                "kind": "struct",
+                "count": 2,
+                "parts": [
+                  {
+                    "name": "amount",
+                    "type": "uint256",
+                    "value": "20100000000000000"
+                  },
+                  {
+                    "name": "recipient",
+                    "type": "address",
+                    "value": "0x0000a26b00c1F0DF003000390027140000fAa719"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "signature",
+            "type": "bytes",
+            "value": "0x4ab3b01513faa55491b26c128f6be70778721c08c056f034082ce6da7aadbbed73a9d4de1dca0d9d3d66c80464c08d995cbe4f25984e1d891b0990ef817b0fa71c"
+          }
+        ]
       }
     ],
     "more": 0,

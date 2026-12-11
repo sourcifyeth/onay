@@ -93,14 +93,22 @@
         "value": "0"
       },
       {
-        "name": "path[0]",
-        "type": "address",
-        "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
-      },
-      {
-        "name": "path[1]",
-        "type": "address",
-        "value": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1"
+        "name": "path",
+        "type": "address[]",
+        "kind": "list",
+        "count": 2,
+        "parts": [
+          {
+            "name": "[0]",
+            "type": "address",
+            "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+          },
+          {
+            "name": "[1]",
+            "type": "address",
+            "value": "0x89E4c24538e81604e9d927B1c1b3bF74566f41A1"
+          }
+        ]
       },
       {
         "name": "to",

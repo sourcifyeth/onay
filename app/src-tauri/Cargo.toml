@@ -28,6 +28,9 @@ getrandom = "=0.4.3"
 base64 = "=0.23.1"
 # The Helios light client. It is not on crates.io: pinned to tag 0.12.1.
 helios-ethereum = { git = "https://github.com/a16z/helios", rev = "77a88ee29cae45c9fdc7d9c776b58cb2fd78f8b5" }
+# The HTTP client for the answers that the webview cannot read. Already in
+# Helios's tree, with the same features.
+reqwest = "=0.12.28"
 # Types of the Helios API. Same version as in Helios's tree.
 alloy = { version = "=2.6.1", default-features = false, features = ["eips", "rpc-types-eth"] }
 

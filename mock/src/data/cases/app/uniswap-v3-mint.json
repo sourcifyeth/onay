@@ -94,59 +94,67 @@
     "signature": "mint((address token0, address token1, uint24 fee, int24 tickLower, int24 tickUpper, uint256 amount0Desired, uint256 amount1Desired, uint256 amount0Min, uint256 amount1Min, address recipient, uint256 deadline) params)",
     "args": [
       {
-        "name": "params.token0",
-        "type": "address",
-        "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
-      },
-      {
-        "name": "params.token1",
-        "type": "address",
-        "value": "0xec53bF9167f50cDEB3Ae105f56099aaaB9061F83"
-      },
-      {
-        "name": "params.fee",
-        "type": "uint24",
-        "value": "10000"
-      },
-      {
-        "name": "params.tickLower",
-        "type": "int24",
-        "value": "300400"
-      },
-      {
-        "name": "params.tickUpper",
-        "type": "int24",
-        "value": "300600"
-      },
-      {
-        "name": "params.amount0Desired",
-        "type": "uint256",
-        "value": "60022887406"
-      },
-      {
-        "name": "params.amount1Desired",
-        "type": "uint256",
-        "value": "0"
-      },
-      {
-        "name": "params.amount0Min",
-        "type": "uint256",
-        "value": "57021743035"
-      },
-      {
-        "name": "params.amount1Min",
-        "type": "uint256",
-        "value": "0"
-      },
-      {
-        "name": "params.recipient",
-        "type": "address",
-        "value": "0x4E4842eA1427dffccD927C6edEa59Bd82Af532D3"
-      },
-      {
-        "name": "params.deadline",
-        "type": "uint256",
-        "value": "1796293369"
+        "name": "params",
+        "type": "tuple",
+        "kind": "struct",
+        "count": 11,
+        "parts": [
+          {
+            "name": "token0",
+            "type": "address",
+            "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+          },
+          {
+            "name": "token1",
+            "type": "address",
+            "value": "0xec53bF9167f50cDEB3Ae105f56099aaaB9061F83"
+          },
+          {
+            "name": "fee",
+            "type": "uint24",
+            "value": "10000"
+          },
+          {
+            "name": "tickLower",
+            "type": "int24",
+            "value": "300400"
+          },
+          {
+            "name": "tickUpper",
+            "type": "int24",
+            "value": "300600"
+          },
+          {
+            "name": "amount0Desired",
+            "type": "uint256",
+            "value": "60022887406"
+          },
+          {
+            "name": "amount1Desired",
+            "type": "uint256",
+            "value": "0"
+          },
+          {
+            "name": "amount0Min",
+            "type": "uint256",
+            "value": "57021743035"
+          },
+          {
+            "name": "amount1Min",
+            "type": "uint256",
+            "value": "0"
+          },
+          {
+            "name": "recipient",
+            "type": "address",
+            "value": "0x4E4842eA1427dffccD927C6edEa59Bd82Af532D3"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256",
+            "value": "1796293369"
+          }
+        ]
       }
     ],
     "more": 0,
