@@ -4,13 +4,17 @@
 // setup as a list, and the signing requests that have a tab. The page does
 // not use the cards of the review page, so that the two do not look alike.
 
-import { useSyncExternalStore, type ReactNode } from 'react'
+import { invoke } from '@tauri-apps/api/core'
+import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { chainHealthStore, chainStore, rpcSettingsStore } from '../chains.ts'
 import { attesterStore } from '../clear-signing/attesters.ts'
 import { contextSettingsStore } from '../context/settings.ts'
+import { EXAMPLES } from '../examples.ts'
 import { ExternalLink } from '../ExternalLink.tsx'
+import { errorText } from '../gates/gate.ts'
 import { requestKey } from '../gates/verification.ts'
-import type { SigningRequest, Snapshot } from '../messages.ts'
+import type { AddRequestArgs, SigningRequest, Snapshot } from '../messages.ts'
+import { readPaste } from '../paste.ts'
 import { OnayEye } from '../review/OnayLogo.tsx'
 import { knownChain, usedSource } from '../rpc/sources.ts'
 import { updateStore } from '../updateCheck.ts'
@@ -186,6 +190,39 @@ function RequestRow({ request, onOpen }: { request: SigningRequest; onOpen: () =
   )
 }
 
+// The example requests. A click sends one to the app as a pasted
+// request, and its review opens in a new tab.
+function Examples() {
+  const [error, setError] = useState<string | null>(null)
+  const run = (text: string) => {
+    setError(null)
+    invoke('add_request', readPaste(text) satisfies AddRequestArgs).catch((reason: unknown) =>
+      setError(errorText(reason)),
+    )
+  }
+  return (
+    <>
+      <p className="flex flex-wrap items-center gap-1.5 pt-3 text-xs text-gray-500">
+        Try an example:
+        {EXAMPLES.map((example) => (
+          <button
+            key={example.label}
+            onClick={() => run(example.text)}
+            className="cursor-pointer rounded-full border border-gray-300 bg-white px-2.5 py-0.5 text-gray-700 hover:border-cerulean-blue-400 hover:text-cerulean-blue-600"
+          >
+            {example.label}
+          </button>
+        ))}
+      </p>
+      {error && (
+        <p role="alert" className="pt-2 text-sm text-light-coral-800">
+          {error}
+        </p>
+      )}
+    </>
+  )
+}
+
 export function HomeTab({
   snapshot,
   errors,
@@ -303,6 +340,7 @@ export function HomeTab({
             })}
           </ul>
         )}
+        <Examples />
       </section>
 
       <p className="mt-auto pt-9 text-center text-xs text-gray-500">

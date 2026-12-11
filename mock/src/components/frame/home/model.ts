@@ -12,6 +12,8 @@ export interface HomeProps {
   tabs: RequestTab[]
   onApp: (next: AppState) => void
   onSelect: (next: Active) => void
+  /** opens the review of an example request, as a pasted request */
+  onExample: (caseId: string) => void
 }
 
 /** one thing that Onay depends on */
@@ -76,6 +78,8 @@ export interface Home {
   pair: (approve: boolean) => void
   go: (section: SettingsSection) => void
   paste: () => void
+  /** the example requests: one click opens the review of one */
+  examples: { label: string; run: () => void }[]
 }
 
 function headOf(app: AppState): Home['head'] {
@@ -126,7 +130,17 @@ const STEPS: Record<SetupStep, Pick<StepItem, 'title' | 'text' | 'action' | 'opt
   },
 }
 
-export function homeOf({ app, tabs, onApp, onSelect }: HomeProps): Home {
+/** the example requests of the app, each as the case of the mock that is nearest to it */
+const EXAMPLES = [
+  { label: 'swap ETH for USDC · ParaSwap', caseId: '1inch-swap' },
+  { label: 'ERC-20 transfer · USDC', caseId: 'usdc-transfer' },
+  { label: 'permit · EIP-712 signature', caseId: 'sign-permit' },
+  { label: 'Aave · deposit ETH', caseId: 'aave-supply' },
+  { label: 'Uniswap · Universal Router swap', caseId: 'universal-router' },
+  { label: 'Sign-In with Ethereum · personal_sign', caseId: 'sign-message' },
+]
+
+export function homeOf({ app, tabs, onApp, onSelect, onExample }: HomeProps): Home {
   const go = (section: SettingsSection) => onSelect({ kind: 'settings', section })
   const own = app.providers.length > 0
 
@@ -225,5 +239,6 @@ export function homeOf({ app, tabs, onApp, onSelect }: HomeProps): Home {
     pair: (approve) => onApp({ ...app, extension: approve ? 'connected' : 'none' }),
     go,
     paste: () => onSelect({ kind: 'paste' }),
+    examples: EXAMPLES.map(({ label, caseId }) => ({ label, run: () => onExample(caseId) })),
   }
 }

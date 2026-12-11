@@ -164,6 +164,18 @@ export function Requests({ home }: { home: Home }) {
           ))}
         </ul>
       )}
+      <p className="flex flex-wrap items-center gap-1.5 pt-3 text-xs text-gray-500">
+        Try an example:
+        {home.examples.map((example) => (
+          <button
+            key={example.label}
+            onClick={example.run}
+            className="cursor-pointer rounded-full border border-gray-300 bg-white px-2.5 py-0.5 text-gray-700 hover:border-cerulean-blue-400 hover:text-cerulean-blue-600"
+          >
+            {example.label}
+          </button>
+        ))}
+      </p>
     </>
   )
 }

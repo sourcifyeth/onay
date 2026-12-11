@@ -166,7 +166,15 @@ export function FramePage() {
         <TabReset tab={activeKey} />
         {/* the home page draws up to the edge of the window */}
         <main className={active.kind === 'home' ? '' : 'px-6 py-8 @min-[800px]:px-12'}>
-          {active.kind === 'home' && <HomeTab app={app} tabs={tabs} onApp={setApp} onSelect={select} />}
+          {active.kind === 'home' && (
+            <HomeTab
+              app={app}
+              tabs={tabs}
+              onApp={setApp}
+              onSelect={select}
+              onExample={(caseId) => send(caseId, true)}
+            />
+          )}
           {active.kind === 'paste' && <PasteTab onCheck={(caseId) => send(caseId, true)} />}
           {active.kind === 'settings' && (
             <SettingsTab
