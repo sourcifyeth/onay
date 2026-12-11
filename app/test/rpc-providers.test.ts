@@ -5,12 +5,13 @@ import { CATALOG, catalogChain, FREE_RPCS, freeRpcOf, HELIOS_CONSENSUS, isHelios
 import {
   ALCHEMY_NETWORKS,
   coverage,
-  endOf,
   endpointOf,
   INFURA_NETWORKS,
   isSecret,
   PROVIDERS,
   readSecret,
+  shownKey,
+  shownSecret,
 } from '../src/rpc/providers.ts'
 
 const mainnet = catalogChain(1)!
@@ -49,7 +50,12 @@ test('a key gives the endpoint of each chain that the provider has', () => {
   assert.equal(endpointOf('drpc', 'abcdefgh', mainnet), 'https://lb.drpc.live/ethereum/abcdefgh')
   assert.equal(endpointOf('alchemy', 'abcdefgh', base), 'https://base-mainnet.g.alchemy.com/v2/abcdefgh')
   assert.equal(endpointOf('infura', 'abcdefgh', mainnet), 'https://mainnet.infura.io/v3/abcdefgh')
-  assert.equal(endpointOf('quicknode', 'my-name:0123456789ab', mainnet), 'https://my-name.quiknode.pro/0123456789ab/')
+  // Mainnet has the form that QuickNode gives for a multichain endpoint.
+  assert.equal(
+    endpointOf('quicknode', 'my-name:0123456789ab', mainnet),
+    'https://my-name.ethereum-mainnet.quiknode.pro/0123456789ab/',
+  )
+  assert.equal(endpointOf('quicknode', 'not a secret', mainnet), null)
   assert.equal(
     endpointOf('quicknode', 'my-name:0123456789ab', base),
     'https://my-name.base-mainnet.quiknode.pro/0123456789ab/',
@@ -58,11 +64,12 @@ test('a key gives the endpoint of each chain that the provider has', () => {
   for (const { id } of PROVIDERS) assert.equal(endpointOf(id, 'abcdefgh', none), null, id)
 })
 
-test('the masked endpoint holds no part of the secret', () => {
+test('the masked endpoint holds no key and no token', () => {
   assert.equal(endpointOf('drpc', 'abcdefgh', mainnet, true), 'https://lb.drpc.live/ethereum/••••')
+  // The name of a QuickNode endpoint shows: it gives no access.
   const masked = endpointOf('quicknode', 'my-name:0123456789ab', base, true)!
-  assert.equal(masked, 'https://••••.base-mainnet.quiknode.pro/••••/')
-  assert.ok(!masked.includes('my-name') && !masked.includes('0123456789ab'))
+  assert.equal(masked, 'https://my-name.base-mainnet.quiknode.pro/••••/')
+  assert.ok(!masked.includes('0123456789ab'))
 })
 
 test('a key with a character of a URL is refused', () => {
@@ -73,26 +80,66 @@ test('a key with a character of a URL is refused', () => {
   }
 })
 
-test('the URL of a QuickNode endpoint gives its name and its token, for each network', () => {
+test('QuickNode: the base URL and the auth token give the name and the token', () => {
   const secret = { ok: true, secret: 'my-name:0123456789ab' }
+  // The two fields, as the dashboard of QuickNode shows them.
+  for (const url of [
+    'https://my-name.ethereum-mainnet.quiknode.pro',
+    ' https://my-name.ethereum-mainnet.quiknode.pro/ ',
+    'https://my-name.base-mainnet.quiknode.pro',
+    'https://my-name.quiknode.pro',
+  ]) {
+    assert.deepEqual(readSecret('quicknode', url, ' 0123456789ab '), secret, url)
+  }
+  // The older form: one URL with the token as its path.
   assert.deepEqual(readSecret('quicknode', 'https://my-name.quiknode.pro/0123456789ab/'), secret)
   assert.deepEqual(readSecret('quicknode', 'https://my-name.base-mainnet.quiknode.pro/0123456789ab'), secret)
+  assert.deepEqual(
+    readSecret('quicknode', 'https://my-name.avalanche-mainnet.quiknode.pro/0123456789ab/ext/bc/C/rpc/'),
+    secret,
+  )
+  // The token field wins over a token in the URL.
+  assert.deepEqual(readSecret('quicknode', 'https://my-name.quiknode.pro/ffffffffffff/', '0123456789ab'), secret)
   assert.ok(isSecret('quicknode', 'my-name:0123456789ab'))
-  for (const bad of [
-    'my-name:0123456789ab',
-    'http://my-name.quiknode.pro/0123456789ab/',
-    'https://my-name.quiknode.pro.evil.com/0123456789ab/',
-    'https://my-name.quiknode.pro/0123456789ab/extra',
-    'https://evil.com/?https://my-name.quiknode.pro/0123456789ab/',
-  ]) {
-    assert.equal(readSecret('quicknode', bad).ok, false, bad)
-  }
   assert.ok(!isSecret('quicknode', 'https://my-name.quiknode.pro/0123456789ab/'))
 })
 
-test('the page shows only the end of a secret', () => {
-  assert.equal(endOf('drpc', 'abcdefgh1234'), '1234')
-  assert.equal(endOf('quicknode', 'my-name:0123456789ab'), '89ab')
+test('QuickNode: a URL of another host, a missing token and a token with a URL character are refused', () => {
+  for (const bad of [
+    'my-name:0123456789ab',
+    'my-name.ethereum-mainnet.quiknode.pro',
+    'http://my-name.quiknode.pro',
+    'https://my-name.quiknode.pro.evil.com',
+    'https://my-name.quiknode.pro@evil.com',
+    'https://evil.com/?https://my-name.quiknode.pro',
+    'https://my-name.quiknode.pro/0123456789ab/?x=1',
+    'https://a.b.c.quiknode.pro',
+  ]) {
+    assert.equal(readSecret('quicknode', bad, '0123456789ab').ok, false, bad)
+  }
+  assert.deepEqual(readSecret('quicknode', 'https://my-name.ethereum-mainnet.quiknode.pro'), {
+    ok: false,
+    problem: 'Give the auth token of the endpoint.',
+  })
+  for (const token of ['short', '0123456789ab/../x', '0123456789ab?x=1', '0123 456789ab', 'x'.repeat(129)]) {
+    assert.equal(readSecret('quicknode', 'https://my-name.quiknode.pro', token).ok, false, token)
+  }
+})
+
+test('a key shows as dots with its end, and in full only with reveal', () => {
+  assert.equal(shownKey('abcdefgh1234', false), '••••••••1234')
+  assert.equal(shownKey('abcdefgh1234', true), 'abcdefgh1234')
+  assert.equal(shownSecret('drpc', 'abcdefgh1234', false), '••••••••1234')
+  assert.equal(shownSecret('drpc', 'abcdefgh1234', true), 'abcdefgh1234')
+  // QuickNode: the whole URL, as its dashboard shows it, with the token hidden.
+  const hidden = shownSecret('quicknode', 'my-name:0123456789ab', false)
+  assert.equal(hidden, 'https://my-name.ethereum-mainnet.quiknode.pro/••••••••89ab/')
+  assert.ok(!hidden.includes('0123456789ab'))
+  assert.equal(
+    shownSecret('quicknode', 'my-name:0123456789ab', true),
+    'https://my-name.ethereum-mainnet.quiknode.pro/0123456789ab/',
+  )
+  assert.equal(shownSecret('quicknode', 'not a secret', true), '••••')
 })
 
 test('the coverage counts the chains of the list that a provider has', () => {

@@ -1,7 +1,8 @@
 // Parts that the sections of the settings share.
 
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 import { ThirdPartyIcon } from '../Icons.tsx'
+import { shownKey } from '../rpc/providers.ts'
 
 export const BUTTON =
   'cursor-pointer rounded-lg bg-cerulean-blue-500 px-4 py-1.5 text-xs font-medium text-white hover:bg-cerulean-blue-600 disabled:cursor-default disabled:opacity-40'
@@ -28,6 +29,75 @@ export const CheckMark = ({ className = 'h-3.5 w-3.5 text-green-700' }: { classN
     />
   </svg>
 )
+
+// The button that shows or hides a key. An open eye: a click shows the
+// key. An eye with a line: a click hides it. `what` names the thing, such
+// as "the key".
+export function EyeButton({
+  shown,
+  what,
+  onToggle,
+  className = '',
+}: {
+  shown: boolean
+  what: string
+  onToggle: () => void
+  className?: string
+}) {
+  const label = `${shown ? 'Hide' : 'Show'} ${what}`
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={shown}
+      onClick={onToggle}
+      className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-400 hover:text-cerulean-blue-600 ${className}`}
+    >
+      <svg
+        viewBox="0 0 20 20"
+        className="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10Z" />
+        <circle cx="10" cy="10" r="2.4" />
+        {shown && <path d="M3.5 3.5l13 13" />}
+      </svg>
+    </button>
+  )
+}
+
+// A field for a key or a token. The text is hidden until the user asks
+// for it with the eye.
+export function SecretInput({
+  what,
+  className = '',
+  ...input
+}: Omit<ComponentProps<'input'>, 'type' | 'className'> & { what: string; className?: string }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <span className={`relative block w-full ${className}`}>
+      <input
+        {...input}
+        type={shown ? 'text' : 'password'}
+        autoComplete="off"
+        spellCheck={false}
+        className={`bg-white pr-9 ${INPUT}`}
+      />
+      <EyeButton
+        shown={shown}
+        what={what}
+        onToggle={() => setShown(!shown)}
+        className="absolute inset-y-0 right-1.5 my-auto"
+      />
+    </span>
+  )
+}
 
 // The name of a section, at the top of its page, with one line about it.
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
@@ -156,7 +226,8 @@ export function Source({
 }
 
 // A field for a key. After the save, the page shows only the end of the
-// key. `check` gives the problem of a text that is no key, or null.
+// key, until the user asks for all of it with the eye. `check` gives the
+// problem of a text that is no key, or null.
 export function KeyField({
   id,
   name,
@@ -173,14 +244,24 @@ export function KeyField({
   onSave: (key: string) => void
 }) {
   const [key, setKey] = useState('')
+  const [reveal, setReveal] = useState(false)
   const value = key.trim()
   const problem = value === '' ? null : check(value)
   if (saved !== '') {
     return (
       <p id={id} tabIndex={-1} className="flex flex-wrap items-center gap-x-3 text-sm text-gray-800 outline-none">
         <span className="font-medium">{name}</span>
-        <span className="font-mono text-xs">••••••••{saved.slice(-4)}</span>
-        <button className={QUIET} onClick={() => onSave('')}>
+        <span className="flex min-w-0 items-center gap-x-1">
+          <span className="font-mono text-xs break-all">{shownKey(saved, reveal)}</span>
+          <EyeButton shown={reveal} what={`the ${name}`} onToggle={() => setReveal(!reveal)} />
+        </span>
+        <button
+          className={QUIET}
+          onClick={() => {
+            setReveal(false)
+            onSave('')
+          }}
+        >
           remove the key
         </button>
       </p>
@@ -194,17 +275,14 @@ export function KeyField({
   return (
     <div>
       <div className="flex items-center gap-3">
-        <input
+        <SecretInput
           id={id}
           value={key}
-          type="password"
+          what={`the ${name}`}
           placeholder={name}
           aria-label={name}
-          autoComplete="off"
-          spellCheck={false}
           onChange={(event) => setKey(event.target.value)}
           onKeyDown={(event) => event.key === 'Enter' && save()}
-          className={INPUT}
         />
         <button className={`shrink-0 ${BUTTON}`} disabled={value === '' || problem !== null} onClick={save}>
           Save

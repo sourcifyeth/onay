@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Spinner } from '../../cases/marks'
 import { CHAINS } from '../chains'
 import type { CustomRpc } from '../state'
-import { BUTTON, INPUT, LABEL, PLAIN, QUIET } from './parts'
+import { BUTTON, INPUT, LABEL, PLAIN, QUIET, SecretInput } from './parts'
 
 /**
  * The chain that the endpoint serves. The app asks the endpoint (eth_chainId). The mock reads it
@@ -71,15 +71,12 @@ export function CustomRpcForm({
               onChange={(event) => setHeader(at, { name: event.target.value })}
               className={`w-2/5 bg-white ${INPUT}`}
             />
-            <input
+            <SecretInput
               value={header.value}
-              type="password"
+              what="the value of the header"
               placeholder="value"
               aria-label="Value of the header"
-              autoComplete="off"
-              spellCheck={false}
               onChange={(event) => setHeader(at, { value: event.target.value })}
-              className={`bg-white ${INPUT}`}
             />
             <button className={QUIET} onClick={() => setHeaders(headers.filter((_, index) => index !== at))}>
               remove

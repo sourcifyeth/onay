@@ -34,8 +34,8 @@ export interface Provider {
   /** the file of the logo, in `public/providers/` */
   logo: string
   keysUrl: string
-  /** what the user gives: a key, or the URL of an endpoint that holds a name and a token */
-  gives: 'key' | 'url'
+  /** what the user gives: a key, or the base URL and the token of an endpoint, as two fields */
+  gives: 'key' | 'endpoint'
   placeholder: string
   /** how Onay gets from that to the endpoint of a chain */
   how: string
@@ -74,8 +74,8 @@ export const PROVIDERS: Provider[] = [
     name: 'QuickNode',
     logo: 'quicknode.png',
     keysUrl: 'dashboard.quicknode.com',
-    gives: 'url',
-    placeholder: 'https://your-endpoint-name.quiknode.pro/your-token/',
+    gives: 'endpoint',
+    placeholder: 'https://your-endpoint-name.ethereum-mainnet.quiknode.pro',
     how: 'https://<name>.<chain>.quiknode.pro/<token>/',
   },
 ]
@@ -112,3 +112,7 @@ export const alarmedBy = (c: RealCase) =>
   c.blockLists.length > 0 ||
   c.allowances.some((allowance) => allowance.blockLists.length > 0) ||
   Boolean(c.signature?.safeTx?.toBlockLists.length)
+
+/** a key of the mock for the page: dots and its end, or all of it with `reveal` */
+export const shownKey = (end: string, reveal: boolean) =>
+  reveal ? `mock0key1of2the3mock4with5no6use${end}` : `••••••••${end}`

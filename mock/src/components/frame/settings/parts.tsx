@@ -1,6 +1,7 @@
 // Parts that the sections of the settings share.
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 import { ThirdPartyIcon } from '../../Icons'
+import { shownKey } from '../state'
 
 export const BUTTON =
   'cursor-pointer rounded-lg bg-cerulean-blue-500 px-4 py-1.5 text-xs font-medium text-white hover:bg-cerulean-blue-600 disabled:cursor-default disabled:opacity-40'
@@ -12,6 +13,72 @@ export const INPUT =
 export const LINK = 'cursor-pointer font-medium text-cerulean-blue-600 underline-offset-2 hover:underline'
 
 export const LABEL = 'text-xs font-medium text-gray-700'
+
+/** the button that shows or hides a key. An open eye: a click shows the key. An eye with a line: a click hides it. */
+export function EyeButton({
+  shown,
+  what,
+  onToggle,
+  className = '',
+}: {
+  shown: boolean
+  what: string
+  onToggle: () => void
+  className?: string
+}) {
+  const label = `${shown ? 'Hide' : 'Show'} ${what}`
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={shown}
+      onClick={onToggle}
+      className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-400 hover:text-cerulean-blue-600 ${className}`}
+    >
+      <svg
+        viewBox="0 0 20 20"
+        className="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10Z" />
+        <circle cx="10" cy="10" r="2.4" />
+        {shown && <path d="M3.5 3.5l13 13" />}
+      </svg>
+    </button>
+  )
+}
+
+/** a field for a key or a token. The text is hidden until the user asks for it with the eye. */
+export function SecretInput({
+  what,
+  className = '',
+  ...input
+}: Omit<ComponentProps<'input'>, 'type' | 'className'> & { what: string; className?: string }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <span className={`relative block w-full ${className}`}>
+      <input
+        {...input}
+        type={shown ? 'text' : 'password'}
+        autoComplete="off"
+        spellCheck={false}
+        className={`bg-white pr-9 ${INPUT}`}
+      />
+      <EyeButton
+        shown={shown}
+        what={what}
+        onToggle={() => setShown(!shown)}
+        className="absolute inset-y-0 right-1.5 my-auto"
+      />
+    </span>
+  )
+}
 
 /** the name of a section, at the top of its page, with one line about it */
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
@@ -138,7 +205,7 @@ export function Source({
   )
 }
 
-/** a field for a key. After the save, the page shows only the end of the key. */
+/** a field for a key. After the save, the page shows only the end of the key, until the user asks for all of it with the eye. */
 export function KeyField({
   name,
   saved,
@@ -154,11 +221,15 @@ export function KeyField({
   onRemove: () => void
 }) {
   const [key, setKey] = useState('')
+  const [reveal, setReveal] = useState(false)
   if (saved) {
     return (
       <p className="flex flex-wrap items-center gap-x-3 text-sm text-gray-800">
         <span className="font-medium">{name}</span>
-        <span className="font-mono text-xs">••••••••{end}</span>
+        <span className="flex min-w-0 items-center gap-x-1">
+          <span className="font-mono text-xs break-all">{shownKey(end, reveal)}</span>
+          <EyeButton shown={reveal} what={`the ${name}`} onToggle={() => setReveal(!reveal)} />
+        </span>
         <button className={QUIET} onClick={onRemove}>
           remove the key
         </button>
@@ -167,15 +238,12 @@ export function KeyField({
   }
   return (
     <div className="flex items-center gap-3">
-      <input
+      <SecretInput
         value={key}
-        type="password"
+        what={`the ${name}`}
         placeholder={name}
         aria-label={name}
-        autoComplete="off"
-        spellCheck={false}
         onChange={(event) => setKey(event.target.value)}
-        className={INPUT}
       />
       <button
         className={`shrink-0 ${BUTTON}`}

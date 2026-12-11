@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { CheckMark, Spinner } from '../../cases/marks'
 import { CHAINS, chainOf, coverage } from '../chains'
 import { CustomRpcForm } from './CustomRpcForm'
-import { PROVIDERS, type AppState, type CustomRpc, type Provider } from '../state'
-import { Badge, BUTTON, Card, INPUT, LABEL, LINK, PageTitle, PLAIN, QUIET, Text } from './parts'
+import { PROVIDERS, shownKey, type AppState, type CustomRpc, type Provider } from '../state'
+import { Badge, BUTTON, Card, EyeButton, INPUT, LABEL, LINK, PageTitle, PLAIN, QUIET, SecretInput, Text } from './parts'
 
 /** the logo of a provider, from the site of the provider */
 function Logo({ provider }: { provider: Provider }) {
@@ -38,16 +38,23 @@ function ProviderRow({
   onRemove: () => void
 }) {
   const [open, setOpen] = useState(false)
+  // the key, or the base URL of the endpoint
   const [value, setValue] = useState('')
+  const [token, setToken] = useState('')
+  const [reveal, setReveal] = useState(false)
   const [state, setState] = useState<'idle' | 'testing' | 'refused'>('idle')
   const connected = at >= 0
+  // QuickNode has two fields, as its dashboard shows them: the base URL of the endpoint and its auth token
+  const endpoint = provider.gives === 'endpoint'
+  const ready = value.trim() !== '' && (!endpoint || token.trim() !== '') && state !== 'testing'
   // the mock refuses a key that starts with "bad", to show a failed test
   const test = () => {
     setState('testing')
     window.setTimeout(() => {
-      if (value.trim().startsWith('bad')) return setState('refused')
+      if ((endpoint ? token : value).trim().startsWith('bad')) return setState('refused')
       setState('idle')
       setValue('')
+      setToken('')
       setOpen(false)
       onSave()
     }, 1400)
@@ -64,9 +71,20 @@ function ProviderRow({
             remove
           </button>
         </div>
-        <p className="pt-1 pl-8 text-xs text-gray-500">
-          <span className="font-mono">••••••••a91f</span> · {coverage(provider.id)} of the {CHAINS.length} chains ·
-          tested: {CHECKS.join(', ')}
+        <p className="flex items-center gap-x-1 pt-1 pl-8 text-xs text-gray-700">
+          <span className="min-w-0 font-mono break-all">
+            {endpoint
+              ? `https://your-endpoint-name.ethereum-mainnet.quiknode.pro/${shownKey('a91f', reveal)}/`
+              : shownKey('a91f', reveal)}
+          </span>
+          <EyeButton
+            shown={reveal}
+            what={`the ${provider.name} ${endpoint ? 'auth token' : 'key'}`}
+            onToggle={() => setReveal(!reveal)}
+          />
+        </p>
+        <p className="pl-8 text-xs text-gray-500">
+          {coverage(provider.id)} of the {CHAINS.length} chains · tested: {CHECKS.join(', ')}
         </p>
       </li>
     )
@@ -86,33 +104,67 @@ function ProviderRow({
       </div>
       {open && (
         <div className="mt-2 rounded-2xl bg-gray-50 px-4 py-3.5 ring-1 ring-gray-200">
-          <label className="block">
-            <span className={LABEL}>{provider.gives === 'key' ? 'API key' : 'HTTP URL of your endpoint'}</span>
-            <input
-              value={value}
-              type="password"
-              placeholder={provider.placeholder}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(event) => {
-                setValue(event.target.value)
-                setState('idle')
-              }}
-              onKeyDown={(event) => event.key === 'Enter' && value.trim() && test()}
-              className={`mt-1 bg-white ${INPUT}`}
-            />
-          </label>
-          <p className="pt-1.5 text-xs text-gray-500">
-            {provider.gives === 'url' && 'The URL holds the name and the token of the endpoint. '}
-            Get one from <span className={LINK}>{provider.keysUrl} ↗</span>
+          {endpoint ? (
+            <div className="flex flex-col gap-3">
+              <label className="block">
+                <span className={LABEL}>Base URL</span>
+                <input
+                  value={value}
+                  placeholder={provider.placeholder}
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(event) => {
+                    setValue(event.target.value)
+                    setState('idle')
+                  }}
+                  onKeyDown={(event) => event.key === 'Enter' && ready && test()}
+                  className={`mt-1 bg-white ${INPUT}`}
+                />
+              </label>
+              <label className="block">
+                <span className={LABEL}>Auth token</span>
+                <SecretInput
+                  value={token}
+                  what={`the ${provider.name} auth token`}
+                  placeholder="Auth token"
+                  className="mt-1"
+                  onChange={(event) => {
+                    setToken(event.target.value)
+                    setState('idle')
+                  }}
+                  onKeyDown={(event) => event.key === 'Enter' && ready && test()}
+                />
+              </label>
+            </div>
+          ) : (
+            <label className="block">
+              <span className={LABEL}>API key</span>
+              <SecretInput
+                value={value}
+                what={`the ${provider.name} key`}
+                placeholder={provider.placeholder}
+                className="mt-1"
+                onChange={(event) => {
+                  setValue(event.target.value)
+                  setState('idle')
+                }}
+                onKeyDown={(event) => event.key === 'Enter' && ready && test()}
+              />
+            </label>
+          )}
+          <p className="pt-1.5 text-xs leading-relaxed text-gray-500">
+            {endpoint &&
+              'Copy the two values from "API access URL" of the endpoint in the QuickNode dashboard, with "Multi-chain support" on. Onay builds the endpoint of each chain from the name in the base URL and the token. Add an endpoint for one chain as a custom RPC. '}
+            Get {endpoint ? 'them' : 'one'} from <span className={LINK}>{provider.keysUrl} ↗</span>
           </p>
           {state === 'refused' && (
             <p className="pt-2 text-xs font-medium text-light-coral-800">
-              {provider.name} refused the key (HTTP 401). The key is not saved.
+              {provider.name} refused the {endpoint ? 'token' : 'key'} (HTTP 401). The {endpoint ? 'endpoint' : 'key'}{' '}
+              is not saved.
             </p>
           )}
           <div className="flex items-center gap-3 pt-3">
-            <button className={BUTTON} disabled={!value.trim() || state === 'testing'} onClick={test}>
+            <button className={BUTTON} disabled={!ready} onClick={test}>
               Test and save
             </button>
             <button className={PLAIN} onClick={() => setOpen(false)}>
@@ -131,10 +183,20 @@ function ProviderRow({
 }
 
 function CustomRow({ rpc, onRemove }: { rpc: CustomRpc; onRemove: () => void }) {
+  const [reveal, setReveal] = useState(false)
   return (
     <div className="py-3.5">
       <div className="flex items-baseline justify-between gap-4">
-        <p className="min-w-0 font-mono text-[13px] break-all text-gray-900">{rpc.url}</p>
+        <p className="flex min-w-0 items-center gap-x-1 font-mono text-[13px] text-gray-900">
+          <span className="min-w-0 break-all">
+            {reveal ? rpc.url.replace('••••', 'mock0key1of2the3mock4with5no6use') : rpc.url}
+          </span>
+          <EyeButton
+            shown={reveal}
+            what={rpc.headers.length > 0 ? 'the URL and the headers' : 'the URL'}
+            onToggle={() => setReveal(!reveal)}
+          />
+        </p>
         <button className={`shrink-0 ${QUIET}`} onClick={onRemove}>
           remove
         </button>
@@ -144,7 +206,7 @@ function CustomRow({ rpc, onRemove }: { rpc: CustomRpc; onRemove: () => void }) 
           headers:{' '}
           {rpc.headers.map((header) => (
             <span key={header.name} className="pr-2 font-mono">
-              {header.name}: ••••
+              {header.name}: {reveal ? 'mock-header-value' : '••••'}
             </span>
           ))}
         </p>

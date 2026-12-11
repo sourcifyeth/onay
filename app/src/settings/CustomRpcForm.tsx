@@ -11,7 +11,7 @@ import { checkEndpoint, type Endpoint } from '../rpc/check.ts'
 import { isHeader, isRemoteHttp, isRpcUrl, MAX_HEADERS, withCustomRpc, withEdit, type Header } from '../rpc/settings.ts'
 import { knownChain } from '../rpc/sources.ts'
 import { callEndpoint } from './endpoint.ts'
-import { BUTTON, INPUT, LABEL, PLAIN, PROBLEM, QUIET } from './parts.tsx'
+import { BUTTON, INPUT, LABEL, PLAIN, PROBLEM, QUIET, SecretInput } from './parts.tsx'
 
 type State =
   | { step: 'idle' }
@@ -93,16 +93,13 @@ export function CustomRpcForm({ chain, onDone }: { chain?: number; onDone: () =>
               onChange={(event) => setHeader(at, { name: event.target.value })}
               className={`w-2/5 bg-white ${INPUT}`}
             />
-            <input
+            <SecretInput
               value={header.value}
-              type="password"
+              what="the value of the header"
               placeholder="value"
               aria-label="Value of the header"
-              autoComplete="off"
-              spellCheck={false}
               disabled={testing}
               onChange={(event) => setHeader(at, { value: event.target.value })}
-              className={`bg-white ${INPUT}`}
             />
             <button
               className={QUIET}

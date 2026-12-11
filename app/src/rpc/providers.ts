@@ -13,9 +13,9 @@ export type Provider = {
   logo: string
   // Where the user gets a key.
   keysUrl: string
-  // What the user gives: a key, or the URL of an endpoint that holds a
-  // name and a token.
-  gives: 'key' | 'url'
+  // What the user gives: a key, or the base URL and the token of an
+  // endpoint, as two fields.
+  gives: 'key' | 'endpoint'
   placeholder: string
 }
 
@@ -49,8 +49,8 @@ export const PROVIDERS: Provider[] = [
     name: 'QuickNode',
     logo: 'quicknode.png',
     keysUrl: 'https://dashboard.quicknode.com/',
-    gives: 'url',
-    placeholder: 'https://your-endpoint-name.quiknode.pro/your-token/',
+    gives: 'endpoint',
+    placeholder: 'https://your-endpoint-name.ethereum-mainnet.quiknode.pro',
   },
 ]
 
@@ -120,21 +120,38 @@ export const INFURA_NETWORKS: Record<number, string> = {
 // A key goes into the URL of each request. Only these characters are
 // allowed, so that no other text gets into the URL.
 const KEY = /^[A-Za-z0-9_-]{8,128}$/
-// The URL of a QuickNode endpoint: the name of the endpoint, the network
-// for a chain other than Mainnet, and the token.
-const QUICKNODE_URL = /^https:\/\/([a-z0-9-]{3,80})(?:\.[a-z0-9-]{1,40})?\.quiknode\.pro\/([A-Za-z0-9]{8,128})\/?$/
+const QUICKNODE_TOKEN = /^[A-Za-z0-9]{8,128}$/
+// The base URL of a QuickNode endpoint, as its dashboard shows it: the
+// name of the endpoint and the network. The dashboard shows the token
+// apart. An older form of the URL has the token as its path.
+const QUICKNODE_URL =
+  /^https:\/\/([a-z0-9-]{3,80})(?:\.[a-z0-9-]{1,40})?\.quiknode\.pro(?:\/([A-Za-z0-9]{8,128})(?:\/[A-Za-z0-9/_-]*)?)?\/?$/
 const QUICKNODE_SECRET = /^([a-z0-9-]{3,80}):([A-Za-z0-9]{8,128})$/
+// The endpoint of Ethereum Mainnet, as QuickNode gives it for a
+// multichain endpoint (its API, checked on 2026-12-11). The chain file of
+// Sourcify has the older form with no network, which answers too.
+const QUICKNODE_MAINNET = '.ethereum-mainnet.quiknode.pro/<token>/'
 
 export type SecretRead = { ok: true; secret: string } | { ok: false; problem: string }
 
 // What the user typed, as the secret that the app saves. For QuickNode
-// the secret is the name of the endpoint and its token.
-export function readSecret(id: ProviderId, text: string): SecretRead {
+// `text` is the base URL and `token` is the auth token, and the secret is
+// the name of the endpoint and its token. A URL with the token as its
+// path needs no token field.
+export function readSecret(id: ProviderId, text: string, token = ''): SecretRead {
   const value = text.trim()
   if (id === 'quicknode') {
     const match = QUICKNODE_URL.exec(value)
-    if (!match) return { ok: false, problem: 'This is not the HTTP URL of a QuickNode endpoint.' }
-    return { ok: true, secret: `${match[1]}:${match[2]}` }
+    if (!match) {
+      return {
+        ok: false,
+        problem: 'This is not the base URL of a QuickNode endpoint. It has the form https://name.network.quiknode.pro',
+      }
+    }
+    const given = token.trim() || match[2] || ''
+    if (given === '') return { ok: false, problem: 'Give the auth token of the endpoint.' }
+    if (!QUICKNODE_TOKEN.test(given)) return { ok: false, problem: 'An auth token has 8 to 128 letters and digits.' }
+    return { ok: true, secret: `${match[1]}:${given}` }
   }
   if (!KEY.test(value)) return { ok: false, problem: 'A key has 8 to 128 letters, digits, "-" and "_".' }
   return { ok: true, secret: value }
@@ -144,10 +161,13 @@ export function readSecret(id: ProviderId, text: string): SecretRead {
 export const isSecret = (id: ProviderId, secret: unknown): secret is string =>
   typeof secret === 'string' && (id === 'quicknode' ? QUICKNODE_SECRET.test(secret) : KEY.test(secret))
 
+const DOTS = '••••'
+
 // The endpoint of a chain at a provider. Null if the provider does not
-// have the chain. With `mask`, dots take the place of the secret.
+// have the chain. With `mask`, dots take the place of the key or of the
+// token. The name of a QuickNode endpoint is no secret: it gives no access.
 export function endpointOf(id: ProviderId, secret: string, chain: CatalogChain, mask = false): string | null {
-  const key = mask ? '••••' : secret
+  const key = mask ? DOTS : secret
   switch (id) {
     case 'drpc':
       return chain.drpc ? `https://lb.drpc.live/${chain.drpc}/${key}` : null
@@ -157,20 +177,28 @@ export function endpointOf(id: ProviderId, secret: string, chain: CatalogChain, 
       return INFURA_NETWORKS[chain.id] ? `https://${INFURA_NETWORKS[chain.id]}.infura.io/v3/${key}` : null
     case 'quicknode': {
       if (!chain.quicknode) return null
-      if (mask) return `https://••••${chain.quicknode.replace('<token>', '••••')}`
       const match = QUICKNODE_SECRET.exec(secret)
-      return match && `https://${match[1]}${chain.quicknode.replace('<token>', match[2])}`
+      if (!match) return null
+      const shape = chain.id === 1 ? QUICKNODE_MAINNET : chain.quicknode
+      return `https://${match[1]}${shape.replace('<token>', mask ? DOTS : match[2])}`
     }
   }
 }
 
-// The end of a secret, for the row of a saved provider. The page never
-// shows more of it.
-export function endOf(id: ProviderId, secret: string): string {
-  const token = id === 'quicknode' ? (secret.split(':')[1] ?? '') : secret
-  return token.slice(-4)
+// A key for the page: dots and its last four characters, or all of it
+// with `reveal`. The page hides a key until the user asks for it.
+export const shownKey = (key: string, reveal: boolean) => (reveal ? key : `${DOTS}${DOTS}${key.slice(-4)}`)
+
+// The saved secret of a provider for its row. For QuickNode it is the URL
+// of the endpoint, as the dashboard of QuickNode shows it.
+export function shownSecret(id: ProviderId, secret: string, reveal: boolean): string {
+  if (id !== 'quicknode') return shownKey(secret, reveal)
+  const match = QUICKNODE_SECRET.exec(secret)
+  if (!match) return DOTS
+  return `https://${match[1]}${QUICKNODE_MAINNET.replace('<token>', shownKey(match[2], reveal))}`
 }
 
 // The chains of the list that a provider has.
 export const coverage = (id: ProviderId, chains: CatalogChain[]): number =>
-  chains.filter((chain) => endpointOf(id, '', chain, true) !== null).length
+  chains.filter((chain) => (id === 'quicknode' ? chain.quicknode !== null : endpointOf(id, '', chain, true) !== null))
+    .length

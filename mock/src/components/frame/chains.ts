@@ -84,7 +84,11 @@ export function providerUrl(provider: ProviderId, chain: Chain): string | null {
     case 'drpc':
       return chain.drpc && `https://lb.drpc.org/${chain.drpc}/${KEY}`
     case 'quicknode':
-      return chain.quicknode && `https://your-endpoint-name${chain.quicknode.replace('<token>', KEY)}`
+      // Mainnet has the form that QuickNode gives for a multichain endpoint
+      return (
+        chain.quicknode &&
+        `https://your-endpoint-name${(chain.id === 1 ? '.ethereum-mainnet.quiknode.pro/<token>/' : chain.quicknode).replace('<token>', KEY)}`
+      )
     case 'alchemy':
       return ALCHEMY[chain.id] ? `https://${ALCHEMY[chain.id]}.g.alchemy.com/v2/${KEY}` : null
     case 'infura':
