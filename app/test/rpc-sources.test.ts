@@ -7,6 +7,7 @@ import { NO_SETTINGS, type RpcSettings } from '../src/rpc/settings.ts'
 import {
   chainConfigOf,
   chainsOf,
+  comparedSources,
   defaultExplorers,
   ETHERSCAN_NO_SITE,
   knownChain,
@@ -75,6 +76,36 @@ test('a custom RPC comes before a provider, and a provider before a free endpoin
   const config = chainConfigOf(base, mine)
   assert.equal(config.executionRpc, 'https://base.my.node/rpc')
   assert.deepEqual(config.headers, [{ name: 'x-key', value: 'v' }])
+})
+
+test('the compared sources: the used one first, then the next ones, each on another host, three at most', () => {
+  const mine = settings({
+    providers: [
+      { id: 'alchemy', secret: 'alchemy-key-1' },
+      { id: 'drpc', secret: 'drpc-key-123' },
+    ],
+    customRpcs: [
+      { id: 'custom-1', chainId: 8453, url: 'https://base.my.node/rpc', headers: [{ name: 'x-key', value: 'v' }] },
+      { id: 'custom-2', chainId: 8453, url: 'https://base.my.node/other', headers: [] },
+    ],
+  })
+  const keys = (change: Partial<RpcSettings>) =>
+    comparedSources(base, { ...mine, ...change }).map((source) => source.key)
+  // The second custom RPC is on the host of the first, and the free endpoint would be the fourth.
+  assert.deepEqual(keys({}), ['custom-1', 'alchemy', 'drpc'])
+  assert.deepEqual(keys({ edits: { 8453: { rpc: 'free' } } }), ['free', 'custom-1', 'alchemy'])
+  assert.deepEqual(keys({ providers: [], customRpcs: [] }), ['free'])
+
+  const config = chainConfigOf(base, { ...mine, edits: { 8453: { rpc: 'drpc' } } })
+  assert.equal(config.executionRpc, 'https://lb.drpc.live/base/drpc-key-123')
+  assert.deepEqual(config.more, [
+    { url: 'https://base.my.node/rpc', headers: [{ name: 'x-key', value: 'v' }] },
+    { url: 'https://base-mainnet.g.alchemy.com/v2/alchemy-key-1' },
+  ])
+  // One source: nothing to compare. Helios proves each answer, so it compares nothing.
+  assert.equal(chainConfigOf(base, NO_SETTINGS).more, undefined)
+  assert.equal(chainConfigOf(mainnet, mine).more, undefined)
+  assert.deepEqual(comparedSources({ ...base, open: null }, NO_SETTINGS), [])
 })
 
 test('the choice of the user wins, and a choice that is gone falls back to the first source', () => {

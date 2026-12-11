@@ -7,8 +7,9 @@ import { WarningIcon } from '../Icons.tsx'
 import { chainReaderFor } from '../gates/helios.ts'
 import type { Verification } from '../gates/verification.ts'
 import { useReview } from './context.ts'
-import { chainStateOf, codeRows, hostOf, type ChainTone, TONE_CLASS } from './chainState.ts'
+import { chainStateOf, codeRows, hostOf, readTone, rpcRows, type ChainTone, TONE_CLASS } from './chainState.ts'
 import { remoteNameOf } from './contract.ts'
+import { PaneLink } from './Panel.tsx'
 import { PANE_CURSOR, usePanel } from './panelContext.ts'
 import { AlertMark, CheckMark, Spinner } from './parts.tsx'
 import { count, short } from './words.ts'
@@ -16,6 +17,7 @@ import { count, short } from './words.ts'
 export function ChainMark({ tone }: { tone: ChainTone }) {
   if (tone === 'wait') return <Spinner />
   if (tone === 'proven') return <CheckMark className="h-3.5 w-3.5 text-green-700" />
+  if (tone === 'same') return <CheckMark className="h-3.5 w-3.5 text-gray-400" />
   if (tone === 'warn') return <WarningIcon className="h-3.5 w-3.5 shrink-0" />
   return <AlertMark className="h-3.5 w-3.5 text-light-coral-600" />
 }
@@ -75,7 +77,7 @@ function useBlockHash(verification: Verification): string | null {
   useEffect(() => {
     if (!chain || block === null) return
     let live = true
-    chainReaderFor(chain)('eth_getBlockByNumber', [`0x${block.toString(16)}`, false]).then(
+    chainReaderFor(chain, block)('eth_getBlockByNumber', [`0x${block.toString(16)}`, false]).then(
       (answer) => {
         const value = (answer as { hash?: unknown } | null)?.hash
         if (live && typeof value === 'string') setHash(value)
@@ -90,12 +92,12 @@ function useBlockHash(verification: Verification): string | null {
 }
 
 export function ChainDataPanel() {
-  const { verification, context } = useReview()
-  const state = chainStateOf(verification)
+  const { verification, context, tally } = useReview()
+  const state = chainStateOf(verification, tally)
   const hash = useBlockHash(verification)
   const { chain, head, simulation } = verification
   const helios = chain?.mode === 'helios'
-  const good: ChainTone = helios ? 'proven' : 'warn'
+  const good = readTone(verification, tally)
   const rows = codeRows(verification, (address) => remoteNameOf(context, address))
   const lines = verification.lines.filter((line) => line.source === chain?.mode).map((line) => line.text)
   return (
@@ -121,11 +123,38 @@ export function ChainDataPanel() {
               }
             />
           )}
-          <Line
-            left="Answers from"
-            right={<span className="font-mono text-xs text-gray-700">{hostOf(chain.executionRpc)}</span>}
-          />
+          {helios ? (
+            <Line
+              left="Answers from"
+              right={<span className="font-mono text-xs text-gray-700">{hostOf(chain.executionRpc)}</span>}
+            />
+          ) : (
+            rpcRows(verification, tally).map((row, index) => (
+              <Line
+                key={row.name}
+                left={
+                  <>
+                    RPC {index + 1} <span className="pl-2 font-mono text-xs text-gray-500">{row.name}</span>
+                    {row.reason && <span className="block pt-1 text-xs break-words text-gray-500">{row.reason}</span>}
+                  </>
+                }
+                right={<Result tone={row.tone}>{row.text}</Result>}
+              />
+            ))
+          )}
         </div>
+      )}
+
+      {tally && tally.methods.length > 0 && (
+        <>
+          <Heading>Where the answers differ</Heading>
+          <p className="font-mono text-xs break-words text-gray-700">{tally.methods.join(' · ')}</p>
+          <p className="pt-2 text-xs text-gray-600">
+            {tally.outcome === 'split'
+              ? 'In reads of these kinds, no 2 RPCs gave the same answer. For such a read, the page uses the answer of the first RPC that answered.'
+              : 'In reads of these kinds, one RPC gave another answer. The page uses the answer that two RPCs give.'}
+          </p>
+        </>
       )}
 
       <Heading>Contract code read from the chain</Heading>
@@ -147,7 +176,9 @@ export function ChainDataPanel() {
             }
             right={
               row.state === 'read' ? (
-                <Result tone={good}>{helios ? 'proof checked' : 'no proof'}</Result>
+                <Result tone={good}>
+                  {helios ? 'proof checked' : good === 'same' ? 'same answers · no proof' : 'no proof'}
+                </Result>
               ) : row.state === 'failed' ? (
                 <Result tone="bad">not read</Result>
               ) : (
@@ -165,7 +196,11 @@ export function ChainDataPanel() {
             {simulation.status === 'passed' ? (
               <Line
                 left={`${count(simulation.value.reads.accounts, 'account')} and ${count(simulation.value.reads.slots, 'storage slot')}`}
-                right={<Result tone={good}>{helios ? 'proofs checked' : 'no proof'}</Result>}
+                right={
+                  <Result tone={good}>
+                    {helios ? 'proofs checked' : good === 'same' ? 'same answers · no proof' : 'no proof'}
+                  </Result>
+                }
               />
             ) : simulation.status === 'waiting' || simulation.status === 'running' ? (
               <Line
@@ -184,10 +219,43 @@ export function ChainDataPanel() {
   )
 }
 
+// The RPCs of the review do not agree. The chain data is the base of
+// the whole page, so this problem shows above all of it.
+export function ChainAlarm() {
+  const { verification } = useReview()
+  const showPanel = usePanel()
+  const asked = verification.head?.rpcs?.length ?? 0
+  return (
+    <div
+      role="alert"
+      className="mb-8 rounded-3xl bg-[#d92d30] px-7 py-6 text-white shadow-[0_16px_36px_-14px_rgba(217,45,48,0.7)]"
+    >
+      <p className="flex items-center gap-3 text-xl font-semibold">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-lg font-bold text-[#d92d30]">
+          !
+        </span>
+        The chain data is not reliable
+      </p>
+      <p className="pt-2 text-sm leading-relaxed text-white/95">
+        Onay asked {asked} RPCs. In some reads, no 2 RPCs gave the same answer. Onay cannot tell which one is right. The
+        amounts and the other values on this page come from the first RPC that answered, and they can be wrong.
+      </p>
+      <p className="pt-3">
+        <PaneLink
+          onClick={() => showPanel({ title: 'Chain data', wide: true, body: <ChainDataPanel /> })}
+          className="text-sm font-semibold text-white"
+        >
+          See how the RPCs answered
+        </PaneLink>
+      </p>
+    </div>
+  )
+}
+
 // The state in a few words. A click opens the panel with the details.
 export function ChainDataLine() {
-  const { verification } = useReview()
-  const state = chainStateOf(verification)
+  const { verification, tally } = useReview()
+  const state = chainStateOf(verification, tally)
   const showPanel = usePanel()
   return (
     <button

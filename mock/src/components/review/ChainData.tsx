@@ -47,7 +47,7 @@ export function stateOf(source: ChainSource, done: boolean): ChainState {
       tone: 'text-gray-600',
       title: 'Comparing the answers of 3 RPCs',
       short: 'Comparing 3 RPCs',
-      explanation: 'Until the other RPCs answer, the page shows the answers of the first one.',
+      explanation: 'The page shows a fact about the chain when the RPCs have answered.',
     }
   }
   if (source === 'rpc-agree') {
@@ -57,7 +57,7 @@ export function stateOf(source: ChainSource, done: boolean): ChainState {
       title: '3 RPCs agree',
       short: '3 RPCs agree',
       explanation:
-        'Onay asked three RPCs and compared the answers. They are the same. There is no proof on this machine: if all three give the same wrong answer, Onay cannot see it.',
+        'Onay asked 3 RPCs and compared each answer. The answers are the same. There is no proof on this machine: if each RPC gives the same wrong answer, Onay cannot see it.',
     }
   }
   if (source === 'rpc-two') {
@@ -67,16 +67,16 @@ export function stateOf(source: ChainSource, done: boolean): ChainState {
       title: '2 of 3 RPCs agree',
       short: '2 of 3 RPCs agree',
       explanation:
-        'Onay asked three RPCs and compared the answers. Two of them give the same answers, and one gives a different answer. The page shows the answers of the two that agree. There is no proof on this machine.',
+        'Onay asked 3 RPCs and compared each answer. In some reads, one RPC gave another answer than the two others. The page shows the answer that two RPCs give. There is no proof on this machine.',
     }
   }
   return {
     mark: <AlertMark className="h-3.5 w-3.5 text-light-coral-600" />,
     tone: 'text-light-coral-800',
-    title: 'The 3 RPCs give 3 different answers',
+    title: 'The RPCs give different answers',
     short: 'No 2 RPCs agree',
     explanation:
-      'Onay asked three RPCs, and each one gives a different answer. Onay cannot tell which one is right. The page shows the answers of RPC 1, and they can be wrong.',
+      'Onay asked 3 RPCs. In some reads, no 2 RPCs gave the same answer. Onay cannot tell which one is right. The page shows the answer of the first RPC that answered, and it can be wrong.',
   }
 }
 

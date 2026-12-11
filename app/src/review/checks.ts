@@ -21,7 +21,7 @@ const plain = (_key: string, value: unknown) => (typeof value === 'bigint' ? val
 
 // The results of the checks of Onay for this request, as text for an AI.
 export function checksOf(review: Review, site: SiteCheck | null, sources: TokenSources): string {
-  const { request, verification, clearSigning, context } = review
+  const { request, verification, clearSigning, context, tally } = review
   const { contracts } = verification
   const you = accountOf(request) ?? UNKNOWN
   const simulation = verification.simulation.status === 'passed' ? verification.simulation.value : null
@@ -63,7 +63,7 @@ export function checksOf(review: Review, site: SiteCheck | null, sources: TokenS
           : fields.kind === 'typedData'
             ? { ...fields, json: undefined }
             : fields,
-      chainData: { state: chainStateOf(verification).title, block: verification.head?.block ?? null },
+      chainData: { state: chainStateOf(verification, tally).title, block: verification.head?.block ?? null },
       clearSigning: views.map((view) => view ?? 'no descriptor for this contract'),
       abiDecoded: calls.map((call) => call.decoded ?? 'no ABI'),
       simulation: simulation

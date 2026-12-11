@@ -6,6 +6,7 @@ import type { ChainConfig } from '../chainList.ts'
 import { ETHERSCAN_API, EXPLORER_HOSTS, type ExplorerHosts } from '../context/explorers.ts'
 import { hostOf } from '../url.ts'
 import { CATALOG, catalogChain, freeRpcOf, HELIOS_CONSENSUS, isHeliosChain, type CatalogChain } from './catalog.ts'
+import { MAX_COMPARED } from './compare.ts'
 import { endpointOf, providerOf } from './providers.ts'
 import type { AddedChain, Header, RpcSettings } from './settings.ts'
 
@@ -107,6 +108,20 @@ export function usedSource(chain: KnownChain, settings: RpcSettings): RpcSource 
   return sources.find((source) => source.key === choice) ?? sources[0] ?? null
 }
 
+// The sources whose answers the app compares for a chain: the one that
+// the app uses, then the next ones in their order, each on another host.
+// Two endpoints on one host are one party, so the second says nothing new.
+export function comparedSources(chain: KnownChain, settings: RpcSettings): RpcSource[] {
+  const used = usedSource(chain, settings)
+  if (!used) return []
+  const compared = [used]
+  for (const source of sourcesOf(chain, settings)) {
+    if (compared.length === MAX_COMPARED) break
+    if (compared.every((other) => hostOf(other.url) !== hostOf(source.url))) compared.push(source)
+  }
+  return compared
+}
+
 // Etherscan answers for the chain through its one API, but the app does
 // not know the site of the chain. A row with this host gets no link.
 export const ETHERSCAN_NO_SITE = new URL(ETHERSCAN_API).origin
@@ -142,6 +157,13 @@ export function chainConfigOf(chain: KnownChain, settings: RpcSettings): ChainCo
     blockscout: edit.blockscout ?? defaults.blockscout,
   }
   if (source && source.headers.length > 0) config.headers = source.headers
+  // Helios proves each answer, so it has no use for a second RPC.
+  if (!helios) {
+    const more = comparedSources(chain, settings).slice(1)
+    if (more.length > 0) {
+      config.more = more.map(({ url, headers }) => (headers.length > 0 ? { url, headers } : { url }))
+    }
+  }
   if (helios) config.consensusRpc = consensusOf(chain.id, settings)
   if (isAdded(chain)) config.custom = true
   // An instance of the user is not behind the PRO API of Blockscout.

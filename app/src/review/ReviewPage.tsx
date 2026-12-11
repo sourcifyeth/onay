@@ -8,10 +8,13 @@ import { chainName } from '../chains.ts'
 import { clearSigningFor, type ClearSigning } from '../clear-signing/store.ts'
 import { contextFor, type Context } from '../context/store.ts'
 import { alarmStore } from '../frame/alarms.ts'
+import { compareStore } from '../gates/helios.ts'
 import { requestKey, verificationFor } from '../gates/verification.ts'
 import type { SigningRequest } from '../messages.ts'
+import { reviewKey } from '../rpc/compare.ts'
 import { AskSection } from './AskSection.tsx'
-import { ChainDataLine } from './ChainData.tsx'
+import { ChainAlarm, ChainDataLine } from './ChainData.tsx'
+import { rpcAgreement } from './chainState.ts'
 import { CompareSection } from './CompareSection.tsx'
 import { blockListsOf } from './contract.ts'
 import { ContractSection } from './ContractSection.tsx'
@@ -71,7 +74,11 @@ export function ReviewPage({ request }: { request: SigningRequest }) {
   const contextStore = contextFor(request, store) ?? NOTHING
   const clearSigning = useSyncExternalStore<ClearSigning | null>(clearStore.subscribe, clearStore.getSnapshot)
   const context = useSyncExternalStore<Context | null>(contextStore.subscribe, contextStore.getSnapshot)
-  const review: Review = { request, verification, clearSigning, context }
+  const tallies = useSyncExternalStore(compareStore.subscribe, compareStore.getSnapshot)
+  const { chain, head } = verification
+  const tally = (chain && head && tallies[reviewKey(chain.id, head.block)]) || null
+  const review: Review = { request, verification, clearSigning, context, tally }
+  const split = rpcAgreement(head?.rpcs ?? [], tally) === 'split'
   // True while a check of the page still runs.
   const busy = !done || clearSigning?.status === 'running' || context?.status === 'running'
 
@@ -100,6 +107,7 @@ export function ReviewPage({ request }: { request: SigningRequest }) {
               The page stays here until you close the tab.
             </p>
           )}
+          {split && <ChainAlarm />}
           <header className="px-6 pb-7 @min-[800px]:px-9">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xl text-gray-600">
               {host ? (

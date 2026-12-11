@@ -268,10 +268,10 @@ export function SimulationPanel({ c, done }: { c: RealCase; done: boolean }) {
         ? 'Simulated on proven state'
         : 'Simulated on state that Helios is still proving'
       : !done || c.chainData === 'rpc-agree'
-        ? 'Simulated on the answers of RPCs, with no proof'
+        ? 'Simulated on the answers of 3 RPCs, with no proof'
         : c.chainData === 'rpc-two'
           ? 'Simulated on the answers that 2 of 3 RPCs give, with no proof'
-          : 'Simulated on the answers of RPC 1, and no 2 RPCs agree'
+          : 'Simulated on the answers of one RPC, and the RPCs do not agree'
   return (
     <div>
       <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

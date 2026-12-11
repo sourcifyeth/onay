@@ -20,8 +20,8 @@ const solc = solcFor(fetch)
 const deps: Deps = {
   chainById,
   chainReady,
-  gatesFor(chain) {
-    const read = chainReaderFor(chain)
+  gatesFor(chain, block) {
+    const read = chainReaderFor(chain, block)
     const claims = claimsFor(chain.id, fetch)
     return {
       helios: heliosGateFor(chain, read),

@@ -58,7 +58,11 @@ const PERMIT = {
 
 const read = (request: SigningRequest, site: SiteCheck | null, change: Partial<Verification> = {}) =>
   JSON.parse(
-    checksOf({ request, verification: verification(change), clearSigning: null, context: null }, site, SOURCES),
+    checksOf(
+      { request, verification: verification(change), clearSigning: null, context: null, tally: null },
+      site,
+      SOURCES,
+    ),
   )
 
 test('a permit: the known form with what it gives, and no simulation', () => {

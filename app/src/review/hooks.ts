@@ -111,7 +111,7 @@ export function useAddressFacts(
     if (!chain || block === null || key === '') return
     let live = true
     const access = {
-      read: chainReaderFor(chain),
+      read: chainReaderFor(chain, block),
       fallback: (method: string, params: unknown[]) => rpcRequest(chain, method, params),
       proof: chain.mode === 'helios',
     }
@@ -232,7 +232,7 @@ function useLoaded<T>(key: string | null, run: () => Promise<T>): Loaded<T> | nu
 const tag = (block: number) => `0x${block.toString(16)}`
 
 function ethCall(chain: ChainConfig, block: number): EthCall {
-  const read = chainReaderFor(chain)
+  const read = chainReaderFor(chain, block)
   return async (to, data) => {
     const result = await read('eth_call', [{ to, data }, tag(block)])
     if (typeof result !== 'string' || !/^0x[0-9a-fA-F]*$/.test(result)) throw new Error('eth_call gave no data')
@@ -265,7 +265,7 @@ export function useSafe(chain: ChainConfig | null, block: number | null, safe: H
 // The verified ABI of a contract, from the same gates as a review: the
 // code from the chain, then the source code compiled on this machine.
 function abiReader(chain: ChainConfig, block: number): AbiReader {
-  const gates = gatesFor(chain)
+  const gates = gatesFor(chain, block)
   const quiet = () => {}
   return async (address) => {
     const { code } = await gates.helios.run({ address, block }, quiet)

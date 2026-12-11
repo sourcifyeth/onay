@@ -14,7 +14,6 @@ import type { TimedLine, Verification } from '../gates/run.ts'
 import { delegateOf } from '../gates/simulation.ts'
 import { claimedBy } from '../gates/contracts.ts'
 import type { Hex } from '../messages.ts'
-import { hostOf } from '../url.ts'
 import {
   dayText,
   isNotFound,
@@ -87,6 +86,7 @@ import {
 } from './profile.ts'
 import type { ContextSettings } from './settings.ts'
 import { coinOf } from '../rpc/catalog.ts'
+import { rpcsText } from '../rpc/compare.ts'
 
 export type ExplorerState = { status: 'running' } | { status: 'done'; result: ExplorerStatus }
 
@@ -160,8 +160,9 @@ export type Deps = {
   // its deployer, from Blockscout and from the chain. That is one
   // request to Blockscout and up to twenty calls for each address.
   holdings: boolean
-  chainReaderFor(chain: ChainConfig): ChainAccess
-  creationReaderFor(chain: ChainConfig, log: Log): CreationReader
+  // `block` is the block of the review. Null: the review has no block.
+  chainReaderFor(chain: ChainConfig, block: number | null): ChainAccess
+  creationReaderFor(chain: ChainConfig, block: number | null, log: Log): CreationReader
   // The address lists, once the fetches that run now ended.
   lists(): Promise<ListState[]>
   registryIndex(): Promise<RegistryIndex>
@@ -448,9 +449,9 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
           .then((answer) => answer ?? { ok: false, reason: 'rate limited · not asked', limited: true })
     const askEtherscan = askIn('etherscan')
     const askBlockscout = askIn('blockscout')
-    const access = deps.chainReaderFor(chain)
-    const rpc = hostOf(chain.executionRpc)
     const block = verification.head?.block ?? null
+    const access = deps.chainReaderFor(chain, block)
+    const rpc = rpcsText(chain)
     const proofText = (proof: boolean) => (proof ? 'proof checked' : `from ${rpc} · no proof`)
     const tokenLists = deps.tokenLists()
     const book = deps.book()
@@ -727,7 +728,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
             if (claim === null || claim === 'pending') return
             const gateRead = claim.source === 'Sourcify' && reads.sourcify?.read
             if (!creationOf(reads) && !gateRead && !stop?.aborted) {
-              reads.creationRead = await deps.creationReaderFor(chain, log)(address, claim.transactionHash)
+              reads.creationRead = await deps.creationReaderFor(chain, block, log)(address, claim.transactionHash)
               publish()
             }
             const at = deploymentBlock(reads)

@@ -6,6 +6,7 @@ import { createContext, useContext } from 'react'
 import type { ClearSigning } from '../clear-signing/store.ts'
 import type { Context } from '../context/store.ts'
 import type { Verification } from '../gates/verification.ts'
+import type { Tally } from '../rpc/compare.ts'
 import type { SigningRequest } from '../messages.ts'
 
 export type Review = {
@@ -15,6 +16,8 @@ export type Review = {
   clearSigning: ClearSigning | null
   // Null until the lookups start.
   context: Context | null
+  // How the RPCs of the review agree. Null until a read was compared.
+  tally: Tally | null
 }
 
 export const ReviewContext = createContext<Review>(null as unknown as Review)

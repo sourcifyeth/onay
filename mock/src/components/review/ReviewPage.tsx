@@ -38,8 +38,8 @@ export function Review() {
             The chain data is not reliable
           </p>
           <p className="pt-2 text-sm leading-relaxed text-white/95">
-            Onay asked 3 RPCs, and each one gives a different answer. Onay cannot tell which one is right. The amounts
-            and the other values on this page come from RPC 1, and they can be wrong.
+            Onay asked 3 RPCs. In some reads, no 2 RPCs gave the same answer. Onay cannot tell which one is right. The
+            amounts and the other values on this page come from the first RPC that answered, and they can be wrong.
           </p>
           <p className="pt-3">
             <PaneLink
@@ -48,7 +48,7 @@ export function Review() {
               }
               className="text-sm font-semibold text-white"
             >
-              See the 3 answers
+              See how the RPCs answered
             </PaneLink>
           </p>
         </div>

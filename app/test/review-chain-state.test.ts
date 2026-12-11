@@ -8,7 +8,8 @@ import type { Frame, Simulation } from '../src/gates/simulation.ts'
 import type { Verification } from '../src/gates/verification.ts'
 import type { Verified } from '../src/gates/verify.ts'
 import type { Hex } from '../src/messages.ts'
-import { basisOf, chainStateOf, codeRows, hostOf } from '../src/review/chainState.ts'
+import { NO_READS, type Tally } from '../src/rpc/compare.ts'
+import { basisOf, chainStateOf, codeRows, hostOf, readTone, rpcAgreement, rpcRows } from '../src/review/chainState.ts'
 
 const YOU: Hex = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 const PROXY: Hex = '0x1000000000000000000000000000000000000001'
@@ -119,6 +120,130 @@ test('chainStateOf: with no head after the run, the reason why the chain was not
     explanation({ stopped: 'the value is not a hex quantity' }),
     'Onay could not check this request, so it read nothing from the chain: the value is not a hex quantity.',
   )
+})
+
+const RPCS = ['a.example', 'b.example', 'c.example']
+const tallyOf = (change: Partial<Tally>): Tally => ({ ...NO_READS, reads: 10, ...change })
+// A review in RPC mode that asks some RPCs.
+const compared = (rpcs: string[], change: Partial<Verification> = {}) =>
+  verification({
+    chain: { ...chain('rpc'), more: [{ url: 'https://b.example' }, { url: 'https://c.example' }] },
+    head: { block: 100, checkpoint: null, rpcs, left: [] },
+    ...change,
+  })
+
+test('rpcAgreement: one RPC, the same answers, an RPC with no answer, and answers that differ', () => {
+  assert.equal(rpcAgreement(RPCS.slice(0, 1), tallyOf({ outcome: 'agree' })), 'one')
+  assert.equal(rpcAgreement(RPCS, null), 'one')
+  assert.equal(rpcAgreement(RPCS, NO_READS), 'one')
+  assert.equal(rpcAgreement(RPCS, tallyOf({ outcome: 'agree' })), 'agree')
+  assert.equal(rpcAgreement(RPCS, tallyOf({ outcome: 'fewer', silent: { 'c.example': 2 } })), 'silent')
+  // An RPC that the review does not ask is silent in each read.
+  assert.equal(rpcAgreement(RPCS.slice(0, 2), tallyOf({ outcome: 'fewer', silent: { 'c.example': 10 } })), 'agree')
+  assert.equal(rpcAgreement(RPCS, tallyOf({ outcome: 'fewer', silent: { 'c.example': 2 }, alone: 1 })), 'alone')
+  assert.equal(rpcAgreement(RPCS, tallyOf({ outcome: 'majority', alone: 1 })), 'majority')
+  assert.equal(rpcAgreement(RPCS, tallyOf({ outcome: 'split', alone: 1 })), 'split')
+})
+
+test('chainStateOf: how the RPCs of a review agree', () => {
+  const short = (rpcs: string[], tally: Tally | null, change: Partial<Verification> = {}) => {
+    const { tone, short } = chainStateOf(compared(rpcs, change), tally)
+    return [tone, short]
+  }
+  assert.deepEqual(short(RPCS, tallyOf({ outcome: 'agree' })), ['same', '3 RPCs agree'])
+  assert.deepEqual(short(RPCS.slice(0, 2), tallyOf({ outcome: 'agree' })), ['same', '2 RPCs agree'])
+  assert.deepEqual(short(RPCS, tallyOf({ outcome: 'fewer', silent: { 'b.example': 1 } })), ['same', 'RPCs agree'])
+  assert.deepEqual(short(RPCS, tallyOf({ outcome: 'fewer', alone: 3 })), ['warn', 'Partly one RPC, no proof'])
+  assert.deepEqual(short(RPCS, tallyOf({ outcome: 'majority' })), ['warn', '2 of 3 RPCs agree'])
+  assert.deepEqual(short(RPCS, tallyOf({ outcome: 'split' })), ['bad', 'No 2 RPCs agree'])
+  assert.deepEqual(short(RPCS.slice(0, 2), tallyOf({ outcome: 'split' })), ['bad', 'The 2 RPCs do not agree'])
+  assert.match(
+    chainStateOf(compared(RPCS), tallyOf({ outcome: 'fewer', alone: 3 })).explanation,
+    /Only one RPC answered 3 of the 10 reads, so/,
+  )
+
+  // While reads are on the way, the page waits. Answers that differ show at once.
+  const running = { status: 'running', simulation: { status: 'running' } } as const
+  assert.deepEqual(short(RPCS, tallyOf({ outcome: 'agree' }), running), ['wait', 'Comparing 3 RPCs'])
+  assert.deepEqual(short(RPCS, tallyOf({ outcome: 'majority' }), running), ['warn', '2 of 3 RPCs agree'])
+  assert.deepEqual(short(RPCS, tallyOf({ outcome: 'split' }), running), ['bad', 'No 2 RPCs agree'])
+  // Before the head check, each RPC of the chain counts.
+  assert.deepEqual(short(RPCS, null, { head: null, status: 'running' }), ['wait', 'Comparing 3 RPCs'])
+
+  // Only one RPC passed the head check.
+  const one = compared(RPCS.slice(0, 1), {
+    head: { block: 100, checkpoint: null, rpcs: ['a.example'], left: [{ name: 'b.example', reason: 'HTTP 503' }] },
+  })
+  const state = chainStateOf(one, tallyOf({ outcome: 'fewer', alone: 10 }))
+  assert.deepEqual([state.tone, state.short], ['warn', 'One RPC, no proof'])
+  assert.match(state.explanation, /^Onay has 2 RPCs for this network, but only one answered for this review\./)
+  // One RPC in the settings: the page says how to get a comparison.
+  assert.match(chainStateOf(verification({ chain: chain('rpc') })).explanation, /If you add a second RPC/)
+
+  const failed = chainStateOf(compared(RPCS, { simulation: { status: 'failed', reason: 'HTTP 429' } }), null)
+  assert.match(failed.explanation, /^Onay asked 3 RPCs and took the answers as they are, with no proof\./)
+})
+
+test('readTone, basisOf: the tone and the basis of the facts follow the agreement', () => {
+  const both = (rpcs: string[], tally: Tally | null) => [
+    readTone(compared(rpcs), tally),
+    basisOf(compared(rpcs), tally),
+  ]
+  assert.equal(readTone(verification(), null), 'proven')
+  assert.deepEqual(both(RPCS, tallyOf({ outcome: 'agree' })), [
+    'same',
+    'Simulated on the answers of 3 RPCs, with no proof',
+  ])
+  assert.deepEqual(both(RPCS, tallyOf({ outcome: 'fewer', alone: 1 })), [
+    'warn',
+    'Simulated on the answers of 3 RPCs, some from one RPC only, with no proof',
+  ])
+  assert.deepEqual(both(RPCS, tallyOf({ outcome: 'majority' })), [
+    'warn',
+    'Simulated on the answers that 2 of 3 RPCs give, with no proof',
+  ])
+  assert.deepEqual(both(RPCS, tallyOf({ outcome: 'split' })), [
+    'bad',
+    'Simulated on the answers of one RPC, and the RPCs do not agree',
+  ])
+  assert.deepEqual(both(RPCS.slice(0, 1), null), ['warn', 'Simulated on the answers of one RPC, with no proof'])
+})
+
+test('rpcRows: one row for each RPC, with what its answers were', () => {
+  const head = {
+    block: 100,
+    checkpoint: null,
+    rpcs: RPCS,
+    left: [{ name: 'd.example', reason: 'the endpoint is 90 blocks behind' }],
+  }
+  const tally = tallyOf({
+    outcome: 'majority',
+    silent: { 'b.example': 1 },
+    differs: { 'c.example': 2 },
+    errors: { 'b.example': 'eth_getProof: HTTP 429' },
+  })
+  assert.deepEqual(rpcRows(compared(RPCS, { head }), tally), [
+    { name: 'a.example', tone: 'same', text: 'same answers', reason: null },
+    { name: 'b.example', tone: 'warn', text: 'no answer to 1 read', reason: 'eth_getProof: HTTP 429' },
+    { name: 'c.example', tone: 'warn', text: 'another answer in 2 reads', reason: null },
+    { name: 'd.example', tone: 'warn', text: 'not asked', reason: 'the endpoint is 90 blocks behind' },
+  ])
+  const split = tallyOf({ outcome: 'split', differs: { 'b.example': 1, 'c.example': 1 } })
+  assert.deepEqual(
+    rpcRows(compared(RPCS), split).map((row) => row.tone),
+    ['same', 'bad', 'bad'],
+  )
+  // No read was compared yet.
+  assert.deepEqual(rpcRows(compared(RPCS, { status: 'running' }), null)[0], {
+    name: 'a.example',
+    tone: 'wait',
+    text: 'comparing',
+    reason: null,
+  })
+  assert.deepEqual(rpcRows(compared(RPCS.slice(0, 1)), null), [
+    { name: 'a.example', tone: 'warn', text: 'no proof', reason: null },
+  ])
+  assert.deepEqual(rpcRows(verification(), null), [])
 })
 
 test('basisOf: proven state only for Helios', () => {

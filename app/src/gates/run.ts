@@ -80,7 +80,8 @@ export type Gates = {
 export type Deps = {
   chainById(id: number): ChainConfig | undefined
   chainReady(chain: ChainConfig, log: Log): Promise<Head>
-  gatesFor(chain: ChainConfig): Gates
+  // `block` is the block of the review.
+  gatesFor(chain: ChainConfig, block: number): Gates
   now(): number
 }
 
@@ -210,7 +211,7 @@ export function startVerification(request: SigningRequest, deps: Deps): Verifica
       })
       set({ status })
     }
-    const gates = deps.gatesFor(chain)
+    const gates = deps.gatesFor(chain, head.block)
     // One contract: the code from the chain, then the sources from
     // Sourcify, compiled and compared with the code and, if the chain
     // gate can read it, with the creation transaction. The simulation

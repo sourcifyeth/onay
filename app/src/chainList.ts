@@ -12,6 +12,9 @@ export type ChainConfig = {
   executionRpc: string
   // The headers of each request to the endpoint. RPC mode only.
   headers?: { name: string; value: string }[]
+  // RPC mode only: up to two more endpoints of the chain, each on another
+  // host. The app sends each read to them too and compares the answers.
+  more?: { url: string; headers?: { name: string; value: string }[] }[]
   // Helios mode only: a beacon node with the light client API.
   consensusRpc?: string
   // Added by the user: the chain is not in the list of Sourcify.

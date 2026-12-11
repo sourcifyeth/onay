@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { UNKNOWN, type Simulation } from '../gates/simulation.ts'
 import type { Hex } from '../messages.ts'
 import { Address, ChainMark, Heading, Logs } from './ChainData.tsx'
-import { basisOf, TONE_CLASS } from './chainState.ts'
+import { basisOf, readTone, TONE_CLASS } from './chainState.ts'
 import { remoteNameOf } from './contract.ts'
 import { useReview } from './context.ts'
 import { accountRows, callRows, changedContracts, eventViews } from './details.ts'
@@ -17,11 +17,11 @@ const Delta = ({ children }: { children: ReactNode }) => (
 )
 
 function Details({ simulation }: { simulation: Simulation }) {
-  const { verification, context } = useReview()
+  const { verification, context, tally } = useReview()
   const { contracts } = verification
   const you = simulation.calls[0]?.call.from ?? UNKNOWN
   // The simulation ran, so its reads ended well.
-  const tone = verification.chain?.mode === 'helios' ? 'proven' : 'warn'
+  const tone = readTone(verification, tally)
   const block = simulation.header.number.toLocaleString('en-US')
   const remote = (address: Hex) => remoteNameOf(context, address)
   const coin = coinOf(verification.chainId)
@@ -37,7 +37,7 @@ function Details({ simulation }: { simulation: Simulation }) {
           <span className="flex scale-110">
             <ChainMark tone={tone} />
           </span>
-          {basisOf(verification)}
+          {basisOf(verification, tally)}
         </span>
         <span className="font-mono text-xs text-gray-400">block {block}</span>
       </p>

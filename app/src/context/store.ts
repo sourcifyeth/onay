@@ -95,12 +95,12 @@ function start(source: VerificationStore): KeptStore {
   // The lookups run more than once for a review, at one block. The chain
   // reads and the answers of GoPlus are kept for the review.
   const readers = new Map<string, ChainAccess>()
-  const chainAccess = (chain: ChainConfig): ChainAccess => {
-    const key = `${chain.id} ${chain.mode} ${chain.executionRpc}`
+  const chainAccess = (chain: ChainConfig, block: number | null): ChainAccess => {
+    const key = `${chain.id} ${chain.mode} ${chain.executionRpc} ${block}`
     let reader = readers.get(key)
     if (!reader) {
       reader = {
-        read: remember(chainReaderFor(chain)),
+        read: remember(chainReaderFor(chain, block)),
         fallback: remember((method, params) => rpcRequest(chain, method, params)),
         proof: chain.mode === 'helios',
       }
@@ -111,7 +111,7 @@ function start(source: VerificationStore): KeptStore {
   const kept: Pick<Deps, 'security' | 'chainReaderFor' | 'creationReaderFor'> = {
     security: new Map(),
     chainReaderFor: chainAccess,
-    creationReaderFor: (chain, log) => creationReaderFor(chain, chainAccess(chain).read, log),
+    creationReaderFor: (chain, block, log) => creationReaderFor(chain, chainAccess(chain, block).read, log),
   }
   // The step of the run of the request that the current run read.
   let step = contextStep(source.getSnapshot())
