@@ -63,6 +63,12 @@ test('parseLookup takes what the gates need and converts the numbers', () => {
   })
 })
 
+test('parseLookup reads a deployment with no creation transaction as no deployment', () => {
+  // WETH9 on Base, 0x4200000000000000000000000000000000000006, is in the first block.
+  const deployment = { transactionHash: null, blockNumber: null, transactionIndex: null, deployer: null }
+  assert.equal(parseLookup({ ...FOUND, deployment }).deployment, null)
+})
+
 test('parseLookup accepts a missing deployment and missing settings', () => {
   const { deployment: _deployment, ...body } = FOUND
   const stdJsonInput = { language: 'Solidity', sources: {} }

@@ -286,8 +286,11 @@ function parseProxy(value: unknown): Pick<Found, 'proxyType' | 'implementations'
   return { proxyType, implementations }
 }
 
-function parseDeployment(value: unknown): Deployment {
+// Null: Sourcify knows no creation transaction. A contract that is in
+// the first block of its chain has none, and each field is then null.
+function parseDeployment(value: unknown): Deployment | null {
   const record = asRecord(value, 'deployment')
+  if (record.transactionHash == null) return null
   return {
     transactionHash: asHex(record.transactionHash, 64, 'deployment.transactionHash'),
     blockNumber: asCount(record.blockNumber, 'deployment.blockNumber'),
