@@ -812,7 +812,7 @@ mod tests {
                 "type": "hello",
                 "version": version,
                 "publicKey": BASE64.encode(identity.public_key()),
-                "salt": BASE64.encode(channel::random().unwrap()),
+                "salt": BASE64.encode(channel::random::<SALT_LEN>().unwrap()),
             });
             onay_ipc::write_message(&mut &stream, frame.to_string().as_bytes()).unwrap();
             let reply = read_json(&stream).unwrap();
