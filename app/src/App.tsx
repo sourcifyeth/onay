@@ -18,6 +18,8 @@ import { startUpdateCheck } from './updateCheck.ts'
 const OUTCOME_TEXT = {
   fulfilled: 'The wallet signed.',
   rejected: 'The wallet did not sign.',
+  // Onay cannot see the answer to a request through WalletConnect.
+  closed: 'This request is closed. Check in your wallet if it signed.',
 }
 
 function Pairing({ connection }: { connection: ConnectionInfo }) {

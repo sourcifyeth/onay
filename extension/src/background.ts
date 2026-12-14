@@ -123,17 +123,11 @@ function deliver(message: Exclude<ClientMessage, { type: 'focus' }>) {
     if (waiting.length > MAX_WAITING) waiting.shift()
   } else {
     // The wallet answered before the app saw the request. Drop the request.
-    dropWaiting(message.id)
+    const index = waiting.findIndex((entry) => entry.message.id === message.id)
+    if (index !== -1) waiting.splice(index, 1)
   }
   link.start()
   onStatus(link.status)
-}
-
-// Drops a request that waits for the app. True if there was one.
-function dropWaiting(id: string): boolean {
-  const index = waiting.findIndex((entry) => entry.message.id === id)
-  if (index !== -1) waiting.splice(index, 1)
-  return index !== -1
 }
 
 function isOutcome(value: unknown): value is Outcome {
@@ -180,10 +174,11 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender) => {
     if (shared && !inbox.accept(`${document} settled`, message.id)) return
     deliver({ type: 'settled', id, outcome: message.outcome })
   } else if (message.onay === 'closed' && shared) {
-    // The outcome is not known, so the app gets nothing. The request
-    // no longer counts as one that waits for the wallet.
-    const waited = dropWaiting(id)
-    if (pending.settle(id) || waited) onStatus(link.status)
+    // The record is gone: the wallet answered, or the request ended.
+    // The first of an outcome and this message counts.
+    if (!inbox.known(document, message.id)) return
+    if (!inbox.accept(`${document} settled`, message.id)) return
+    deliver({ type: 'settled', id, outcome: 'closed' })
   }
 })
 

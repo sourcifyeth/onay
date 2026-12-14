@@ -65,7 +65,7 @@ export type SigningRequest = {
   // Milliseconds since the Unix epoch.
   receivedAt: number
   // The answer of the wallet, when it is known.
-  outcome: 'fulfilled' | 'rejected' | null
+  outcome: 'fulfilled' | 'rejected' | 'closed' | null
   // Set for a pasted raw transaction that carries its signature. Its
   // sender comes from the signature.
   signed: boolean

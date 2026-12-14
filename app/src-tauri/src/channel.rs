@@ -27,7 +27,6 @@ use hkdf::Hkdf;
 use sha2::{Digest, Sha256};
 use x25519_dalek::{PublicKey, StaticSecret};
 
-pub const VERSION: u32 = 1;
 pub const KEY_LEN: usize = 32;
 pub const SALT_LEN: usize = 32;
 

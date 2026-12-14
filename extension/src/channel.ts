@@ -2,7 +2,6 @@
 // The specification is at the top of app/src-tauri/src/channel.rs. Both
 // implementations must match testdata/channel-v1.json.
 
-export const VERSION = 1
 const KEY_LEN = 32
 const SALT_LEN = 32
 const LABEL_EXT_TO_APP = 'onay v1 ext->app'

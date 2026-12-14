@@ -15,7 +15,7 @@ export type PageMessage =
   | { onay: 'settled'; id: string; outcome: Outcome; site?: true }
 
 // From walletconnect.ts. `closed`: the request is gone from the storage
-// of the client, and the outcome is not known. The app does not get this.
+// of the client, and the outcome is not known.
 export type SiteMessage = PageMessage | { onay: 'closed'; id: string; site: true }
 
 // How the wallet answered the page.
@@ -42,7 +42,9 @@ export type ServerFrame =
 // it is not verified.
 export type ClientMessage =
   | { type: 'request'; id: string; origin: string; method: string; params: unknown; chainId: number | null }
-  | { type: 'settled'; id: string; outcome: Outcome }
+  // `closed`: the request is gone and the answer is not known. An app
+  // that takes version 2 of the messages knows it.
+  | { type: 'settled'; id: string; outcome: Outcome | 'closed' }
   // The user pressed "Open Onay": the app brings its window to the front.
   | { type: 'focus' }
 
