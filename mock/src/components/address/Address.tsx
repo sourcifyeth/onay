@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom'
 import { BlockedBadge, BookBadge, LookAlikeBadge, TrustedBadge, UnknownBadge } from './badges'
 import { AddressCard } from './Card'
 import { listName, short, useKnown, useLookAlike } from './book'
+import { useAddressStyle } from './style'
 
 export type Look = 'tiny' | 'inline' | 'value' | 'tree' | 'big'
 
@@ -84,7 +85,16 @@ export function Address({
 }) {
   const { you, book, trusted, blocked } = useKnown(address)
   const style = LOOKS[look]
-  const size = style.badge
+  const { cue, place: badgeAt } = useAddressStyle()
+  const corner = badgeAt === 'top-left' || badgeAt === 'top-right'
+  // A badge on a corner of the text is smaller.
+  const size = corner
+    ? look === 'big'
+      ? 'h-3.5 w-3.5'
+      : look === 'tiny'
+        ? 'h-2 w-2'
+        : 'h-[11px] w-[11px]'
+    : style.badge
   // Not null: the address is not known, and it looks like one that the user knows.
   const alike = useLookAlike(address)
   const bad = blocked.length > 0
@@ -166,13 +176,48 @@ export function Address({
   )
   // a block list and the book: both badges show
   const second = bad && book ? <BookBadge size={size} /> : null
-  const badges = (mark || second) && (
-    // no flex here: a flex item starts a new line in the copied text
-    <span className="mr-1 whitespace-nowrap [&>svg]:inline-block [&>svg]:align-[-0.16em] [&>svg+svg]:ml-0.5">
-      {mark}
-      {second}
-    </span>
-  )
+  const inChip = badgeAt === 'chip-left' || badgeAt === 'chip-right'
+  const badges =
+    (mark || second) &&
+    (corner ? (
+      // An element with no width at the first or the last character: the badge hangs on that corner.
+      <span className="relative inline-block h-0 w-0 align-baseline">
+        <span
+          className={`absolute bottom-[0.42em] flex gap-px [&>svg]:rounded-full [&>svg]:bg-white [&>svg]:ring-1 [&>svg]:ring-white ${
+            badgeAt === 'top-left' ? 'right-0 translate-x-[25%]' : 'left-0 -translate-x-[25%]'
+          }`}
+        >
+          {mark}
+          {second}
+        </span>
+      </span>
+    ) : (
+      // no flex here: a flex item starts a new line in the copied text
+      <span
+        className={`whitespace-nowrap [&>svg]:inline-block [&>svg]:align-[-0.16em] [&>svg+svg]:ml-0.5 ${
+          badgeAt === 'after' || badgeAt === 'chip-right' ? 'ml-1' : 'mr-1'
+        }`}
+      >
+        {mark}
+        {second}
+      </span>
+    ))
+  const first = badgeAt === 'before' || badgeAt === 'top-left' || badgeAt === 'chip-left'
+  const last = badgeAt === 'after' || badgeAt === 'top-right' || badgeAt === 'chip-right'
+  // A line under the text. The wavy red line of a look-alike wins.
+  const line = {
+    dotted: 'underline decoration-dotted decoration-gray-400 underline-offset-[3px]',
+    'dotted-all': 'underline decoration-dotted decoration-gray-400 underline-offset-[3px]',
+    dashed: 'underline decoration-dashed decoration-gray-400 underline-offset-[3px]',
+    solid: 'underline decoration-gray-300 underline-offset-[3px]',
+  }[cue as string]
+  const box =
+    cue === 'chip' || inChip
+      ? `box-decoration-clone rounded-md ${look === 'tiny' ? 'px-1 py-px' : 'px-1.5 py-0.5'} ${bad || alike ? 'bg-light-coral-100 hover:bg-light-coral-200' : 'bg-black/[0.05] hover:bg-black/[0.1]'}`
+      : cue === 'outline'
+        ? `box-decoration-clone rounded-md px-1.5 py-0.5 ring-1 ${bad || alike ? 'ring-light-coral-300' : 'ring-gray-300'} hover:bg-gray-50`
+        : '-mx-0.5 rounded px-0.5 hover:bg-black/[0.06]'
+  const room = badgeAt === 'top-left' ? 'ml-[0.7em]' : badgeAt === 'top-right' ? 'mr-[0.7em]' : ''
   // The name of the user wins over the name of a list.
   const silent = named || Boolean(own)
   const name =
@@ -220,11 +265,11 @@ export function Address({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${own ? `${own}, ` : ''}${name ? `${name}, ` : ''}${address}, ${status}`}
-        className={`-mx-0.5 cursor-pointer rounded px-0.5 outline-none hover:bg-black/[0.06] focus-visible:ring-2 focus-visible:ring-cerulean-blue-400 ${
-          open ? 'bg-black/[0.06]' : ''
+        className={`cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-cerulean-blue-400 ${box} ${room} ${
+          open ? '!bg-black/[0.1]' : ''
         }`}
       >
-        {badges}
+        {first && badges}
         {own && (
           <>
             <span title={ownTitle} className={style.name}>
@@ -234,16 +279,41 @@ export function Address({
         )}
         {name && (
           <>
-            <span className={`${style.name} ${bad ? '!text-light-coral-800' : ''}`}>{name}</span>{' '}
+            <span
+              className={`${style.name} ${bad ? '!text-light-coral-800' : ''} ${cue === 'dotted-all' && !alike ? line : ''}`}
+            >
+              {name}
+            </span>{' '}
           </>
         )}
+        {badgeAt === 'between' && badges}
         <span
-          className={`${style.address} ${full ? 'break-all' : 'whitespace-nowrap'} ${red ? '!text-light-coral-800' : ''} ${
-            alike ? 'underline decoration-light-coral-400 decoration-wavy underline-offset-[3px]' : ''
-          }`}
+          className={`${style.address} ${full ? 'break-all' : 'whitespace-nowrap'} ${
+            red ? '!text-light-coral-800' : cue === 'blue' ? '!text-cerulean-blue-600' : ''
+          } ${alike ? 'underline decoration-light-coral-400 decoration-wavy underline-offset-[3px]' : (line ?? '')}`}
         >
           {full ? address : short(address)}
         </span>
+        {cue === 'caret' && (
+          <svg viewBox="0 0 10 10" className="ml-0.5 inline-block h-2 w-2 align-[0.05em] text-gray-400" aria-hidden>
+            <path
+              d="M2 3.6 5 6.6 8 3.6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+        {cue === 'dots' && (
+          <svg viewBox="0 0 12 10" className="ml-0.5 inline-block h-2 w-2.5 align-[0.05em] text-gray-400" aria-hidden>
+            <circle cx="2" cy="5" r="1.2" fill="currentColor" />
+            <circle cx="6" cy="5" r="1.2" fill="currentColor" />
+            <circle cx="10" cy="5" r="1.2" fill="currentColor" />
+          </svg>
+        )}
+        {last && badges}
       </span>
       {open &&
         createPortal(

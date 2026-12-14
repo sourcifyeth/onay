@@ -7,6 +7,7 @@ import { Address } from './Address'
 import { AddressCard } from './Card'
 import { Compare } from './Compare'
 import { BlockedBadge, BookBadge, LookAlikeBadge, TrustedBadge, UnknownBadge } from './badges'
+import { AddressStyleContext, type Cue, type Place } from './style'
 import {
   DAI,
   LOOKALIKE,
@@ -58,6 +59,111 @@ function Variant({ label, about, children }: { label: string; about: string; chi
     </div>
   )
 }
+
+/** the same addresses in each variant: in a sentence, as a value, and as the address of the "Contract" section */
+function Sample({ cue = 'none', place = 'before' }: { cue?: Cue; place?: Place }) {
+  const amount = <span className="font-medium text-gray-900">10 USDC</span>
+  const row = 'py-2 text-sm text-gray-700'
+  return (
+    <AddressStyleContext.Provider value={{ cue, place }}>
+      <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white px-4">
+        <li className={row}>
+          You send {amount} to <Address address={NICK} />
+        </li>
+        <li className={row}>
+          You allow <Address address={ROUTER} /> to spend <span className="font-medium text-amber-700">all USDC</span>
+        </li>
+        <li className={row}>
+          You send <span className="font-medium text-gray-900">25 DAI</span> <Address address={DAI} /> to{' '}
+          <Address address={STRANGER} />
+        </li>
+        <li className={row}>
+          You send {amount} to <Address address={LOOKALIKE} />
+        </li>
+        <li className={row}>
+          You send {amount} to <Address address={SANCTIONED} />
+        </li>
+        <li className="grid grid-cols-[72px_minmax(0,1fr)] items-baseline gap-x-3 py-2">
+          <span className="text-xs text-gray-500">recipient</span>
+          <span className="min-w-0">
+            <Address address={STRANGER} look="value" full />
+          </span>
+        </li>
+        <li className="grid grid-cols-[72px_minmax(0,1fr)] items-baseline gap-x-3 py-2">
+          <span className="text-xs text-gray-500">spender</span>
+          <span className="min-w-0">
+            <Address address={ROUTER} look="value" full />
+          </span>
+        </li>
+        <li className="py-2.5 leading-relaxed">
+          <span className="block text-xs text-gray-500">Contract</span>
+          <Address address={USDC} look="big" full />
+        </li>
+      </ul>
+    </AddressStyleContext.Provider>
+  )
+}
+
+const CUES: { cue: Cue; label: string; about: string }[] = [
+  { cue: 'none', label: 'H1 · no sign', about: 'No sign. Only the pointer and a grey field on hover.' },
+  {
+    cue: 'dotted',
+    label: 'H2 · dotted line',
+    about: 'A dotted line under the address, as under the links that open the side panel.',
+  },
+  {
+    cue: 'dotted-all',
+    label: 'H3 · dotted line, name too',
+    about: 'The dotted line goes under the name and the address.',
+  },
+  { cue: 'dashed', label: 'H4 · dashed line', about: 'A dashed line under the address.' },
+  { cue: 'solid', label: 'H5 · thin line', about: 'A thin grey line under the address.' },
+  {
+    cue: 'chip',
+    label: 'H6 · grey field (chosen)',
+    about: 'The badge, the name and the address stand in a grey field at all times.',
+  },
+  { cue: 'outline', label: 'H7 · frame', about: 'A thin frame around the badge, the name and the address.' },
+  { cue: 'caret', label: 'H8 · small arrow', about: 'A small arrow after the address, as on a menu.' },
+  { cue: 'dots', label: 'H9 · three dots', about: 'Three dots after the address: there is more.' },
+  { cue: 'blue', label: 'H10 · blue address', about: 'The address in the blue of a link, with no line.' },
+]
+
+const PLACES: { place: Place; label: string; about: string }[] = [
+  {
+    place: 'before',
+    label: 'P1 · in front (chosen)',
+    about: 'The badge is the first thing, before the name and the address.',
+  },
+  { place: 'top-left', label: 'P2 · top left corner', about: 'A small badge on the top left corner of the text.' },
+  {
+    place: 'top-right',
+    label: 'P3 · top right corner',
+    about: 'A small badge on the top right corner of the text, as on the icon of a token.',
+  },
+  { place: 'after', label: 'P4 · at the end', about: 'The badge follows the address.' },
+  {
+    place: 'between',
+    label: 'P5 · between name and address',
+    about: 'The name comes first, then the badge, then the address.',
+  },
+  { place: 'chip-left', label: 'P6 · in a field, left', about: 'A grey field holds the badge on its left side.' },
+  { place: 'chip-right', label: 'P7 · in a field, right', about: 'A grey field holds the badge on its right side.' },
+]
+
+const MIXES: { cue: Cue; place: Place; label: string; about: string }[] = [
+  { cue: 'dotted', place: 'before', label: 'M1 · H2 + P1', about: 'Dotted line, badge in front.' },
+  { cue: 'dotted', place: 'top-right', label: 'M2 · H2 + P3', about: 'Dotted line, badge on the top right corner.' },
+  {
+    cue: 'dotted-all',
+    place: 'top-left',
+    label: 'M3 · H3 + P2',
+    about: 'Dotted line under all, badge on the top left corner.',
+  },
+  { cue: 'chip', place: 'top-right', label: 'M4 · H6 + P3', about: 'Grey field, badge on its top right corner.' },
+  { cue: 'outline', place: 'after', label: 'M5 · H7 + P4', about: 'Frame, badge at the end.' },
+  { cue: 'caret', place: 'before', label: 'M6 · H8 + P1', about: 'Badge in front, small arrow at the end.' },
+]
 
 /** the rows of the simulation, as the review page writes them */
 function Sentences() {
@@ -417,6 +523,45 @@ export function AddressesPage() {
       </header>
 
       <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-6">
+        <Block
+          title="New · H · How an address shows that a hover opens its card"
+          about="Ten ways. Each box shows the same addresses: one from your Address Book, one with a name from a trusted list, a token on a list, an unknown address, a look-alike, and one on a block list. The badge stays in front in all of them. A look-alike keeps its wavy red line."
+        >
+          <Variants>
+            {CUES.map(({ cue, label, about }) => (
+              <Variant key={cue} label={label} about={about}>
+                <Sample cue={cue} />
+              </Variant>
+            ))}
+          </Variants>
+        </Block>
+
+        <Block
+          title="New · P · Where the badge is"
+          about="Seven places for the tick, the book, the question mark and the red badges. The hover sign is H1 (none), so that only the place differs."
+        >
+          <Variants>
+            {PLACES.map(({ place, label, about }) => (
+              <Variant key={place} label={label} about={about}>
+                <Sample cue="none" place={place} />
+              </Variant>
+            ))}
+          </Variants>
+        </Block>
+
+        <Block
+          title="New · M · Some pairs of the two"
+          about="A hover sign and a place together. Tell me a pair by its two codes if you want another one."
+        >
+          <Variants>
+            {MIXES.map(({ cue, place, label, about }) => (
+              <Variant key={label} label={label} about={about}>
+                <Sample cue={cue} place={place} />
+              </Variant>
+            ))}
+          </Variants>
+        </Block>
+
         <Block
           title="1 · The states of an address"
           about="The badge is always in front. A name follows it if your Address Book or a trusted list gives one. The name never stands in place of the address: the short address is always next to it."

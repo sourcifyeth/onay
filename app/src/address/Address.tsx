@@ -229,8 +229,11 @@ export function Address({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${own ? `${own}, ` : ''}${name ? `${name}, ` : ''}${shown}, ${status}`}
-        className={`-mx-0.5 cursor-pointer rounded px-0.5 outline-none hover:bg-black/[0.06] focus-visible:ring-2 focus-visible:ring-cerulean-blue-400 ${
-          open ? 'bg-black/[0.06]' : ''
+        // The grey field is the sign that a hover opens the card.
+        className={`cursor-pointer rounded-md box-decoration-clone outline-none focus-visible:ring-2 focus-visible:ring-cerulean-blue-400 ${
+          look === 'tiny' ? 'px-1 py-px' : 'px-1.5 py-0.5'
+        } ${bad || alike ? 'bg-light-coral-100 hover:bg-light-coral-200' : 'bg-black/[0.05] hover:bg-black/[0.1]'} ${
+          open ? '!bg-black/[0.1]' : ''
         }`}
       >
         {badges}
