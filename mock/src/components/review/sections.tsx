@@ -1,6 +1,7 @@
 // The sections of the review page. Each one reads the case, which is a real transaction.
 import { useState, type ReactNode } from 'react'
 import type { AccountEffects, Change, ClearModel, EventWarning, RealCase } from '../../data/cases/types'
+import { Address } from '../address/Address'
 import { WarningIcon } from '../Icons'
 import { Hint } from '../cases/Hint'
 import { AlertMark, CheckMark, InfoIcon, Spinner } from '../cases/marks'
@@ -21,7 +22,6 @@ import {
   Fact,
   LLM_PROMPT,
   Section,
-  short,
 } from './parts'
 
 /** whose claim a dollar value is, for its hover */
@@ -310,10 +310,12 @@ export function AllowanceList({
       {allowances.map((allowance, i) => (
         <li key={i} className="relative py-2.5 text-sm text-gray-700">
           {signed ? '' : owner === 'you' ? 'You allow ' : 'It allows '}
-          <span title={allowance.spenderName ? NAME_SOURCE : undefined} className="font-medium text-gray-900">
-            {allowance.spenderName ?? (signed ? 'An address with no name' : 'an address with no name')}
-          </span>{' '}
-          <span className="font-mono text-xs text-gray-500">{short(allowance.spender)}</span>{' '}
+          <Address
+            address={allowance.spender}
+            own={allowance.spenderName}
+            ownTitle={NAME_SOURCE}
+            fallback={signed ? 'An address with no name' : 'an address with no name'}
+          />{' '}
           {signed ? 'can spend' : 'to spend'}{' '}
           <TokenHint
             token={{
@@ -388,7 +390,7 @@ function Effect({
         <Alert key={warning.title} tone="amber" className="mb-4">
           <b className="font-semibold">{warning.title}</b>{' '}
           <span className="block pt-0.5 text-xs text-gray-600">
-            The contract {warning.contract} emitted the event
+            The contract <Address address={warning.contract} named /> emitted the event
             {warning.unverified ? ', and its source code is not verified' : ''}. Its own answer shows no change for{' '}
             {mine ? 'you' : 'the account'}. A contract can emit any event: an event alone is no proof.
           </span>
@@ -440,10 +442,8 @@ export function SimulationSection() {
       {account && (
         <div className="mt-5 border-t border-gray-200 pt-5">
           <p className="pb-3 text-sm text-gray-700">
-            The transaction makes the account{' '}
-            {account.name && <span className="font-medium text-gray-900">{account.name} </span>}
-            <span className="font-mono text-xs text-gray-500">{short(account.address)}</span> run a transaction of its
-            own. If it is your account, such as a Safe that you own, these are your assets too.
+            The transaction makes the account <Address address={account.address} own={account.name} /> run a transaction
+            of its own. If it is your account, such as a Safe that you own, these are your assets too.
           </p>
           {account.effects ? (
             <Effect
@@ -524,8 +524,8 @@ function InnerCall({ inner }: { inner: NonNullable<RealCase['inner']> }) {
             ? 'The description below is not for a transaction of your account.'
             : 'The account that you call runs a transaction of its own.'}
         </b>{' '}
-        Your call tells the account <span className="font-mono text-xs">{short(inner.account)}</span> to run a
-        transaction to <span className="font-mono text-xs">{short(inner.to)}</span>.{' '}
+        Your call tells the account <Address address={inner.account} /> to run a transaction to{' '}
+        <Address address={inner.to} />.{' '}
         {view
           ? 'That account is its sender, and the assets that move are the assets of that account.'
           : 'No descriptor describes that transaction either.'}
@@ -617,8 +617,9 @@ export function TransactionSection() {
             {c.decoded.by && (
               <>
                 {' '}
-                · from the ABI of {c.decoded.by.name} <span className="font-mono">{short(c.decoded.by.address)}</span>,
-                the code that runs as this contract
+                · from the ABI of {c.decoded.by.name}{' '}
+                <Address address={c.decoded.by.address} named={Boolean(c.decoded.by.name)} />, the code that runs as
+                this contract
               </>
             )}
           </p>
@@ -671,14 +672,16 @@ export function ContractSection() {
   if (!target) return null
   const you = (
     <>
-      You (<span className="font-mono text-xs">{short(c.from.address)}</span>)
+      You (<Address address={c.from.address} plain />)
     </>
   )
   if (!target.isContract) {
     return (
       <Section title="Receiver">
         <p className="text-lg font-semibold text-gray-900">{target.name ?? 'An account'}</p>
-        <p className="pt-2 font-mono text-base break-all text-gray-900">{target.address}</p>
+        <p className="pt-2 leading-relaxed">
+          <Address address={target.address} look="big" full />
+        </p>
         <p className="pt-2 text-sm text-gray-600">This address is an account. It has no contract code.</p>
       </Section>
     )
@@ -715,8 +718,8 @@ export function ContractSection() {
               {unverified.length === 1 ? 'contract that has' : 'contracts that have'} no verified source code.
             </b>
             {unverified.map((other) => (
-              <span key={other.address} className="block pt-0.5 font-mono text-xs break-all text-gray-600">
-                {other.address}
+              <span key={other.address} className="block pt-0.5">
+                <Address address={other.address} look="value" full />
               </span>
             ))}
             <span className="block pt-1 text-xs text-gray-600">Onay cannot read what this code does.</span>
@@ -815,7 +818,9 @@ export function ContractSection() {
           </ul>
         </Hint>
       </p>
-      <p className="pt-2 font-mono text-base break-all text-gray-900">{target.address}</p>
+      <p className="pt-2 leading-relaxed">
+        <Address address={target.address} look="big" full named />
+      </p>
       {c.signature && (
         <p className="pt-2 text-sm text-gray-600">
           The message names this contract as its verifying contract: the contract that checks the signature.
@@ -836,7 +841,7 @@ export function ContractSection() {
             {shown.map((item) => (
               <li key={item.address} className="flex flex-wrap items-baseline gap-x-2 py-0.5">
                 <span className="font-medium text-gray-900">{item.name ?? 'Unknown contract'}</span>
-                <span className="font-mono text-[13px] break-all text-gray-600">{item.address}</span>
+                <Address address={item.address} look="value" full named />
               </li>
             ))}
           </ul>

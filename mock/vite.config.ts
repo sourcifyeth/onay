@@ -11,7 +11,7 @@ export default defineConfig({
   // relative asset paths, so the build also works under github.io/onay/
   base: './',
   plugins: [react(), tailwindcss()],
-  // four pages: the whole mock, the simulation step alone to share, the review page with its cases, and the app window with tabs
+  // five pages: the whole mock, the simulation step alone to share, the review page with its cases, the app window with tabs, and the address badges
   build: {
     rollupOptions: {
       input: {
@@ -19,6 +19,7 @@ export default defineConfig({
         simulation: resolve(root, 'simulation.html'),
         swap: resolve(root, 'swap.html'),
         frame: resolve(root, 'frame.html'),
+        addresses: resolve(root, 'addresses.html'),
       },
     },
   },

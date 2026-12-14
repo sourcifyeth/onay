@@ -3,7 +3,7 @@
 // their own, as an allow list or as a block list.
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
-import { bookLines, bookStore, freshEntries, newEntry } from '../context/book.ts'
+import { bookLines, bookStore, freshEntries, MAX_NOTES, newEntry } from '../context/book.ts'
 import {
   addressListStore,
   isListUrl,
@@ -55,27 +55,37 @@ const linesOf = (text: string) => [
 function Row({
   name,
   value,
+  notes,
   mono,
   addedAt,
+  onEdit,
   onRemove,
 }: {
   name?: string
   value: string
+  notes?: string
   mono: boolean
   addedAt: number
+  onEdit?: () => void
   onRemove: () => void
 }) {
   return (
     <li className="flex items-start justify-between gap-3 py-2 first:pt-0">
-      <span className="min-w-0">
+      <span className="min-w-0 flex-1">
         {name && <span className="block text-sm font-medium text-gray-900">{name}</span>}
         <span
           className={`block break-all ${mono ? 'font-mono text-xs text-gray-500' : 'text-sm font-medium text-gray-900'}`}
         >
           {value}
         </span>
+        {notes && <span className="block pt-0.5 text-xs break-words whitespace-pre-wrap text-gray-700">{notes}</span>}
         {addedAt > 0 && <span className="block text-xs text-gray-400">added {dayText(addedAt)}</span>}
       </span>
+      {onEdit && (
+        <button className={`shrink-0 ${QUIET}`} onClick={onEdit}>
+          edit
+        </button>
+      )}
       <button className={`shrink-0 ${QUIET}`} onClick={onRemove}>
         remove
       </button>
@@ -88,15 +98,20 @@ function Addresses() {
   const [adding, setAdding] = useState<false | 'one' | 'many'>(false)
   const [address, setAddress] = useState('')
   const [name, setName] = useState('')
+  const [notes, setNotes] = useState('')
   const [text, setText] = useState('')
+  // The address of the entry that the form changes. Null: the form adds one.
+  const [editing, setEditing] = useState<string | null>(null)
   const close = () => {
     setAdding(false)
+    setEditing(null)
     setAddress('')
     setName('')
+    setNotes('')
     setText('')
   }
-  const one = newEntry(address, name)
-  const taken = one !== null && freshEntries(book, [one]).length === 0
+  const one = newEntry(address, name, notes)
+  const taken = editing === null && one !== null && freshEntries(book, [one]).length === 0
   const many = bookLines(text)
   const fresh = freshEntries(book, many.entries)
   return (
@@ -115,7 +130,15 @@ function Addresses() {
               name={entry.name}
               value={checksum(entry.address)}
               mono
+              notes={entry.notes}
               addedAt={entry.addedAt}
+              onEdit={() => {
+                setAdding('one')
+                setEditing(entry.address)
+                setAddress(checksum(entry.address))
+                setName(entry.name)
+                setNotes(entry.notes)
+              }}
               onRemove={() => bookStore.remove(entry.address)}
             />
           ))}
@@ -141,16 +164,27 @@ function Addresses() {
         </Form>
       ) : adding === 'one' ? (
         <Form
-          valid={one !== null && one.name !== '' && !taken}
+          valid={one !== null && (one.name !== '' || one.notes !== '') && !taken}
           save="Save"
           onCancel={close}
           onSave={() => {
-            if (one) bookStore.add([one])
+            if (one) bookStore.save(one)
             close()
           }}
         >
-          <Field label="Address" value={address} placeholder="0x…" onChange={setAddress} />
+          {editing === null ? (
+            <Field label="Address" value={address} placeholder="0x…" onChange={setAddress} />
+          ) : (
+            <p className="font-mono text-xs break-all text-gray-700">{address}</p>
+          )}
           <Field label="Name" value={name} placeholder="for example My Ledger" onChange={setName} />
+          <Lines
+            label="Notes"
+            value={notes}
+            placeholder="for example how you checked the address"
+            max={MAX_NOTES}
+            onChange={setNotes}
+          />
           {address.trim() !== '' && one === null && (
             <p className="text-xs text-light-coral-800">An address is 20 bytes in hex, with 0x in front.</p>
           )}

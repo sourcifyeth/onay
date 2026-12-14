@@ -1,0 +1,261 @@
+// The card of an address: what the book and the lists say about it, and
+// the form that saves it in the address book. The hover of an address
+// shows this card. The name of a list is the mark of whose claim a line
+// is. Only an address that no list knows gets the offer to save it. An
+// address that looks like one of the user gets a warning, and the small
+// link "Add it anyway" in place of the open form.
+
+import { useState, type ReactNode } from 'react'
+import { bookStore, MAX_NAME, MAX_NOTES, newEntry, type BookEntry } from '../context/book.ts'
+import type { Hit } from '../context/lists.ts'
+import { copyText } from '../review/clipboard.ts'
+import { checksum, dayText } from '../review/words.ts'
+import { Compare } from './Compare.tsx'
+import { BlockedBadge, BookBadge, LookAlikeBadge, TrustedBadge, UnknownBadge } from './badges.tsx'
+import { useKnown } from './hooks.ts'
+import { alikeLine, alikeText, hitText, isUnknown, POISON_TITLE } from './known.ts'
+import type { AddressScope } from './scope.ts'
+
+const QUIET =
+  'cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-cerulean-blue-600 ring-1 ring-gray-200 hover:bg-gray-50'
+const PRIMARY =
+  'cursor-pointer rounded-md bg-cerulean-blue-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-cerulean-blue-600 disabled:cursor-default disabled:opacity-40'
+const LINK = 'cursor-pointer font-medium text-cerulean-blue-600 hover:underline'
+const FIELD =
+  'block w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-cerulean-blue-400'
+
+function Copy({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button
+      className={`shrink-0 ${QUIET}`}
+      onClick={async () => {
+        await copyText(text)
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 1600)
+      }}
+    >
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  )
+}
+
+// The head line of a part of the card: a badge and what the app knows.
+function Head({ badge, tone = 'text-gray-900', children }: { badge?: ReactNode; tone?: string; children: ReactNode }) {
+  return (
+    <p className={`flex items-center gap-1.5 text-sm font-semibold ${tone}`}>
+      {badge}
+      {children}
+    </p>
+  )
+}
+
+const ListLine = ({ hit }: { hit: Hit }) => (
+  <li className="py-0.5 text-[13px] leading-snug text-gray-700">
+    <span className="font-medium text-gray-900">{hit.list}</span> {hitText(hit)}
+  </li>
+)
+
+function Form({
+  entry,
+  you,
+  onSave,
+  onCancel,
+}: {
+  entry: BookEntry | null
+  you: boolean
+  onSave: (name: string, notes: string) => void
+  onCancel?: () => void
+}) {
+  const [name, setName] = useState(entry?.name ?? '')
+  const [notes, setNotes] = useState(entry?.notes ?? '')
+  const empty = name.trim() === '' && notes.trim() === ''
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!empty) onSave(name, notes)
+      }}
+    >
+      <label className="block">
+        <span className="block pb-1 text-xs font-medium text-gray-600">Name</span>
+        <input
+          value={name}
+          maxLength={MAX_NAME}
+          onChange={(event) => setName(event.target.value)}
+          placeholder={you ? 'Main wallet' : 'Whose address is it?'}
+          className={FIELD}
+        />
+      </label>
+      <label className="block">
+        <span className="flex items-baseline justify-between pb-1 text-xs font-medium text-gray-600">
+          Notes
+          <span className={`font-normal ${notes.length >= MAX_NOTES ? 'text-light-coral-800' : 'text-gray-400'}`}>
+            {notes.length} / {MAX_NOTES}
+          </span>
+        </span>
+        <textarea
+          value={notes}
+          rows={2}
+          maxLength={MAX_NOTES}
+          onChange={(event) => setNotes(event.target.value)}
+          className={`${FIELD} resize-y leading-snug`}
+        />
+      </label>
+      <div className="flex items-center gap-2">
+        <button type="submit" disabled={empty} className={PRIMARY}>
+          {entry ? 'Save' : 'Add to Address Book'}
+        </button>
+        {onCancel && (
+          <button type="button" className={QUIET} onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </form>
+  )
+}
+
+export function AddressCard({
+  address,
+  scope,
+  onDone,
+}: {
+  address: string
+  // For a place outside a review.
+  scope?: AddressScope
+  // The card changed the book. The form is gone, so the focus is gone too.
+  onDone?: () => void
+}) {
+  const { known, alike } = useKnown(address, scope)
+  const { you, book, trusted, blocked } = known
+  const unknown = isUnknown(known)
+  const full = checksum(address)
+  // Null: the user did not open or close the form. An unknown address
+  // then shows it at once, but not an address that looks like one of the
+  // user.
+  const [asked, setAsked] = useState<boolean | null>(null)
+  const form = asked ?? (unknown && !alike)
+  const done = () => {
+    setAsked(false)
+    onDone?.()
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5 text-left font-sans text-sm leading-relaxed font-normal whitespace-normal text-gray-600">
+      {blocked.length > 0 && (
+        <div className="rounded-lg bg-light-coral-100/50 px-3 py-2 ring-1 ring-light-coral-300">
+          <Head badge={<BlockedBadge />} tone="text-light-coral-800">
+            On {blocked.length === 1 ? 'a block list' : `${blocked.length} block lists`}
+          </Head>
+          <ul className="pt-1">
+            {blocked.map((hit, index) => (
+              <ListLine key={index} hit={hit} />
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {alike && (
+        <div className="flex flex-col gap-2 rounded-lg bg-light-coral-100/50 px-2.5 py-2.5 ring-1 ring-light-coral-300">
+          <Head badge={<LookAlikeBadge />} tone="text-light-coral-800">
+            {POISON_TITLE}
+          </Head>
+          <p className="text-[13px] leading-snug break-words text-gray-800">{alikeText(alike)}</p>
+          <Compare address={address} alike={alike} action={<Copy text={full} />} size="text-[10px]" />
+          <p className="text-xs leading-snug text-gray-600">{alikeLine(alike)}</p>
+          {!form && (
+            <p className="text-xs">
+              <button className={LINK} onClick={() => setAsked(true)}>
+                Add it anyway
+              </button>
+            </p>
+          )}
+        </div>
+      )}
+
+      {you && <Head>Your account</Head>}
+      {unknown && !alike && <Head badge={<UnknownBadge />}>Not in your Address Book or your lists</Head>}
+
+      {!alike && (
+        <div className="flex items-start gap-2">
+          <span className="min-w-0 flex-1 rounded-lg bg-gray-50 px-2.5 py-1.5 font-mono text-xs leading-relaxed break-all text-gray-900 ring-1 ring-gray-200">
+            {full}
+          </span>
+          <Copy text={full} />
+        </div>
+      )}
+
+      {book && !form && (
+        <div>
+          <Head badge={<BookBadge />}>
+            <span className="min-w-0 break-words">{book.name || 'In your Address Book'}</span>
+          </Head>
+          {book.notes && (
+            <p className="pt-1 text-[13px] leading-snug break-words whitespace-pre-wrap text-gray-800">{book.notes}</p>
+          )}
+          <p className="flex flex-wrap items-baseline gap-x-3 pt-1.5 text-xs text-gray-500">
+            <span className="mr-auto">Your Address Book{book.addedAt > 0 && ` · ${dayText(book.addedAt)}`}</span>
+            <button className={LINK} onClick={() => setAsked(true)}>
+              Edit
+            </button>
+            <button
+              className={LINK}
+              onClick={() => {
+                bookStore.remove(address)
+                done()
+              }}
+            >
+              Remove
+            </button>
+          </p>
+        </div>
+      )}
+
+      {trusted.length > 0 && (
+        <div>
+          <Head badge={<TrustedBadge />}>
+            On {trusted.length === 1 ? 'a trusted list' : `${trusted.length} trusted lists`}
+          </Head>
+          <ul className="pt-1">
+            {trusted.map((hit, index) => (
+              <ListLine key={index} hit={hit} />
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {form && (
+        <div>
+          {(book || you) && (
+            <p className="flex items-center gap-1.5 pb-2 text-sm font-semibold text-gray-900">
+              <BookBadge />
+              {book ? 'Edit the entry' : 'Name this account'}
+            </p>
+          )}
+          <Form
+            key={address}
+            entry={book}
+            you={you}
+            onSave={(name, notes) => {
+              const entry = newEntry(address, name, notes)
+              if (entry) bookStore.save(entry)
+              done()
+            }}
+            onCancel={book || !unknown || alike ? done : undefined}
+          />
+        </div>
+      )}
+
+      {/* An address that a list knows gets no offer. The account of the user can get a name. */}
+      {you && !book && !form && (
+        <div>
+          <button className={PRIMARY} onClick={() => setAsked(true)}>
+            Name this account
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

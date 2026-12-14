@@ -74,12 +74,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -96,6 +100,48 @@
     }
   },
   "others": [],
+  "known": {
+    "0x41675c099f32341bf84bfc5382af534df5c7461a": {
+      "trusted": [
+        {
+          "list": "Safe deployments",
+          "label": "Safe v1.4.1",
+          "text": "names it “Safe v1.4.1”"
+        }
+      ],
+      "blocked": []
+    },
+    "0x4e1dcf7ad4e460cfd30791ccc4f9c8a4f820ec67": {
+      "trusted": [
+        {
+          "list": "Safe deployments",
+          "label": "SafeProxyFactory v1.4.1",
+          "text": "names it “SafeProxyFactory v1.4.1”"
+        }
+      ],
+      "blocked": []
+    },
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

@@ -92,7 +92,7 @@ async function readReview(request) {
       })),
       warnings: effects.warnings.map((warning) => ({
         title: warningText(warning, effects.tokens, owner),
-        contract: short(warning.token),
+        contract: checksum(warning.token),
         unverified: sourceOf(warning.token, contracts) === 'unverified',
       })),
     }
@@ -217,9 +217,41 @@ async function readReview(request) {
   return out
 }
 
-/** the values of the app for one case, in the form of the overlay file */
-export async function adoptFrom(page, request) {
+/**
+ * Runs in the page of the app. Gives what the lists of the app say about each address: the hits of
+ * the trusted lists and of the block lists, with the name that a list gives and the words of the
+ * card. An address that no list holds is left out. The address book is not part of it.
+ */
+async function readKnown(request, addresses) {
+  const load = (path) => import(/* @vite-ignore */ path)
+  const { knownAs, listName, hitText } = await load('/src/address/known.ts')
+  const { addressListStore } = await load('/src/context/lists.ts')
+  const { tokenListStore } = await load('/src/clear-signing/tokenLists.ts')
+  const { verificationFor } = await load('/src/gates/verification.ts')
+  const { chainId } = verificationFor(request).getSnapshot()
+  const sources = { book: [], lists: addressListStore.getSnapshot(), tokenLists: tokenListStore.getSnapshot() }
+  const known = {}
+  for (const address of addresses) {
+    const { trusted, blocked } = knownAs(sources, chainId, null, address)
+    if (trusted.length + blocked.length === 0) continue
+    const name = listName(trusted)
+    const hitOf = (hit) => ({ list: hit.list, label: hit.label === name ? name : '', text: hitText(hit) })
+    known[address] = { trusted: trusted.map(hitOf), blocked: blocked.map(hitOf) }
+  }
+  return known
+}
+
+/**
+ * The values of the app for one case, in the form of the overlay file. `base` is the case of the
+ * generator: the lists are asked about each address that it or the run names.
+ */
+export async function adoptFrom(page, request, base) {
   const read = await page.evaluate(`(${readReview.toString()})(${JSON.stringify(request)})`)
+  const named = JSON.stringify([base, read, request]).match(/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g) ?? []
+  const addresses = [...new Set(named.map((address) => address.toLowerCase()))].sort()
+  const known = await page.evaluate(
+    `(${readKnown.toString()})(${JSON.stringify(request)}, ${JSON.stringify(addresses)})`,
+  )
   const overlay = { rpc: read.rpc, logs: read.logs }
   if (read.site) overlay.site = read.site
   if (read.effects) {
@@ -234,6 +266,7 @@ export async function adoptFrom(page, request) {
   if (read.blockLists) overlay.blockLists = read.blockLists
   if (read.contract) overlay.contract = read.contract
   if (read.others) overlay.others = read.others
+  overlay.known = known
   overlay.details = { code: read.code, ...(read.details ?? {}) }
   return overlay
 }

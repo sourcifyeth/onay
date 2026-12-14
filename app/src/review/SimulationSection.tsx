@@ -6,7 +6,7 @@ import { MAX_TOKENS, type Effects } from '../gates/effects.ts'
 import { reverted, UNKNOWN, type Simulation } from '../gates/simulation.ts'
 import type { Verification } from '../gates/verification.ts'
 import { createdContracts, errorOf, nameOf, sourceOf, warningText, type Owner } from '../simulationCard.ts'
-import { bookText } from '../context/book.ts'
+import { Address } from '../address/Address.tsx'
 import type { AddressFacts } from './addresses.ts'
 import { useReview } from './context.ts'
 import { SIGNATURE_SOURCE } from '../gates/errors.ts'
@@ -24,7 +24,7 @@ import {
   type TokenSources,
 } from './simulation.ts'
 import { TokenHint, TokenIcon } from './tokens.tsx'
-import { checksum, count, dollarText, short } from './words.ts'
+import { count, dollarText } from './words.ts'
 
 const PRICE_SOURCE = 'A price of DefiLlama. Onay did not check it on this machine.'
 const NAME_SOURCE =
@@ -119,23 +119,23 @@ export function AllowanceList({
       {allowances.map((allowance, index) => {
         const spender = facts[allowance.spender.toLowerCase()]
         const loud = allowance.amount === 'unlimited' || allowance.amount === 'all'
-        const name = spender?.name ?? (signed ? 'An address with no name' : 'an address with no name')
+        // While the facts load, the address has no name yet.
+        const loading = !spender && pending
         return (
           <li key={index} className="relative py-2.5 text-sm text-gray-700">
             {signed ? '' : owner === 'you' ? 'You allow ' : 'It allows '}
-            {!spender && pending ? (
+            {loading && (
               <span className="inline-flex align-middle">
                 <Spinner />
               </span>
-            ) : (
-              <span title={spender?.name ? NAME_SOURCE : undefined} className="font-medium text-gray-900">
-                {name}
-              </span>
-            )}{' '}
-            <span className="font-mono text-xs text-gray-500">{short(allowance.spender)}</span>{' '}
-            {typeof spender?.book === 'string' && (
-              <span className="text-xs font-medium text-green-700">({bookText(spender.book)}) </span>
             )}
+            <Address
+              address={allowance.spender}
+              own={spender?.name}
+              ownTitle={NAME_SOURCE}
+              named={loading}
+              fallback={signed ? 'An address with no name' : 'an address with no name'}
+            />{' '}
             {allowance.revoked ? 'can no longer spend' : signed ? 'can spend' : 'to spend'}{' '}
             <TokenHint
               token={allowance.token}
@@ -230,7 +230,7 @@ function Effect({
         <Alert key={`${warning.token} ${warning.direction}`} tone="amber" className="mb-4">
           <b className="font-semibold">{warningText(warning, effects.tokens, owner)}</b>{' '}
           <span className="block pt-0.5 text-xs text-gray-600">
-            The contract {short(warning.token)} emitted the event
+            The contract <Address address={warning.token} named /> emitted the event
             {sourceOf(warning.token, verification.contracts) === 'unverified'
               ? ', and its source code is not verified'
               : ''}
@@ -306,10 +306,7 @@ function Result({ simulation, verification }: { simulation: Simulation; verifica
         <div className="mt-5 border-t border-gray-200 pt-5">
           <p className="pb-3 text-sm text-gray-700">
             The transaction makes the account{' '}
-            {nameOf(account.address, verification.contracts, you) && (
-              <span className="font-medium text-gray-900">{nameOf(account.address, verification.contracts, you)} </span>
-            )}
-            <span className="font-mono text-xs text-gray-500">{short(checksum(account.address))}</span> run a
+            <Address address={account.address} own={nameOf(account.address, verification.contracts, you)} /> run a
             transaction of its own. If it is your account, such as a Safe that you own, these are your assets too.
           </p>
           {account.effects.status === 'passed' ? (
@@ -325,8 +322,14 @@ function Result({ simulation, verification }: { simulation: Simulation; verifica
           <ul className="divide-y divide-gray-100 border-y border-gray-200">
             {created.map(({ address, creator }) => (
               <li key={address} className="py-2.5 text-sm text-gray-700">
-                {creator === you ? 'You create' : `${short(checksum(creator))} creates`} a contract at{' '}
-                <span className="font-mono text-xs break-all text-gray-900">{checksum(address)}</span>
+                {creator === you ? (
+                  'You create'
+                ) : (
+                  <>
+                    <Address address={creator} /> creates
+                  </>
+                )}{' '}
+                a contract at <Address address={address} look="value" full />
               </li>
             ))}
           </ul>

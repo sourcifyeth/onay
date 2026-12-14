@@ -118,12 +118,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -140,6 +144,18 @@
     }
   },
   "others": [],
+  "known": {
+    "0x7a250d5630b4cf539739df2c5dacb4c659f2488d": {
+      "trusted": [
+        {
+          "list": "Uniswap deployments",
+          "label": "UniswapV2Router02",
+          "text": "names it “UniswapV2Router02”"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

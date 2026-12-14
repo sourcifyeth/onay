@@ -132,12 +132,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -154,6 +158,28 @@
     }
   },
   "others": [],
+  "known": {
+    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

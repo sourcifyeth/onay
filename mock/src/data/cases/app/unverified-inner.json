@@ -176,12 +176,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -217,6 +221,38 @@
       "by": []
     }
   ],
+  "known": {
+    "0x7a250d5630b4cf539739df2c5dacb4c659f2488d": {
+      "trusted": [
+        {
+          "list": "Uniswap deployments",
+          "label": "UniswapV2Router02",
+          "text": "names it “UniswapV2Router02”"
+        }
+      ],
+      "blocked": []
+    },
+    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

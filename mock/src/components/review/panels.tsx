@@ -3,6 +3,7 @@
 // case, which is the trace of a real transaction.
 import { useState, type ReactNode } from 'react'
 import type { RealCase } from '../../data/cases/types'
+import { Address } from '../address/Address'
 import { WarningIcon } from '../Icons'
 import { AlertMark, CheckMark, Spinner } from '../cases/marks'
 import { RPCS, stateOf } from './ChainData'
@@ -11,10 +12,6 @@ import { Fact, Positive, short } from './parts'
 const Heading = ({ children }: { children: ReactNode }) => (
   <h3 className="pt-7 pb-2 text-sm font-semibold text-gray-900">{children}</h3>
 )
-const Address = ({ children }: { children: string }) => (
-  <span className="font-mono text-xs break-all text-gray-500">{children}</span>
-)
-
 /** one line of a list: the thing on the left, its result on the right */
 function Line({ left, right }: { left: ReactNode; right: ReactNode }) {
   return (
@@ -207,7 +204,7 @@ export function ChainDataPanel({ c, done }: { c: RealCase; done: boolean }) {
               <>
                 <span className="font-medium">{contract.name}</span>
                 <span className="block">
-                  <Address>{contract.address}</Address>
+                  <Address address={contract.address} full named />
                 </span>
               </>
             }
@@ -294,7 +291,7 @@ export function SimulationPanel({ c, done }: { c: RealCase; done: boolean }) {
             {others.map((account) => (
               <li key={account.address} className="py-0.5">
                 <span className="text-sm font-medium text-gray-900">{account.name}</span>{' '}
-                <Address>{account.address}</Address>
+                <Address address={account.address} full named />
               </li>
             ))}
           </ul>
@@ -310,12 +307,12 @@ export function SimulationPanel({ c, done }: { c: RealCase; done: boolean }) {
         <div key={account.address} className="border-t border-gray-100 py-3">
           <p>
             <span className="text-sm font-medium text-gray-900">{account.name}</span>{' '}
-            <Address>{account.address}</Address>
+            <Address address={account.address} full named />
           </p>
           {account.implementation && (
             <p className="text-xs text-gray-500">
               Implementation: <span className="text-gray-900">{account.implementation.name}</span>{' '}
-              <Address>{account.implementation.address}</Address>
+              <Address address={account.implementation.address} full named />
             </p>
           )}
           {account.values.map((value) => (
@@ -374,7 +371,7 @@ export function SimulationPanel({ c, done }: { c: RealCase; done: boolean }) {
         {details.calls.map((call, i) => (
           <p key={i} className="py-1 text-xs" style={{ paddingLeft: Math.min(call.depth, 8) * 20 }}>
             <span className="font-mono text-gray-400">{call.type}</span>{' '}
-            {call.address && <span className="font-mono text-gray-700">{short(call.address)}</span>}{' '}
+            {call.address && <Address address={call.address} look="tree" named />}{' '}
             <span className="text-sm text-gray-900">{call.name}</span>{' '}
             <span className="font-mono text-gray-400">{call.selector}</span>
             {call.value && <span className="pl-1.5 text-gray-700">{call.value}</span>}
@@ -540,7 +537,7 @@ export function ContractPanel({ c }: { c: RealCase }) {
       <Fact label="Deployer">
         {deployer ? (
           <>
-            <span className="font-mono text-[13px] break-all">{deployer.address}</span>
+            <Address address={deployer.address} look="value" full />
             <dl className="mt-2 border-l-2 border-gray-200 pl-4">
               <Fact narrow label="Kind">
                 {deployer.isContract === null ? unknown : deployer.isContract ? 'a contract' : 'an account'}

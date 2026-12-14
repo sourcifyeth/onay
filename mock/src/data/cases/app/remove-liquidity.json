@@ -12,11 +12,11 @@
       "eth_getCode 0x43506849d7c04f9138d1a2050bbf3a0c054402dd · 23464 bytes · read by the simulation",
       "eth_getCode 0xdac17f958d2ee523a2206206994597c13d831ec7 · 11075 bytes · read by the simulation",
       "eth_getCode 0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f · 13859 bytes · read by the simulation",
+      "creation transaction 0xfd54…e5a1 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0xe7e0…5895 · block 6,082,465 · block hash and receipts root verified",
       "creation transaction 0x8240…02e2 · block 18,921,498 · block hash and receipts root verified",
       "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
       "creation transaction 0xc31d…8396 · block 10,000,835 · block hash and receipts root verified",
-      "creation transaction 0xfd54…e5a1 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "6/6 contracts verified"
     ],
     "simulation": [
@@ -203,12 +203,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -256,6 +260,68 @@
       "by": []
     }
   ],
+  "known": {
+    "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f": {
+      "trusted": [
+        {
+          "list": "Uniswap deployments",
+          "label": "UniswapV2Factory",
+          "text": "names it “UniswapV2Factory”"
+        }
+      ],
+      "blocked": []
+    },
+    "0x7a250d5630b4cf539739df2c5dacb4c659f2488d": {
+      "trusted": [
+        {
+          "list": "Uniswap deployments",
+          "label": "UniswapV2Router02",
+          "text": "names it “UniswapV2Router02”"
+        }
+      ],
+      "blocked": []
+    },
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    },
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

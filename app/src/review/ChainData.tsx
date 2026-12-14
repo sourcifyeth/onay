@@ -3,6 +3,7 @@
 // An RPC endpoint is taken on trust.
 
 import { useEffect, useState, type ReactNode } from 'react'
+import { Address } from '../address/Address.tsx'
 import { WarningIcon } from '../Icons.tsx'
 import { chainReaderFor } from '../gates/helios.ts'
 import type { Verification } from '../gates/verification.ts'
@@ -24,10 +25,6 @@ export function ChainMark({ tone }: { tone: ChainTone }) {
 
 export const Heading = ({ children }: { children: ReactNode }) => (
   <h3 className="pt-7 pb-2 text-sm font-semibold text-gray-900">{children}</h3>
-)
-
-export const Address = ({ children }: { children: string }) => (
-  <span className="font-mono text-xs break-all text-gray-500">{children}</span>
 )
 
 // One line of a list: the thing on the left, its result on the right.
@@ -167,7 +164,7 @@ export function ChainDataPanel() {
               <>
                 <span className="font-medium">{row.name}</span>
                 <span className="block">
-                  <Address>{row.address}</Address>
+                  <Address address={row.address} full named />
                 </span>
                 {row.reason && (
                   <span className="block pt-1 text-xs break-words text-light-coral-800">{row.reason}</span>

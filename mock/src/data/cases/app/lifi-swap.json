@@ -16,14 +16,14 @@
       "eth_getCode 0x000000000004444c5dc75cb358380d2e3de08a90 · 24009 bytes · read by the simulation",
       "eth_getCode 0x56534741cd8b152df6d48adf7ac51f75169a83b2 · 22142 bytes · read by the simulation",
       "eth_getCode 0xdac17f958d2ee523a2206206994597c13d831ec7 · 11075 bytes · read by the simulation",
+      "creation transaction 0x5f81…1495 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0xdaaa…2b81 · block 6,766,284 · block hash and receipts root verified",
+      "creation transaction 0xa9d6…08cb · block 24,420,911 · block hash and receipts root verified",
       "creation transaction 0xe7e0…5895 · block 6,082,465 · block hash and receipts root verified",
       "creation transaction 0x8240…02e2 · block 18,921,498 · block hash and receipts root verified",
-      "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
-      "creation transaction 0xd77a…4842 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "creation transaction 0xa9d6…08cb · block 24,420,911 · block hash and receipts root verified",
-      "creation transaction 0x5f81…1495 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0x747e…8528 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0xd77a…4842 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
       "9/10 contracts verified · 1 not verified on Sourcify"
     ],
     "simulation": [
@@ -496,12 +496,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -573,6 +577,78 @@
       "by": []
     }
   ],
+  "known": {
+    "0x000000000004444c5dc75cb358380d2e3de08a90": {
+      "trusted": [
+        {
+          "list": "Uniswap deployments",
+          "label": "PoolManager",
+          "text": "names it “PoolManager”"
+        }
+      ],
+      "blocked": []
+    },
+    "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    },
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    },
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

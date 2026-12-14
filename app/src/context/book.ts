@@ -11,17 +11,20 @@ export type BookEntry = {
   address: Hex
   // Empty: the user gave no name.
   name: string
+  // What the user wrote about the address. Empty: no notes.
+  notes: string
   // When the user added it, in milliseconds since 1970.
   addedAt: number
 }
 
-// An address and its name, before it is in the book.
-export type NewEntry = Pick<BookEntry, 'address' | 'name'>
+// An address with its name and its notes, before it is in the book.
+export type NewEntry = Pick<BookEntry, 'address' | 'name' | 'notes'>
 
 export const BOOK_NAME = 'Your Address Book'
 export const BOOK_KEY = 'onay.book'
 export const MAX_BOOK = 2000
 export const MAX_NAME = 60
+export const MAX_NOTES = 280
 
 const isAddress = (value: unknown): value is string => typeof value === 'string' && /^0x[0-9a-fA-F]{40}$/.test(value)
 
@@ -34,9 +37,19 @@ const cleanName = (value: string) =>
     .trim()
     .slice(0, MAX_NAME)
 
-export function newEntry(address: string, name: string): NewEntry | null {
+// Notes keep their lines. They have no other control character.
+const cleanNotes = (value: string) =>
+  [...value]
+    .map((character) => (character !== '\n' && (character < ' ' || character === '\u007f') ? ' ' : character))
+    .join('')
+    .trim()
+    .slice(0, MAX_NOTES)
+
+export function newEntry(address: string, name: string, notes = ''): NewEntry | null {
   const value = address.trim()
-  return isAddress(value) ? { address: value.toLowerCase() as Hex, name: cleanName(name) } : null
+  return isAddress(value)
+    ? { address: value.toLowerCase() as Hex, name: cleanName(name), notes: cleanNotes(notes) }
+    : null
 }
 
 // One line of the form for many addresses: the address, then its name.
@@ -70,6 +83,13 @@ export function withEntries(book: BookEntry[], entries: NewEntry[], now: number)
   return [...book, ...fresh].slice(0, MAX_BOOK)
 }
 
+// The book with the name and the notes of one entry. An address that the
+// book has already keeps its row and its date.
+export function withSaved(book: BookEntry[], entry: NewEntry, now: number): BookEntry[] {
+  if (!book.some((other) => other.address === entry.address)) return withEntries(book, [entry], now)
+  return book.map((other) => (other.address === entry.address ? { ...other, ...entry } : other))
+}
+
 // The saved book. A bad entry is dropped, and an address counts one time.
 export function parseBook(value: unknown): BookEntry[] {
   const book: BookEntry[] = []
@@ -79,16 +99,21 @@ export function parseBook(value: unknown): BookEntry[] {
     const address = record.address.toLowerCase() as Hex
     if (book.some((other) => other.address === address)) continue
     const addedAt = typeof record.addedAt === 'number' && Number.isFinite(record.addedAt) ? record.addedAt : 0
-    book.push({ address, name: cleanName(record.name), addedAt })
+    // An entry of an older version has no notes.
+    const notes = typeof record.notes === 'string' ? cleanNotes(record.notes) : ''
+    book.push({ address, name: cleanName(record.name), notes, addedAt })
   }
   return book
 }
 
-// The name of the address in the book. Null: the book does not have it.
-export function bookName(book: BookEntry[], address: string): string | null {
+// The entry of the address in the book. Null: the book does not have it.
+export function bookEntry(book: BookEntry[], address: string): BookEntry | null {
   const key = address.toLowerCase()
-  return book.find((entry) => entry.address === key)?.name ?? null
+  return book.find((entry) => entry.address === key) ?? null
 }
+
+// The name of the address in the book. Null: the book does not have it.
+export const bookName = (book: BookEntry[], address: string): string | null => bookEntry(book, address)?.name ?? null
 
 // The book as a list that knows the address.
 export function bookHits(book: BookEntry[], address: string): Hit[] {
@@ -96,13 +121,12 @@ export function bookHits(book: BookEntry[], address: string): Hit[] {
   return name === null ? [] : [{ list: BOOK_NAME, kind: 'allow', label: name, link: null }]
 }
 
-// How the page writes an address of the book.
-export const bookText = (name: string) => (name === '' ? 'in your Address Book' : `in your Address Book as “${name}”`)
-
 export type BookStore = {
   subscribe(listener: () => void): () => void
   getSnapshot(): BookEntry[]
   add(entries: NewEntry[]): void
+  // Adds the entry, or changes the name and the notes of the address.
+  save(entry: NewEntry): void
   remove(address: string): void
 }
 
@@ -137,6 +161,9 @@ export function createBookStore(io: { storage(): Storage; now(): number }): Book
     add(entries) {
       const next = withEntries(read(), entries, io.now())
       if (next.length !== read().length) save(next)
+    },
+    save(entry) {
+      save(withSaved(read(), entry, io.now()))
     },
     remove(address) {
       const key = address.toLowerCase()

@@ -4,12 +4,13 @@
 import type { ReactNode } from 'react'
 import { UNKNOWN, type Simulation } from '../gates/simulation.ts'
 import type { Hex } from '../messages.ts'
-import { Address, ChainMark, Heading, Logs } from './ChainData.tsx'
+import { Address } from '../address/Address.tsx'
+import { ChainMark, Heading, Logs } from './ChainData.tsx'
 import { basisOf, readTone, TONE_CLASS } from './chainState.ts'
 import { remoteNameOf } from './contract.ts'
 import { useReview } from './context.ts'
 import { accountRows, callRows, changedContracts, eventViews } from './details.ts'
-import { count, short } from './words.ts'
+import { count } from './words.ts'
 import { coinOf } from '../rpc/catalog.ts'
 
 const Delta = ({ children }: { children: ReactNode }) => (
@@ -60,7 +61,7 @@ function Details({ simulation }: { simulation: Simulation }) {
             {others.map((account) => (
               <li key={account.address} className="py-0.5">
                 <span className="text-sm font-medium text-gray-900">{account.name}</span>{' '}
-                <Address>{account.address}</Address>
+                <Address address={account.address} full named />
               </li>
             ))}
           </ul>
@@ -76,12 +77,12 @@ function Details({ simulation }: { simulation: Simulation }) {
         <div key={account.address} className="border-t border-gray-100 py-3">
           <p>
             <span className="text-sm font-medium text-gray-900">{account.name}</span>{' '}
-            <Address>{account.address}</Address>
+            <Address address={account.address} full named />
           </p>
           {account.implementation && (
             <p className="text-xs text-gray-500">
               Implementation: <span className="text-gray-900">{account.implementation.name}</span>{' '}
-              <Address>{account.implementation.address}</Address>
+              <Address address={account.implementation.address} full named />
             </p>
           )}
           {account.values.map((value) => (
@@ -140,7 +141,7 @@ function Details({ simulation }: { simulation: Simulation }) {
         {calls.map((call, index) => (
           <p key={index} className="py-1 text-xs" style={{ paddingLeft: Math.min(call.depth, 8) * 20 }}>
             <span className="font-mono text-gray-400">{call.type}</span>{' '}
-            {call.address && <span className="font-mono text-gray-700">{short(call.address)}</span>}{' '}
+            {call.address && <Address address={call.address} look="tree" named />}{' '}
             <span className="text-sm text-gray-900">{call.name}</span>{' '}
             <span className="font-mono text-gray-400">{call.selector}</span>
             {call.value && <span className="pl-1.5 text-gray-700">{call.value}</span>}

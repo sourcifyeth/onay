@@ -5,10 +5,12 @@ import { useEffect, useState } from 'react'
 import { CASES, GROUPS, caseOf } from '../../data/cases'
 import type { RealCase } from '../../data/cases/types'
 import { PaneLink, PanelProvider, usePanel } from '../cases/SidePanel'
+import { Address } from '../address/Address'
 import { OnayLogo } from '../OnayLogo'
 import { Backdrop } from './Backdrop'
 import { ChainDataLine } from './ChainData'
-import { CaseContext, ChecksContext, useCase, useChecks } from './context'
+import { CaseProvider } from './CaseProvider'
+import { ChecksContext, useCase, useChecks } from './context'
 import { ChainDataPanel } from './panels'
 import { Check, MacWindow, MockSidebar, Pick, ThreatBubble, WIDTHS } from './parts'
 import { AskSection, CompareSection, ContractSection, SimulationSection, TransactionSection } from './sections'
@@ -79,7 +81,7 @@ export function Review() {
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-gray-500">{signature ? 'Your Account:' : 'From Your Account:'}</span>
             {c.from.name && <span className="font-medium text-gray-900">{c.from.name}</span>}
-            <span className="font-mono text-xs text-gray-600">{c.from.address}</span>
+            <Address address={c.from.address} look="value" full plain />
           </span>
         </div>
       </header>
@@ -238,7 +240,7 @@ export function ReviewPage() {
           </span>
         </div>
       </MockSidebar>
-      <CaseContext.Provider value={c}>
+      <CaseProvider value={c}>
         <ChecksContext.Provider value={{ chain: !chainRuns, source: !sourceRuns }}>
           <Backdrop c={c}>
             {/* a new case starts with a closed panel and a page at its top */}
@@ -259,7 +261,7 @@ export function ReviewPage() {
             </PanelProvider>
           </Backdrop>
         </ChecksContext.Provider>
-      </CaseContext.Provider>
+      </CaseProvider>
     </div>
   )
 }

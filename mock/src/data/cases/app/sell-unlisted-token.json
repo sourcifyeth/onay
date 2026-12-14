@@ -11,8 +11,8 @@
       "eth_getCode 0xa19d836dbf08dfb521203f163420c1412d00bb98 · 11293 bytes · read by the simulation",
       "eth_getCode 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 · 3124 bytes · read by the simulation",
       "creation transaction 0x4f0e…eb1e · block 26,485,989 · block hash and receipts root verified",
-      "creation transaction 0xb953…2fa3 · block 4,719,568 · block hash and receipts root verified",
       "creation transaction 0x4f0e…eb1e · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0xb953…2fa3 · block 4,719,568 · block hash and receipts root verified",
       "4/4 contracts verified"
     ],
     "simulation": [
@@ -194,12 +194,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -235,6 +239,38 @@
       "by": []
     }
   ],
+  "known": {
+    "0x7a250d5630b4cf539739df2c5dacb4c659f2488d": {
+      "trusted": [
+        {
+          "list": "Uniswap deployments",
+          "label": "UniswapV2Router02",
+          "text": "names it “UniswapV2Router02”"
+        }
+      ],
+      "blocked": []
+    },
+    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

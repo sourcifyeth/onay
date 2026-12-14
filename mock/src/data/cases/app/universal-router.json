@@ -208,6 +208,18 @@
       "by": []
     }
   ],
+  "known": {
+    "0x000000000004444c5dc75cb358380d2e3de08a90": {
+      "trusted": [
+        {
+          "list": "Uniswap deployments",
+          "label": "PoolManager",
+          "text": "names it “PoolManager”"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

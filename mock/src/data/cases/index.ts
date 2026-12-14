@@ -6,7 +6,7 @@
 import type { RealCase, Site, Target } from './types'
 
 /** a case as the generator writes it */
-type Generated = Omit<RealCase, 'site' | 'others' | 'rpc' | 'eventWarnings'> & {
+type Generated = Omit<RealCase, 'site' | 'others' | 'rpc' | 'eventWarnings' | 'known'> & {
   site: Omit<Site, 'blockLists'> & { blockList?: string }
   others: { name: string; address: string; verified: boolean }[]
 }
@@ -27,6 +27,7 @@ interface FromApp {
   blockLists?: string[]
   contract?: Partial<Target>
   others?: RealCase['others']
+  known?: RealCase['known']
   details: Partial<RealCase['details']>
 }
 
@@ -68,6 +69,7 @@ function merge(base: Generated, app: FromApp | undefined): RealCase {
         state: verified ? 'verified' : 'unverified',
         by: [],
       })),
+    known: app?.known ?? {},
     details: { ...base.details, ...app?.details },
   }
 }

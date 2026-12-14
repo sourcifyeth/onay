@@ -135,12 +135,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -164,6 +168,38 @@
       "by": []
     }
   ],
+  "known": {
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    },
+    "0xe50a2dbc466d01a34c3e8b7e8e45fce4f7da39e6": {
+      "trusted": [],
+      "blocked": [
+        {
+          "list": "ScamSniffer",
+          "label": "",
+          "text": "reports it: scam address"
+        }
+      ]
+    }
+  },
   "details": {
     "code": [
       {

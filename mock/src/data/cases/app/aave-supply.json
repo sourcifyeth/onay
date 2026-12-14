@@ -17,16 +17,16 @@
       "eth_getCode 0x2260fac5e5542a773aa44fbcfedf7c193bc2c599 · 4582 bytes · read by the simulation",
       "eth_getCode 0x8164cc65827dcfe994ab23944cbc90e0aa80bfcb · 2400 bytes · read by the simulation",
       "eth_getCode 0xe7b67f44ea304dd7f6d215b13686637ff64cd2b2 · 18645 bytes · read by the simulation",
-      "creation transaction 0xdaaa…2b81 · block 6,766,284 · block hash and receipts root verified",
+      "creation transaction 0xc802…15f8 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0xbff7…93dc · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0x5544…4113 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0xeb7f…63bf · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0x5544…4113 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0x353e…2a06 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0xefcf…47eb · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "creation transaction 0x5544…4113 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "creation transaction 0x5544…4113 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0xdaaa…2b81 · block 6,766,284 · block hash and receipts root verified",
       "creation transaction 0x9676…0273 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "creation transaction 0xa621…9946 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "creation transaction 0x353e…2a06 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "creation transaction 0xeb7f…63bf · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "creation transaction 0xbff7…93dc · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
-      "creation transaction 0xc802…15f8 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
       "11/11 contracts verified"
     ],
     "simulation": [
@@ -285,6 +285,43 @@
       "by": []
     }
   ],
+  "known": {
+    "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    },
+    "0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

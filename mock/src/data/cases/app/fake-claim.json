@@ -157,6 +157,28 @@
     }
   },
   "others": [],
+  "known": {
+    "0x101ce0cedd142f199c9ef61739ae59b6611a0fc0": {
+      "trusted": [],
+      "blocked": [
+        {
+          "list": "ScamSniffer",
+          "label": "",
+          "text": "reports it: scam address"
+        }
+      ]
+    },
+    "0x97b08c191a98be172314234938300afa9a035399": {
+      "trusted": [],
+      "blocked": [
+        {
+          "list": "ScamSniffer",
+          "label": "",
+          "text": "reports it: scam address"
+        }
+      ]
+    }
+  },
   "details": {
     "code": [
       {

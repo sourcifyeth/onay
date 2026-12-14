@@ -223,7 +223,7 @@ for (const c of cases) {
   writeFileSync(resolve(OUT, `${c.id}.app.txt`), appText)
   if (adopt && settled) {
     try {
-      const overlay = await adoptFrom(page, request)
+      const overlay = await adoptFrom(page, request, c)
       mkdirSync(OVERLAYS, { recursive: true })
       writeFileSync(resolve(OVERLAYS, `${c.id}.json`), JSON.stringify(overlay, null, 2) + '\n')
     } catch (error) {

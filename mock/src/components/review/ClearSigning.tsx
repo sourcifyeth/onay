@@ -4,6 +4,7 @@
 // for example the fields of a call inside the call: the name of the group shows above its fields.
 import type { ReactNode } from 'react'
 import type { ClearModel } from '../../data/cases/types'
+import { Address } from '../address/Address'
 import { WarningIcon } from '../Icons'
 
 type Model = ClearModel & { warnings?: string[] }
@@ -45,7 +46,11 @@ export function ClearSigning({ model, appWarnings = false }: { model: Model; app
             <div key={j} className="grid grid-cols-[160px_minmax(0,1fr)] items-baseline gap-x-4 py-1.5">
               <span className="text-sm text-gray-500">{field.label}</span>
               <span className="min-w-0 text-sm break-words text-gray-900">
-                {field.value}
+                {/^0x[0-9a-fA-F]{40}$/.test(field.value) ? (
+                  <Address address={field.value} look="value" full />
+                ) : (
+                  field.value
+                )}
                 {appWarnings && field.warning && (
                   <span className="block pt-0.5 text-xs text-amber-700">{field.warning}</span>
                 )}

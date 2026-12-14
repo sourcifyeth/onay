@@ -3,13 +3,14 @@
 // that it knows (a permit, an order), it says what the signature gives to the one who holds it.
 import { useState, type ReactNode } from 'react'
 import type { RealCase, SignatureRequest } from '../../data/cases/types'
+import { Address } from '../address/Address'
 import { WarningIcon } from '../Icons'
 import { Hint } from '../cases/Hint'
 import { InfoIcon } from '../cases/marks'
 import { PaneLink, usePanel } from '../cases/SidePanel'
 import { ClearSigning } from './ClearSigning'
 import { useCase } from './context'
-import { ArgList, ChatIcon, CopyButton, DataIcon, Fact, LLM_PROMPT_SIGNATURE, Section, short } from './parts'
+import { ArgList, ChatIcon, CopyButton, DataIcon, Fact, LLM_PROMPT_SIGNATURE, Section } from './parts'
 import { AllowanceList, ChangeColumn, Note } from './sections'
 
 /** the signature of the open case. These sections show only for a case that has one. */
@@ -53,8 +54,7 @@ export function SignatureSimulation() {
           <p className="pt-3 text-xs leading-relaxed text-gray-500">
             {s.order.fees.map((fee, i) => (
               <span key={i} className="block">
-                The other side also pays {fee.amount} {fee.symbol} to{' '}
-                <span className="font-mono">{short(fee.recipient)}</span>.
+                The other side also pays {fee.amount} {fee.symbol} to <Address address={fee.recipient} />.
               </span>
             ))}
             <span className="block">
@@ -69,8 +69,7 @@ export function SignatureSimulation() {
         <>
           <p className="pt-5 pb-2 text-xs font-medium text-gray-500">What the signature allows · {s.recognised}</p>
           <p className="pb-3 text-sm text-gray-700">
-            The Safe <span className="font-mono text-xs text-gray-500">{short(c.contract?.address ?? '')}</span> can run
-            the transaction below when{' '}
+            The Safe <Address address={c.contract?.address ?? ''} /> can run the transaction below when{' '}
             <span className="font-medium text-gray-900">
               {safeTx.threshold} of its {safeTx.owners} owners
             </span>{' '}
@@ -95,7 +94,9 @@ export function SignatureSimulation() {
           <dl className="border-y border-gray-200">
             <Fact label="The Safe calls" narrow>
               {safeTx.toName ?? (safeTx.toIsContract ? 'Unknown contract' : 'An account')}
-              <span className="block pt-0.5 font-mono text-[13px] break-all">{safeTx.to}</span>
+              <span className="block pt-0.5">
+                <Address address={safeTx.to} look="value" full named />
+              </span>
             </Fact>
             <Fact label="Function" narrow>
               {safeTx.call ? (

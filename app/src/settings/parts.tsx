@@ -354,11 +354,14 @@ export function Lines({
   value,
   placeholder,
   onChange,
+  max,
 }: {
   label: string
   value: string
   placeholder: string
   onChange: (value: string) => void
+  // Set for a short text in plain words: the most characters of it.
+  max?: number
 }) {
   return (
     <label className="block">
@@ -366,10 +369,11 @@ export function Lines({
       <textarea
         value={value}
         placeholder={placeholder}
-        rows={5}
-        spellCheck={false}
+        rows={max === undefined ? 5 : 2}
+        maxLength={max}
+        spellCheck={max !== undefined}
         onChange={(event) => onChange(event.target.value)}
-        className={`mt-1 resize-y bg-white font-mono text-xs leading-5 ${INPUT}`}
+        className={`mt-1 resize-y bg-white ${max === undefined ? 'font-mono text-xs leading-5' : 'leading-snug'} ${INPUT}`}
       />
     </label>
   )

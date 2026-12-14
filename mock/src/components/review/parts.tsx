@@ -2,6 +2,7 @@
 // window frame, the sidebar frame and the small controls of the mock.
 import { useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { ArgNode } from '../../data/cases/types'
+import { Address } from '../address/Address'
 import { WarningIcon } from '../Icons'
 import { CheckMark } from '../cases/marks'
 import { PaneLink, PanelHost } from '../cases/SidePanel'
@@ -461,7 +462,13 @@ function Arg({ arg }: { arg: ArgNode }) {
           </span>
         </dt>
         <dd className="min-w-0 font-mono text-xs leading-relaxed break-all text-gray-700">
-          {box ? <BytesBox name={arg.name} value={arg.value} /> : arg.value}
+          {box ? (
+            <BytesBox name={arg.name} value={arg.value} />
+          ) : arg.type === 'address' ? (
+            <Address address={arg.value} look="value" full />
+          ) : (
+            arg.value
+          )}
         </dd>
       </div>
     )

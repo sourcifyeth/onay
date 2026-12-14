@@ -3,7 +3,7 @@
 // proxy, the lists that know it, and the answers of the security
 // providers. The details open in the panel.
 
-import { BOOK_NAME, bookText } from '../context/book.ts'
+import { Address } from '../address/Address.tsx'
 import type { ReactNode } from 'react'
 import type { Contract } from '../gates/contracts.ts'
 import { UNKNOWN } from '../gates/simulation.ts'
@@ -26,7 +26,7 @@ import { PaneLink } from './Panel.tsx'
 import { usePanel } from './panelContext.ts'
 import { Alert, AlertMark, CheckMark, Fact, Hint, Negative, OutLink, Positive, Section, Spinner } from './parts.tsx'
 import { accountOf } from './request.ts'
-import { checksum, short } from './words.ts'
+import { checksum } from './words.ts'
 import { coinOf } from '../rpc/catalog.ts'
 
 const OFAC = 'OFAC sanctions'
@@ -299,7 +299,7 @@ function ContractPanel({ address }: { address: Hex }) {
       <Fact label="Deployer">
         {deployer ? (
           <>
-            <span className="font-mono text-[13px] break-all">{deployer.address}</span>
+            <Address address={deployer.address} look="value" full />
             <dl className="mt-2 border-l-2 border-gray-200 pl-4">
               <Fact narrow label="Kind">
                 {deployer.kind ?? <Unknown running={running} />}
@@ -396,7 +396,7 @@ function InteractionLine({
 }) {
   const who = (
     <>
-      You (<span className="font-mono text-xs">{short(you)}</span>)
+      You (<Address address={you} plain />)
     </>
   )
   if (interactions.state === 'running') {
@@ -455,7 +455,6 @@ function Receiver({ contract, delegated }: { contract: Contract; delegated: bool
   const account = context?.accounts[contract.address]
   const hits = account?.lists.state === 'known' ? account.lists.value.hits : []
   const blocked = blockListsOf(hits)
-  const saved = hits.find((hit) => hit.list === BOOK_NAME)
   return (
     <Section title="Receiver">
       {blocked.length > 0 && (
@@ -464,8 +463,9 @@ function Receiver({ contract, delegated }: { contract: Contract; delegated: bool
         </Alert>
       )}
       <p className="text-lg font-semibold text-gray-900">An account</p>
-      <p className="pt-2 font-mono text-base break-all text-gray-900">{checksum(contract.address)}</p>
-      {saved && <p className="pt-2 text-sm font-medium text-green-700">This address is {bookText(saved.label)}.</p>}
+      <p className="pt-2 leading-relaxed">
+        <Address address={contract.address} look="big" full />
+      </p>
       <p className="pt-2 text-sm text-gray-600">
         {delegated
           ? 'This address is an account that runs the code of a contract (EIP-7702).'
@@ -522,8 +522,8 @@ function ContractCard({ contract, signature }: { contract: Contract; signature: 
             {unverified.length === 1 ? 'contract that has' : 'contracts that have'} no verified source code.
           </b>
           {unverified.map((other) => (
-            <span key={other.address} className="block pt-0.5 font-mono text-xs break-all text-gray-600">
-              {other.address}
+            <span key={other.address} className="block pt-0.5">
+              <Address address={other.address} look="value" full />
             </span>
           ))}
           <span className="block pt-1 text-xs text-gray-600">Onay cannot read what this code does.</span>
@@ -550,7 +550,9 @@ function ContractCard({ contract, signature }: { contract: Contract; signature: 
         )}
         <SourceMark target={target} />
       </div>
-      <p className="pt-2 font-mono text-base break-all text-gray-900">{target.address}</p>
+      <p className="pt-2 leading-relaxed">
+        <Address address={target.address} look="big" full named />
+      </p>
       {signature && (
         <p className="pt-2 text-sm text-gray-600">
           The message names this contract as its verifying contract: the contract that checks the signature.
@@ -571,7 +573,7 @@ function ContractCard({ contract, signature }: { contract: Contract; signature: 
             {shown.map((item) => (
               <li key={item.address} className="flex flex-wrap items-baseline gap-x-2 py-0.5">
                 <span className="font-medium text-gray-900">{item.name ?? 'Unknown contract'}</span>
-                <span className="font-mono text-[13px] break-all text-gray-600">{item.address}</span>
+                <Address address={item.address} look="value" full named />
               </li>
             ))}
           </ul>
@@ -656,7 +658,9 @@ export function ContractSection({ signature = false }: { signature?: boolean }) 
     if (reading) {
       return (
         <Section key={contract.address} title="Contract">
-          <p className="pb-2 font-mono text-base break-all text-gray-900">{checksum(contract.address)}</p>
+          <p className="pb-2 leading-relaxed">
+            <Address address={contract.address} look="big" full named />
+          </p>
           <p className="flex items-center gap-2 text-sm text-gray-500">
             <Spinner />
             Reading the code of this address from the chain
@@ -667,7 +671,9 @@ export function ContractSection({ signature = false }: { signature?: boolean }) 
     if (helios.status === 'failed') {
       return (
         <Section key={contract.address} title="Contract">
-          <p className="pb-3 font-mono text-base break-all text-gray-900">{checksum(contract.address)}</p>
+          <p className="pb-3 leading-relaxed">
+            <Address address={contract.address} look="big" full named />
+          </p>
           <Alert tone="red">
             <b className="font-semibold">Onay could not read this address from the chain: {helios.reason}</b>
           </Alert>

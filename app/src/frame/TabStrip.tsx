@@ -9,7 +9,7 @@ import { WarningIcon } from '../Icons.tsx'
 import type { SigningRequest } from '../messages.ts'
 import { OnayLogo, ThreatBubble } from '../review/OnayLogo.tsx'
 import { Spinner } from '../review/parts.tsx'
-import { short } from '../review/words.ts'
+import { Address } from '../address/Address.tsx'
 import { activeKey, type Active } from './tabs.ts'
 import { useRequestInfo, type RequestInfo } from './useRequest.ts'
 
@@ -163,7 +163,9 @@ function RequestTab({
       <span className="flex min-w-0 flex-col items-start">
         <span className="max-w-full truncate leading-4">{info.tab}</span>
         {info.account && (
-          <span className="font-mono text-[10px] leading-3 font-normal opacity-70">From: {short(info.account)}</span>
+          <span className="max-w-full truncate font-mono text-[10px] leading-3 font-normal opacity-70">
+            From: <Address address={info.account} look="tiny" plain scope={{ chainId: null, you: info.account }} />
+          </span>
         )}
       </span>
       {info.running && <Spinner />}

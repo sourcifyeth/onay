@@ -39,7 +39,7 @@
   "eventWarnings": [
     {
       "title": "An event says that you send 696 USDC, but your balance does not change",
-      "contract": "0x44d2…5a57",
+      "contract": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
       "unverified": true
     }
   ],
@@ -71,12 +71,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -93,6 +97,7 @@
     }
   },
   "others": [],
+  "known": {},
   "details": {
     "code": [
       {

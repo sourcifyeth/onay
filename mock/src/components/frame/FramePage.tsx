@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CASES, GROUPS, caseOf } from '../../data/cases'
 import { PanelProvider, useClosePanel } from '../cases/SidePanel'
 import { Backdrop } from '../review/Backdrop'
-import { CaseContext, ChecksContext } from '../review/context'
+import { CaseProvider } from '../review/CaseProvider'
+import { ChecksContext } from '../review/context'
 import { Check, MacWindow, MockSidebar, Pick, WIDTHS } from '../review/parts'
 import { Review } from '../review/ReviewPage'
 import { HomeTab } from './HomeTab'
@@ -185,7 +186,7 @@ export function FramePage() {
             />
           )}
           {openTab && openCase && (
-            <CaseContext.Provider value={openCase}>
+            <CaseProvider value={openCase}>
               <ChecksContext.Provider value={openTab.checks}>
                 {openTab.outcome && (
                   <p className="mx-auto mb-6 w-full max-w-4xl rounded-2xl bg-white px-6 py-3 text-sm text-gray-700 ring-1 ring-gray-200">
@@ -198,7 +199,7 @@ export function FramePage() {
                 {/* each request has its own page state */}
                 <Review key={openTab.id} />
               </ChecksContext.Provider>
-            </CaseContext.Provider>
+            </CaseProvider>
           )}
         </main>
       </MacWindow>

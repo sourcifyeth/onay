@@ -3,6 +3,8 @@
 // `tools/compare/run.mjs --adopt` writes the values that only a run of the app gives into `app/`,
 // and `index.ts` lays them over the case.
 
+import type { CaseKnown } from '../../components/address/book'
+
 /**
  * One value of a call. A struct and a list hold their parts. `count` is the count of the parts of
  * the value: `parts` holds fewer after the cap of the page.
@@ -152,7 +154,7 @@ export interface AccountEffects {
 /** an event that names the account, while the balance of the account does not change */
 export interface EventWarning {
   title: string
-  /** the short address of the contract that emitted the event */
+  /** the address of the contract that emitted the event */
   contract: string
   unverified: boolean
 }
@@ -192,6 +194,8 @@ export interface RealCase {
   attested: boolean
   /** the trusted lists and the block lists that hold the contract of the request */
   trustedLists: string[]
+  /** what the lists of the app say about each address of the case, in lower case */
+  known: CaseKnown
   /** the token lists of the user: each token of the case was looked up in these */
   tokenLists: string[]
   blockLists: string[]

@@ -10,7 +10,8 @@
 
 import { useState } from 'react'
 import { WarningIcon } from '../Icons.tsx'
-import { Alert, Bang, Seal, Spinner, Tick } from './parts.tsx'
+import { Bang, Seal, Tick } from '../Icons.tsx'
+import { Alert, Spinner } from './parts.tsx'
 import type { SiteCheck } from './site.ts'
 import { knownSiteStore } from './siteStore.ts'
 import { dayText } from './words.ts'

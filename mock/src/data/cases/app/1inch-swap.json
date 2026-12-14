@@ -12,8 +12,8 @@
       "eth_getCode 0x58d97b57bb95320f9a05dc918aef65434969c2b2 · 141 bytes · read by the simulation",
       "eth_getCode 0x4364fd2371b6318159366abfa51f190df5c24852 · 14215 bytes · read by the simulation",
       "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
-      "creation transaction 0x06f7…44bd · block 21,157,385 · block hash and receipts root verified",
       "creation transaction 0x1a8d…96e9 · block 21,157,386 · block hash and receipts root verified",
+      "creation transaction 0x06f7…44bd · block 21,157,385 · block hash and receipts root verified",
       "4/5 contracts verified · 1 not verified on Sourcify"
     ],
     "simulation": [
@@ -206,12 +206,16 @@
       {
         "name": "Blockscout",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       },
       {
         "name": "GoPlus",
         "answer": "no flags",
-        "state": "good"
+        "state": "good",
+        "reasons": [],
+        "sources": []
       }
     ],
     "deployerBlocks": [],
@@ -253,6 +257,48 @@
       "by": []
     }
   ],
+  "known": {
+    "0x58d97b57bb95320f9a05dc918aef65434969c2b2": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    },
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

@@ -1,6 +1,7 @@
 // The parts that the sections of the review share: the card of a section,
 // the rows of a list, the small marks, a hint, and a copy button.
 
+import { Address } from '../address/Address.tsx'
 import { useState, type ReactNode } from 'react'
 import { ExternalLink } from '../ExternalLink.tsx'
 import { WarningIcon } from '../Icons.tsx'
@@ -148,48 +149,6 @@ export function Negative({ children }: { children: ReactNode }) {
     </span>
   )
 }
-
-// The seal of a site or of a token. `className` gives its color.
-export function Seal({
-  className,
-  size = 'h-4 w-4',
-  children,
-}: {
-  className: string
-  size?: string
-  children: ReactNode
-}) {
-  return (
-    <svg viewBox="0 0 24 24" className={`shrink-0 ${size} ${className}`} aria-hidden>
-      <path
-        fill="currentColor"
-        stroke="#fff"
-        strokeWidth="2.2"
-        paintOrder="stroke"
-        d="M12 1.5l2.6 2.1 3.3-.3 1 3.2 2.9 1.7-1.3 3 1.3 3.1-2.9 1.7-1 3.2-3.3-.3L12 22.5l-2.6-2.1-3.3.3-1-3.2-2.9-1.7 1.3-3.1-1.3-3 2.9-1.7 1-3.2 3.3.3z"
-      />
-      {children}
-    </svg>
-  )
-}
-
-export const Tick = () => (
-  <path
-    d="M7.8 12.3l2.8 2.8 5.6-5.9"
-    fill="none"
-    stroke="#fff"
-    strokeWidth="2.4"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  />
-)
-
-export const Bang = () => (
-  <>
-    <path d="M12 7v6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-    <circle cx="12" cy="16.8" r="1.5" fill="#fff" />
-  </>
-)
 
 // A text with a longer explanation that opens below it on hover or on focus.
 export function Hint({
@@ -429,7 +388,13 @@ function Arg({ arg }: { arg: ArgNode }) {
           </span>
         </dt>
         <dd className="min-w-0 font-mono text-xs leading-relaxed break-all text-gray-700">
-          {box ? <BytesBox name={arg.name} value={arg.value} /> : arg.value}
+          {box ? (
+            <BytesBox name={arg.name} value={arg.value} />
+          ) : arg.type === 'address' ? (
+            <Address address={arg.value} look="value" full />
+          ) : (
+            arg.value
+          )}
         </dd>
       </div>
     )

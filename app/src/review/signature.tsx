@@ -4,6 +4,7 @@
 // permit, an order, a transaction of a Safe), it says what the signature
 // gives to the one who holds it.
 
+import { Address } from '../address/Address.tsx'
 import { hexlify } from 'ethers'
 import { useMemo, useState, type ReactNode } from 'react'
 import { inputOf } from '../clear-signing/render.ts'
@@ -36,7 +37,7 @@ import {
 import { AllowanceList, ChangeColumn } from './SimulationSection.tsx'
 import { ClearFields, Provenance } from './TransactionSection.tsx'
 import { clearViewOf } from './transaction.ts'
-import { checksum, coinText, count, short } from './words.ts'
+import { coinText, count } from './words.ts'
 import { coinOf } from '../rpc/catalog.ts'
 
 type TypedFields = Extract<Fields, { kind: 'typedData' }>
@@ -137,7 +138,7 @@ function Order({ order, account }: { order: Known<'order'>; account: Hex }) {
         {view.fees.map((fee, index) => (
           <span key={index} className="block">
             The other side also pays {[fee.amount, fee.symbol].filter(Boolean).join(' ')} to{' '}
-            <span className="font-mono">{short(fee.recipient)}</span>.
+            <Address address={fee.recipient} />.
           </span>
         ))}
         {view.moving && (
@@ -172,8 +173,7 @@ function SafeTransaction({ safeTx }: { safeTx: Known<'safeTx'> }) {
   return (
     <>
       <p className="pb-3 text-sm text-gray-700">
-        The Safe <span className="font-mono text-xs text-gray-500">{short(checksum(safeTx.safe))}</span> can run the
-        transaction below when{' '}
+        The Safe <Address address={safeTx.safe} /> can run the transaction below when{' '}
         {safe?.state === 'known' ? (
           <span className="font-medium text-gray-900">
             {safe.value.threshold} of its {safe.value.owners} owners
@@ -210,12 +210,7 @@ function SafeTransaction({ safeTx }: { safeTx: Known<'safeTx'> }) {
         <Alert tone="amber" className="mb-3">
           <b className="font-semibold">
             The Safe also pays a refund for gas to{' '}
-            {refund.receiver ? (
-              <span className="font-mono">{short(refund.receiver)}</span>
-            ) : (
-              'the account that sends the transaction'
-            )}
-            .
+            {refund.receiver ? <Address address={refund.receiver} /> : 'the account that sends the transaction'}.
           </b>{' '}
           It pays {upTo}
           {refund.forEachGas} {refund.symbol} for each unit of gas that the transaction uses, and {upTo}
@@ -223,7 +218,7 @@ function SafeTransaction({ safeTx }: { safeTx: Known<'safeTx'> }) {
           {refund.token && (
             <>
               {' '}
-              The token is <span className="font-mono">{short(refund.token)}</span>
+              The token is <Address address={refund.token} />
               {tokens?.state === 'known' ? '.' : ', and the amounts are in its smallest unit.'}
             </>
           )}
@@ -254,7 +249,9 @@ function SafeTransaction({ safeTx }: { safeTx: Known<'safeTx'> }) {
           ) : (
             'An address'
           )}
-          <span className="block pt-0.5 font-mono text-[13px] break-all">{checksum(safeTx.to)}</span>
+          <span className="block pt-0.5">
+            <Address address={safeTx.to} look="value" full named />
+          </span>
         </Fact>
         <Fact label="Function" narrow>
           {call?.state === 'running' || (waiting && dataBytes > 0) ? (

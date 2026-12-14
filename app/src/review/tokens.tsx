@@ -2,7 +2,8 @@
 // The seal says if a token list of the user holds the token.
 
 import { useState, type ReactNode } from 'react'
-import { CopyAddress, Bang, Seal, Tick } from './parts.tsx'
+import { Bang, Seal, Tick } from '../Icons.tsx'
+import { CopyAddress } from './parts.tsx'
 import { tokenState, type TokenView } from './simulation.ts'
 
 // Blue with a tick if a token list holds the token, amber with a mark if

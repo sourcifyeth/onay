@@ -8,8 +8,8 @@
       "eth_getCode 0xa7466ab98bcc9a6dac2de6972a6a09551916e79a · 171 bytes · merkle proof verified",
       "eth_getCode 0x41675c099f32341bf84bfc5382af534df5c7461a · 23579 bytes · read by the simulation",
       "eth_getCode 0xdac17f958d2ee523a2206206994597c13d831ec7 · 11075 bytes · read by the simulation",
-      "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
       "creation transaction 0x8a72…86cf · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
       "2/3 contracts verified"
     ],
     "simulation": [
@@ -241,6 +241,48 @@
       "by": []
     }
   ],
+  "known": {
+    "0x41675c099f32341bf84bfc5382af534df5c7461a": {
+      "trusted": [
+        {
+          "list": "Safe deployments",
+          "label": "Safe v1.4.1",
+          "text": "names it “Safe v1.4.1”"
+        }
+      ],
+      "blocked": []
+    },
+    "0x4e1dcf7ad4e460cfd30791ccc4f9c8a4f820ec67": {
+      "trusted": [
+        {
+          "list": "Safe deployments",
+          "label": "SafeProxyFactory v1.4.1",
+          "text": "names it “SafeProxyFactory v1.4.1”"
+        }
+      ],
+      "blocked": []
+    },
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "",
+          "text": "has it as a token"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "",
+          "text": "has it as a token"
+        }
+      ],
+      "blocked": []
+    }
+  },
   "details": {
     "code": [
       {

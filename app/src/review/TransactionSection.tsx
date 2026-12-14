@@ -3,14 +3,15 @@
 // the second as the verified ABI (Application Binary Interface) decodes
 // it, the third as the wallet gets it.
 
+import { Address } from '../address/Address.tsx'
 import { useState, type ReactNode } from 'react'
 import { reasonOf, type Call } from '../clear-signing/render.ts'
 import type { ClearSigning } from '../clear-signing/store.ts'
 import { fieldsOf } from '../compare/fields.ts'
+import { isAddress } from '../gates/request.ts'
 import { useReview } from './context.ts'
 import { Alert, ArgList, Hint, InfoIcon, Loading, Note, Section, Spinner, TabBar } from './parts.tsx'
 import { abiOfCall, abiState, argsOf, clearViewOfCall, rawText, runsOf, type ClearView } from './transaction.ts'
-import { checksum } from './words.ts'
 
 type Tab = 'clear' | 'abi' | 'raw'
 const TABS: { id: Tab; name: string }[] = [
@@ -38,7 +39,7 @@ export function ClearFields({ view }: { view: ClearView }) {
             <div key={at} className="grid grid-cols-[160px_minmax(0,1fr)] items-baseline gap-x-4 py-1.5">
               <span className="text-sm text-gray-500">{field.label}</span>
               <span className="min-w-0 text-sm break-words text-gray-900">
-                {field.value}
+                {isAddress(field.value) ? <Address address={field.value} look="value" full /> : field.value}
                 {field.warning && <span className="block pt-0.5 text-xs text-amber-700">{field.warning}</span>}
               </span>
             </div>
@@ -113,8 +114,6 @@ function failureText(call: Call, state: ClearSigning): string | null {
   return null
 }
 
-const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`
-
 // The transaction that a smart account runs inside the call, such as a
 // Safe. The description is not for the call that the user signs, so a
 // warning comes first.
@@ -139,8 +138,8 @@ function InnerCall({ call }: { call: Call }) {
             ? 'The description below is not for a transaction of your account.'
             : 'The account that you call runs a transaction of its own.'}
         </b>{' '}
-        Your call tells the account <span className="font-mono text-xs">{short(checksum(call.to))}</span> to run a
-        transaction to <span className="font-mono text-xs">{short(checksum(inner.call.to))}</span>.{' '}
+        Your call tells the account <Address address={call.to} /> to run a transaction to{' '}
+        <Address address={inner.call.to} />.{' '}
         {view
           ? 'That account is its sender, and the assets that move are the assets of that account.'
           : 'No descriptor describes that transaction either.'}
@@ -250,8 +249,8 @@ function AbiTab({ call }: { call: Call }) {
         {by && by.address !== call.to && (
           <>
             {' '}
-            · from the ABI of {by.name ?? 'the contract'}{' '}
-            <span className="font-mono">{short(checksum(by.address))}</span>, the code that runs as this contract
+            · from the ABI of {by.name ?? 'the contract'} <Address address={by.address} named={Boolean(by.name)} />, the
+            code that runs as this contract
           </>
         )}
       </p>
@@ -323,7 +322,7 @@ export function TransactionSection() {
           {calls.map((call, index) => (
             <div key={index} className="mt-4 rounded-xl px-4 pb-4 ring-1 ring-gray-200">
               <p className="pt-3 font-mono text-xs text-gray-400">
-                call {index + 1} · {call.to ? checksum(call.to) : 'a new contract'}
+                call {index + 1} · {call.to ? <Address address={call.to} full /> : 'a new contract'}
               </p>
               <CallView tab={tab} call={call} state={clearSigning} />
             </div>

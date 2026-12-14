@@ -4,13 +4,17 @@
 // verdict. The window frame draws the tab row above it.
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { Address } from '../address/Address.tsx'
+import { usePoisoned } from '../address/hooks.ts'
+import { receiversOf, type Receiver } from '../address/receivers.ts'
+import { AddressScopeContext } from '../address/scope.ts'
 import { chainName } from '../chains.ts'
 import { clearSigningFor, type ClearSigning } from '../clear-signing/store.ts'
 import { contextFor, type Context } from '../context/store.ts'
 import { alarmStore } from '../frame/alarms.ts'
 import { compareStore } from '../gates/helios.ts'
 import { requestKey, verificationFor } from '../gates/verification.ts'
-import type { SigningRequest } from '../messages.ts'
+import type { Hex, SigningRequest } from '../messages.ts'
 import { reviewKey } from '../rpc/compare.ts'
 import { AskSection } from './AskSection.tsx'
 import { ChainAlarm, ChainDataLine } from './ChainData.tsx'
@@ -21,15 +25,16 @@ import { ContractSection } from './ContractSection.tsx'
 import { ReviewContext, type Review } from './context.ts'
 import { useAddressFacts } from './hooks.ts'
 import { PanelHost, PanelProvider } from './Panel.tsx'
+import { PoisonAlerts } from './PoisonAlerts.tsx'
 import { Alert, ChainIcon } from './parts.tsx'
 import { accountOf, kindOf, siteOf, whatOf } from './request.ts'
 import { empoweredOf, recognisedOf } from './signature.ts'
 import { MessageSection, SignatureCompare, SignatureSimulation } from './signature.tsx'
 import { SimulationSection } from './SimulationSection.tsx'
 import { SiteLine, SiteMark } from './SiteMark.tsx'
+import type { SiteCheck } from './site.ts'
 import { useSite } from './siteStore.ts'
 import { TransactionSection } from './TransactionSection.tsx'
-import { checksum } from './words.ts'
 
 // A store that never changes, for a check that did not start.
 const NOTHING = { subscribe: () => () => {}, getSnapshot: () => null }
@@ -37,9 +42,8 @@ const NOTHING = { subscribe: () => () => {}, getSnapshot: () => null }
 // True if a block list reports the site, a contract of the request, the
 // spender of an allowance, or an address that a signature gives power
 // to: the eye of the logo in the tab row then shows alarm.
-function useAlarm(review: Review, scamSite: boolean): boolean {
-  const { request, verification, context } = review
-  const signed = useMemo(() => empoweredOf(recognisedOf(request)), [request])
+function useAlarm(review: Review, signed: Hex[], scamSite: boolean): boolean {
+  const { verification, context } = review
   const simulation = verification.simulation.status === 'passed' ? verification.simulation.value : null
   const effects = [simulation?.effects, simulation?.account?.effects].flatMap((state) =>
     state?.status === 'passed' ? [state.value] : [],
@@ -84,7 +88,42 @@ export function ReviewPage({ request }: { request: SigningRequest }) {
 
   const host = siteOf(request)
   const site = useSite(host)
-  const alarmed = useAlarm(review, site?.state === 'scam')
+  const signed = useMemo(() => empoweredOf(recognisedOf(request)), [request])
+  const account = accountOf(request)
+  const { chainId } = verification
+  const scope = useMemo(() => ({ chainId, you: account }), [chainId, account])
+  const run = verification.simulation.status === 'passed' ? verification.simulation.value : null
+  const receivers = useMemo(() => receiversOf(run, signed), [run, signed])
+  return (
+    <AddressScopeContext.Provider value={scope}>
+      <Page {...{ request, review, receivers, signed, site, host, busy, split }} />
+    </AddressScopeContext.Provider>
+  )
+}
+
+// The page, inside the scope of its addresses.
+function Page({
+  request,
+  review,
+  receivers,
+  signed,
+  site,
+  host,
+  busy,
+  split,
+}: {
+  request: SigningRequest
+  review: Review
+  receivers: Receiver[]
+  signed: Hex[]
+  site: SiteCheck | null
+  host: string | null
+  busy: boolean
+  split: boolean
+}) {
+  const { verification } = review
+  const poison = usePoisoned(receivers)
+  const alarmed = useAlarm(review, signed, site?.state === 'scam') || poison.length > 0
   // The tab of the request shows the alarm, also while another page is open.
   const key = requestKey(request)
   useEffect(() => alarmStore.report(key, alarmed), [key, alarmed])
@@ -153,11 +192,12 @@ export function ReviewPage({ request }: { request: SigningRequest }) {
               {account && (
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-gray-500">{message ? 'Your Account:' : 'From Your Account:'}</span>
-                  <span className="font-mono text-xs text-gray-600">{checksum(account)}</span>
+                  <Address address={account} look="value" full plain />
                 </span>
               )}
             </div>
           </header>
+          <PoisonAlerts found={poison} />
           <div className="flex flex-col gap-5">
             {message ? (
               <>
