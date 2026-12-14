@@ -15,6 +15,8 @@
 // plain script, not a module: no imports, no exports.
 ;(() => {
   type SiteMessage = import('./messages.ts').SiteMessage
+  type SessionQuery = import('./messages.ts').SessionQuery
+  type SessionAnswer = import('./messages.ts').SessionAnswer
   type Stored = { records: unknown[]; sessions: unknown[] }
   // A record of the history of the client, as far as the script reads it.
   type StoredRecord = {
@@ -244,6 +246,12 @@
   document.addEventListener('visibilitychange', () => {
     if (stopped || !active || timer !== undefined || document.visibilityState !== 'visible') return
     timer = setTimeout(look, FIRST_MS)
+  })
+  // The status page asks if this site has a session as a dapp. Only a
+  // frame that has one answers.
+  chrome.runtime.onMessage.addListener((message: Partial<SessionQuery> | null, _sender, respond) => {
+    if (message?.onay !== 'walletconnect?' || !dapp) return
+    respond({ origin: location.origin } satisfies SessionAnswer)
   })
   void look()
 })()

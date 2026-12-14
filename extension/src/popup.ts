@@ -2,6 +2,7 @@
 // it as a window when the user must open the app or confirm a pairing.
 
 import type { LinkStatus, StatusAction, StatusUpdate } from './messages.ts'
+import { walletConnectSite } from './sitenotice.ts'
 
 const RETRY_MS = 2000
 
@@ -14,6 +15,8 @@ const linkCard = document.querySelector<HTMLElement>('main')!
 const requestTitle = document.querySelector<HTMLElement>('#request-title')!
 const requestDetail = document.querySelector<HTMLElement>('#request-detail')!
 const open = document.querySelector<HTMLButtonElement>('#open')!
+const walletConnect = document.querySelector<HTMLElement>('#walletconnect')!
+const walletConnectTitle = document.querySelector<HTMLElement>('#walletconnect-title')!
 
 // What the site asked for, in plain words.
 function describeMethod(method: string): string {
@@ -97,6 +100,13 @@ function showWaiting(count: number) {
         ? 'One signing request waits for the app. Your wallet has it already.'
         : `${count} signing requests wait for the app. Your wallet has them already.`
 }
+
+// Onay can miss a request of a site that uses WalletConnect. Say so.
+void walletConnectSite(chrome.tabs).then((origin) => {
+  if (origin === null) return
+  walletConnectTitle.textContent = `${origin} uses WalletConnect`
+  walletConnect.hidden = false
+})
 
 const port = chrome.runtime.connect({ name: 'status' })
 port.onMessage.addListener(show)

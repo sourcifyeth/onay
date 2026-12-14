@@ -67,6 +67,13 @@ function page(stores?: Record<string, Map<unknown, unknown>>) {
     hold: Promise.resolve(),
   }
   let nextTimer = 1
+  // The question of the status page, and the answer of the script.
+  const ask = { listener: (_message: unknown, _sender: unknown, _respond: (answer: unknown) => void) => {} }
+  const asked = (message: unknown) => {
+    const answers: unknown[] = []
+    ask.listener(message, {}, (answer) => void answers.push(structuredClone(answer)))
+    return answers
+  }
 
   const indexedDB = {
     databases: async () => {
@@ -120,6 +127,7 @@ function page(stores?: Record<string, Map<unknown, unknown>>) {
   vm.runInNewContext(source, {
     indexedDB,
     window: { addEventListener },
+    location: { origin: 'https://dapp.example' },
     document: {
       addEventListener,
       get visibilityState() {
@@ -128,6 +136,7 @@ function page(stores?: Record<string, Map<unknown, unknown>>) {
     },
     chrome: {
       runtime: {
+        onMessage: { addListener: (listener: typeof ask.listener) => void (ask.listener = listener) },
         get id() {
           return state.deaf ? undefined : 'extension'
         },
@@ -170,7 +179,7 @@ function page(stores?: Record<string, Map<unknown, unknown>>) {
     for (const listener of listeners.get(type) ?? []) listener()
     await settle()
   }
-  return { sent, counts, state, timers, settle, advance, fire }
+  return { sent, counts, state, timers, settle, advance, fire, asked }
 }
 
 // A database with a session, and with the given records in the history.
@@ -584,4 +593,26 @@ test('after a reload of the extension the script stops, also with nothing to rep
   await advance(60_000)
   assert.equal(counts.looks, 1)
   assert.equal(timers.length, 0)
+})
+
+test('the status page gets an answer only from a site with a session as a dapp', async () => {
+  const { stores, store } = database()
+  const dapp = page(stores)
+  await dapp.settle()
+  assert.deepEqual(dapp.asked({ onay: 'walletconnect?' }), [{ origin: 'https://dapp.example' }])
+  assert.deepEqual(dapp.asked({ onay: 'other' }), [])
+  assert.deepEqual(dapp.asked(null), [])
+
+  // The session ends.
+  store.set(SESSIONS, [])
+  await dapp.advance(5_000)
+  assert.deepEqual(dapp.asked({ onay: 'walletconnect?' }), [])
+
+  const wallet = page({ keyvaluestorage: new Map<unknown, unknown>([[SESSIONS, [sessions[1]]]]) })
+  await wallet.settle()
+  assert.deepEqual(wallet.asked({ onay: 'walletconnect?' }), [])
+
+  const none = page()
+  await none.settle()
+  assert.deepEqual(none.asked({ onay: 'walletconnect?' }), [])
 })

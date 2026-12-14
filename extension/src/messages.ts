@@ -51,6 +51,13 @@ export type ClientMessage =
 // Inside a sealed frame.
 export type ServerMessage = { type: 'paired' } | { type: 'pairing-rejected' }
 
+// ---- Status page (popup.ts) to walletconnect.ts ----
+
+// By chrome.tabs.sendMessage, to each frame of the tab in front. Only a
+// frame whose site has a WalletConnect session as a dapp answers.
+export type SessionQuery = { onay: 'walletconnect?' }
+export type SessionAnswer = { origin: string }
+
 // ---- Service worker to status page (popup.ts) ----
 
 export type LinkStatus =
