@@ -123,11 +123,17 @@ function deliver(message: Exclude<ClientMessage, { type: 'focus' }>) {
     if (waiting.length > MAX_WAITING) waiting.shift()
   } else {
     // The wallet answered before the app saw the request. Drop the request.
-    const index = waiting.findIndex((entry) => entry.message.id === message.id)
-    if (index !== -1) waiting.splice(index, 1)
+    dropWaiting(message.id)
   }
   link.start()
   onStatus(link.status)
+}
+
+// Drops a request that waits for the app. True if there was one.
+function dropWaiting(id: string): boolean {
+  const index = waiting.findIndex((entry) => entry.message.id === id)
+  if (index !== -1) waiting.splice(index, 1)
+  return index !== -1
 }
 
 function isOutcome(value: unknown): value is Outcome {
@@ -176,7 +182,8 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender) => {
   } else if (message.onay === 'closed' && shared) {
     // The outcome is not known, so the app gets nothing. The request
     // no longer counts as one that waits for the wallet.
-    if (pending.settle(id)) onStatus(link.status)
+    const waited = dropWaiting(id)
+    if (pending.settle(id) || waited) onStatus(link.status)
   }
 })
 

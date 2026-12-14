@@ -65,6 +65,14 @@ test('reportKey: a WalletConnect report needs a web origin and the ID of a recor
   }
 })
 
+test('reportKey: an origin that makes the ID too long for the app is not valid', () => {
+  // The ID that the app gets is the key, a colon, and the ID of the report.
+  const id = 'wc' + '9'.repeat(20)
+  const longest = 'https://' + 'a'.repeat(92)
+  assert.equal(`${reportKey(true, id, longest, '3:doc')}:${id}`.length, 128)
+  assert.equal(reportKey(true, id, longest + 'a', '3:doc'), null)
+})
+
 test('the documents of one site share a key, and the outcome has its own key', () => {
   // As background.ts uses the inbox for a report of walletconnect.ts.
   const inbox = new Inbox()

@@ -128,6 +128,9 @@ function page(stores?: Record<string, Map<unknown, unknown>>) {
     },
     chrome: {
       runtime: {
+        get id() {
+          return state.deaf ? undefined : 'extension'
+        },
         sendMessage: (message: SiteMessage) => {
           if (state.deaf) throw new Error('Extension context invalidated.')
           sent.push(structuredClone(message))
@@ -361,6 +364,24 @@ test('the values can be JSON text, and the keys can have a prefix', async () => 
   assert.equal(sent[0].onay === 'request' && sent[0].chainId, '0xaa36a7')
 })
 
+test('a site that is wallet and dapp at once, with the keys that app.safe.global uses', async () => {
+  // Safe keeps what it does as a wallet under a prefix, in the same store.
+  const walletHistory = 'wc@2:core:0.3:SAFE_v2__wc_dapp_:history'
+  const store = new Map<unknown, unknown>([
+    [HISTORY, []],
+    [SESSIONS, [sessions[0]]],
+    [walletHistory, []],
+    ['wc@2:client:0.3:SAFE_v2__wc_dapp_:session', [sessions[1]]],
+  ])
+  const { sent, settle, advance } = page({ keyvaluestorage: store })
+  await settle()
+
+  store.set(walletHistory, [{ ...record(40, 'eth_sendTransaction', [{ to: '0xabc' }]), topic: 'wallet' }])
+  store.set(HISTORY, [record(41, 'eth_sendTransaction', [{ to: '0xdef' }])])
+  await advance(5_000)
+  assert.deepEqual(ids(sent), ['wc41'])
+})
+
 test('a chain that is not an EVM chain gives no chain ID', async () => {
   const { stores, store } = database()
   const { sent, settle, advance } = page(stores)
@@ -425,8 +446,33 @@ test('a database without the object store, or without a session, gives nothing',
   assert.deepEqual(wallet.sent, [])
 })
 
-test('a hidden tab does not look on the slow timer, and looks soon after it shows', async () => {
+test('with a session, a hidden tab still looks: a second request while the user is in the wallet', async () => {
   const { stores, store } = database()
+  const { sent, state, settle, advance, fire } = page(stores)
+  await settle()
+
+  // The approval, after a click. Then the user goes to the wallet.
+  await fire('pointerdown')
+  store.set(HISTORY, [record(30, 'eth_sendTransaction', [{ to: '0xtoken' }])])
+  await advance(300)
+  state.visibility = 'hidden'
+  await fire('visibilitychange')
+  // Minutes later the dapp sends the swap, with no click. The wallet
+  // answers both before the user comes back.
+  await advance(180_000)
+  store.set(HISTORY, [record(31, 'eth_sendTransaction', [{ to: '0xrouter' }])])
+  await advance(5_000)
+  store.set(HISTORY, [])
+  await advance(5_000)
+  assert.deepEqual(
+    sent.filter((message) => message.onay === 'request').map((message) => message.id),
+    ['wc30', 'wc31'],
+  )
+})
+
+test('without a session, a hidden tab does not look, and looks soon after it shows', async () => {
+  const { stores, store } = database()
+  store.set(SESSIONS, [])
   const { sent, state, timers, settle, advance, fire } = page(stores)
   await settle()
 
@@ -434,6 +480,7 @@ test('a hidden tab does not look on the slow timer, and looks soon after it show
   await advance(5_000)
   assert.equal(timers.length, 0)
 
+  store.set(SESSIONS, structuredClone(sessions))
   store.set(HISTORY, [record(15, 'personal_sign', ['0x00', '0xabc'])])
   state.visibility = 'visible'
   await fire('visibilitychange')
@@ -441,7 +488,7 @@ test('a hidden tab does not look on the slow timer, and looks soon after it show
   assert.equal(sent.length, 1)
 })
 
-test('after an action the script looks often for a short time', async () => {
+test('after an action the script looks each second: for a minute with a session', async () => {
   const { stores } = database()
   const { counts, settle, advance, fire } = page(stores)
   await settle()
@@ -455,6 +502,38 @@ test('after an action the script looks often for a short time', async () => {
   await fire('keydown')
   await advance(3_000)
   assert.equal(counts.opened, 5)
+  // The two keys were at 300 ms. The fast time ends 60 seconds later.
+  await advance(57_000)
+  assert.equal(counts.opened, 62)
+  await advance(10_000)
+  assert.equal(counts.opened, 64)
+})
+
+test('after an action the script looks each second: for 5 seconds without a session', async () => {
+  const { stores, store } = database()
+  store.set(SESSIONS, [])
+  const { counts, settle, advance, fire } = page(stores)
+  await settle()
+
+  await fire('pointerdown')
+  await advance(5_300)
+  assert.equal(counts.opened, 7)
+  await advance(10_000)
+  assert.equal(counts.opened, 9)
+})
+
+test('a frame where each read fails stops its timer, until the next action', async () => {
+  const { stores } = database()
+  const { counts, state, timers, settle, advance, fire } = page(stores)
+  state.failReads = true
+  await settle()
+  await advance(600_000)
+  assert.equal(counts.opened, 3)
+  assert.equal(timers.length, 0)
+
+  await fire('pointerdown')
+  await advance(300)
+  assert.equal(counts.opened, 4)
 })
 
 test('a read that fails is tried again by the timer, and the first good read reports nothing old', async () => {
@@ -493,17 +572,16 @@ test('a look does not start while another look reads', async () => {
   assert.equal(counts.looks, 3)
 })
 
-test('after a reload of the extension the script stops', async () => {
-  const { stores, store } = database()
+test('after a reload of the extension the script stops, also with nothing to report', async () => {
+  const { stores } = database()
   const { counts, state, timers, settle, advance, fire } = page(stores)
   await settle()
+  assert.equal(timers.length, 1)
 
   state.deaf = true
-  store.set(HISTORY, [record(18, 'personal_sign', ['0x00', '0xabc'])])
   await advance(5_000)
-  const looks = counts.opened
   await fire('pointerdown')
   await advance(60_000)
-  assert.equal(counts.opened, looks)
+  assert.equal(counts.looks, 1)
   assert.equal(timers.length, 0)
 })

@@ -43,9 +43,13 @@
   const HISTORY = /^wc@2:core:.*history$/
   const SESSIONS = /^wc@2:client:.*session$/
   // The first look after an action of the user, and how long the script
-  // then looks often.
+  // then looks often. With a session as a dapp it is longer: a second
+  // request can follow when the first transaction is in a block.
   const FIRST_MS = 300
   const ACTION_MS = 5_000
+  const SESSION_ACTION_MS = 60_000
+  // After this number of failed reads in a row, the timer stops.
+  const MAX_FAILURES = 3
   // Between two looks: after an action, and with the database only.
   const FAST_MS = 1_000
   const SLOW_MS = 5_000
@@ -60,6 +64,9 @@
   let first = true
   // True if the site has the database of a client.
   let active = false
+  // True if the site has a session in which it is the dapp.
+  let dapp = false
+  let failures = 0
   // True after the extension was reloaded. This script can report nothing.
   let stopped = false
   let fastUntil = 0
@@ -130,6 +137,7 @@
       if (session.controller !== session.self?.publicKey) topics.add(session.topic)
     }
     active = stored !== null
+    dapp = topics.size > 0
     const present = new Set<number>()
     for (const record of (stored?.records ?? []) as (StoredRecord | null)[]) {
       if (typeof record?.id !== 'number' || record.request?.method !== 'wc_sessionRequest') continue
@@ -193,12 +201,17 @@
   async function look() {
     timer = undefined
     if (looking) return
+    // The extension was reloaded. This script can report nothing.
+    if (chrome.runtime?.id === undefined) return void (stopped = true)
     looking = true
     try {
       for (const message of changes(await read())) tell(message)
+      failures = 0
     } catch {
-      // A read that failed says nothing. The timer tries again.
-      active = true
+      // A read that failed says nothing. The timer tries again, but not
+      // forever: in some frames each read fails.
+      failures += 1
+      active = failures < MAX_FAILURES
     } finally {
       looking = false
     }
@@ -209,14 +222,16 @@
   function plan() {
     if (timer !== undefined || stopped) return
     if (Date.now() < fastUntil) timer = setTimeout(look, FAST_MS)
-    else if (active && document.visibilityState === 'visible') timer = setTimeout(look, SLOW_MS)
+    // A dapp can send a request while the user is in the wallet, so a
+    // session keeps the timer in a hidden tab.
+    else if (active && (dapp || document.visibilityState === 'visible')) timer = setTimeout(look, SLOW_MS)
   }
 
   // A request follows a click or a key in most cases.
   function onAction() {
     if (stopped) return
     const recent = Date.now() < fastUntil
-    fastUntil = Date.now() + ACTION_MS
+    fastUntil = Date.now() + (dapp ? SESSION_ACTION_MS : ACTION_MS)
     if (recent) return plan()
     if (timer !== undefined) clearTimeout(timer)
     timer = setTimeout(look, FIRST_MS)
@@ -224,7 +239,8 @@
 
   window.addEventListener('pointerdown', onAction, { capture: true, passive: true })
   window.addEventListener('keydown', onAction, { capture: true, passive: true })
-  // The slow timer does not run in a hidden tab. Look soon after it shows.
+  // Without a session the slow timer does not run in a hidden tab. Look
+  // soon after it shows.
   document.addEventListener('visibilitychange', () => {
     if (stopped || !active || timer !== undefined || document.visibilityState !== 'visible') return
     timer = setTimeout(look, FIRST_MS)
