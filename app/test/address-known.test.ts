@@ -8,6 +8,9 @@ import {
   alikeLine,
   alikeText,
   hitText,
+  listNameTitle,
+  nameIn,
+  namingHit,
   isUnknown,
   knownAs,
   listName,
@@ -22,7 +25,7 @@ import {
 } from '../src/address/known.ts'
 import type { ListEntry } from '../src/clear-signing/tokenLists.ts'
 import { parseBook } from '../src/context/book.ts'
-import { newOwnState, newState, type ListState } from '../src/context/lists.ts'
+import { newOwnState, newState, type Hit, type ListState } from '../src/context/lists.ts'
 
 const YOU = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
 const NICK = '0xb8c2C29ee19D8307cb7255e1Cd9CbDE883A267d5'
@@ -45,7 +48,7 @@ const tokens: ListEntry = {
     name: 'Example token list',
     version: { major: 1, minor: 0, patch: 0 },
     timestamp: '',
-    tokens: [{ chainId: 1, address: lower(USDC), symbol: 'USDC', decimals: 6 }],
+    tokens: [{ chainId: 1, address: lower(USDC), name: 'USD Coin', symbol: 'USDC', decimals: 6 }],
   },
   held: null,
   fetchedAt: 0,
@@ -101,13 +104,29 @@ test('knownAs: the account that signs, the book, the trusted lists and the block
   assert.equal(isUnknown(knownAs(sources, 1, YOU, 'not an address')), true)
 })
 
-test('listName, hitText: only a list of deployments names an address', () => {
+test('listName, hitText: a list of deployments and a token list name an address', () => {
   const router = knownAs(sources, 1, YOU, ROUTER).trusted
   assert.equal(listName(router), 'UniswapV2Router02')
   assert.deepEqual(router.map(hitText), ['names it “UniswapV2Router02”', 'has it'])
   const usdc = knownAs(sources, 1, YOU, USDC).trusted
-  assert.equal(listName(usdc), null)
-  assert.deepEqual(usdc.map(hitText), ['has it as a token'])
+  assert.equal(listName(usdc), 'USD Coin (USDC)')
+  assert.deepEqual(usdc.map(hitText), ['names it “USD Coin (USDC)”'])
+  assert.equal(namingHit(usdc)?.list, 'Example token list')
+  assert.equal(
+    listNameTitle(usdc[0]),
+    'The name that the list “Example token list” gives to this address. Onay did not check it on this machine.',
+  )
+  // A list with no name for the address, and a block list, name nothing.
+  const token: Hit = { list: 'A list', kind: 'allow', label: 'token', link: null }
+  assert.equal(nameIn(token), null)
+  assert.equal(hitText(token), 'has it as a token')
+  assert.equal(listName([token]), null)
+  assert.equal(nameIn({ ...token, kind: 'block', name: 'USD Coin (USDC)' }), null)
+  // The first list that names the address gives the name.
+  assert.equal(
+    listName([token, { ...token, name: 'Tether USD (USDT)' }, { ...token, name: 'USDT' }]),
+    'Tether USD (USDT)',
+  )
   assert.deepEqual(knownAs(sources, 1, YOU, DRAINER).blocked.map(hitText), ['reports it: scam address'])
   assert.equal(hitText({ list: 'A list', kind: 'block', label: '', link: null }), 'has it')
 })

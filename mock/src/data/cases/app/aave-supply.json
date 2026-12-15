@@ -290,18 +290,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Wrapped BTC (WBTC)",
+          "text": "names it “Wrapped BTC (WBTC)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Wrapped BTC (WBTC)",
+          "text": "names it “Wrapped BTC (WBTC)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Wrapped Bitcoin (WBTC)",
+          "text": "names it “Wrapped Bitcoin (WBTC)”"
         }
       ],
       "blocked": []
@@ -310,13 +310,13 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Aave Ethereum WBTC (aEthWBTC)",
+          "text": "names it “Aave Ethereum WBTC (aEthWBTC)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Aave v3 WBTC (AWBTC)",
+          "text": "names it “Aave v3 WBTC (AWBTC)”"
         }
       ],
       "blocked": []

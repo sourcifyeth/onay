@@ -4,6 +4,8 @@
 // providers. The details open in the panel.
 
 import { Address } from '../address/Address.tsx'
+import { useKnown } from '../address/hooks.ts'
+import { listNameTitle, nameIn, namingHit } from '../address/known.ts'
 import type { ReactNode } from 'react'
 import type { Contract } from '../gates/contracts.ts'
 import { UNKNOWN } from '../gates/simulation.ts'
@@ -15,6 +17,7 @@ import {
   checkLines,
   deploymentOf,
   providersOf,
+  sourceNote,
   targetOf,
   trustedListsOf,
   type ProviderView,
@@ -480,6 +483,10 @@ function ContractCard({ contract, signature }: { contract: Contract; signature: 
   const showPanel = usePanel()
   const you = accountOf(request)
   const target = targetOf(contract, verification, context, you ?? UNKNOWN)
+  // The name of a trusted list is the title. The name in the source code
+  // is then in the card of the address.
+  const listed = namingHit(useKnown(contract.address).known.trusted)
+  const note = sourceNote(target)
   const profile = context?.profiles[contract.address]
   const interactions = useInteractions(verification.chainId, you, contract.address, verification.head?.block ?? null)
   const hits = profile?.lists.state === 'known' ? profile.lists.value.hits : []
@@ -531,7 +538,9 @@ function ContractCard({ contract, signature }: { contract: Contract; signature: 
       )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-lg font-semibold text-gray-900">{target.name ?? 'Unknown contract'}</span>
+        <span title={listed ? listNameTitle(listed) : undefined} className="text-lg font-semibold text-gray-900">
+          {(listed && nameIn(listed)) ?? target.name ?? 'Unknown contract'}
+        </span>
         {proxy && (
           <Hint
             label={
@@ -551,7 +560,14 @@ function ContractCard({ contract, signature }: { contract: Contract; signature: 
         <SourceMark target={target} />
       </div>
       <p className="pt-2 leading-relaxed">
-        <Address address={target.address} look="big" full named />
+        <Address
+          address={target.address}
+          look="big"
+          full
+          named
+          code={note === null ? null : target.name}
+          codeNote={note ?? undefined}
+        />
       </p>
       {signature && (
         <p className="pt-2 text-sm text-gray-600">

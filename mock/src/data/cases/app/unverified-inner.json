@@ -236,18 +236,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Wrapped Ether (WETH)",
+          "text": "names it “Wrapped Ether (WETH)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Wrapped Ether (WETH)",
+          "text": "names it “Wrapped Ether (WETH)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "WETH",
+          "text": "names it “WETH”"
         }
       ],
       "blocked": []

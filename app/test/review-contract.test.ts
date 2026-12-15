@@ -18,6 +18,7 @@ import {
   deploymentOf,
   providersOf,
   remoteNameOf,
+  sourceNote,
   targetOf,
   trustedListsOf,
 } from '../src/review/contract.ts'
@@ -192,6 +193,16 @@ test('targetOf: the state of the source code, from the gate and from the remote 
   assert.equal(source(NOT_VERIFIED, [verified]), 'remote')
   assert.equal(source(NOT_VERIFIED, [explorerRow('etherscan', { kind: 'not verified' })]), 'none')
   assert.equal(source(NOT_VERIFIED), 'none')
+  // Whose claim the name in the source code is.
+  const note = (sourcify: Contract['sourcify'], rows?: ExplorerRow[]) => sourceNote(target(sourcify, rows))
+  assert.equal(note(passed(claim('Pool'))), 'Verified on this machine.')
+  assert.equal(
+    note({ status: 'running' }, [verified]),
+    'A claim of Sourcify. This machine is compiling the source code.',
+  )
+  assert.equal(note(differs as Contract['sourcify']), 'A claim of Sourcify. The check on this machine failed.')
+  assert.equal(note(NOT_VERIFIED, [verified]), 'A claim of Etherscan. Not checked on this machine.')
+  assert.equal(note(NOT_VERIFIED), null)
 })
 
 test('targetOf: the answer of Sourcify for each state of its gate', () => {

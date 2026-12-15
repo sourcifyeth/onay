@@ -178,12 +178,26 @@ test('OFAC and ScamSniffer: EVM addresses only, on every chain', () => {
   assert.throws(() => parseScamSniffer({ addresses: [] }), /not an array/)
 })
 
-test('PQ1: the tokens of the chains of the settings, with no symbol in the label', () => {
+test('PQ1: the tokens of the chains of the settings, each with its name and symbol', () => {
   assert.equal(sourceOf('pq1').kind, 'allow')
   assert.deepEqual(parsePq1(pq1, { url: PQ1_FILE }, [1, 8453]), [
-    { chainId: 1, address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', label: 'token' },
-    { chainId: 1, address: '0x0f6b862e05a9b528b0002261f9eb616e6c4452e9', label: 'token' },
-    { chainId: 8453, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', label: 'token' },
+    { chainId: 1, address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', label: 'token', name: 'USD Coin (USDC)' },
+    {
+      chainId: 1,
+      address: '0x0f6b862e05a9b528b0002261f9eb616e6c4452e9',
+      label: 'token',
+      name: 'Unified Smart Defi Token (ՍSDT)',
+    },
+    { chainId: 8453, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', label: 'token', name: 'USD Coin (USDC)' },
+  ])
+  // A token with no name and no symbol, and a name that is not text.
+  const bare = [
+    { chain_id: 1, address: SANCTIONED },
+    { chain_id: 1, address: SCAM, name: 7, symbol: 'X\u202eY\nZ' },
+  ]
+  assert.deepEqual(parsePq1(bare, { url: PQ1_FILE }, [1]), [
+    { chainId: 1, address: SANCTIONED, label: 'token' },
+    { chainId: 1, address: SCAM, label: 'token', name: 'XY Z' },
   ])
   assert.deepEqual(parsePq1(pq1, { url: PQ1_FILE }, [42161]), [])
   assert.throws(() => parsePq1({ tokens: pq1 }, { url: PQ1_FILE }, [1]), /not an array/)
@@ -298,7 +312,15 @@ test('tokenListHits: through the token lists of the user', () => {
         name: 'Uniswap Labs Default',
         version: { major: 1, minor: 0, patch: 0 },
         timestamp: '',
-        tokens: [{ chainId: 1, address: '0xdac17f958d2ee523a2206206994597c13d831ec7', symbol: 'USDT', decimals: 6 }],
+        tokens: [
+          {
+            chainId: 1,
+            address: '0xdac17f958d2ee523a2206206994597c13d831ec7',
+            name: 'Tether USD',
+            symbol: 'USDT',
+            decimals: 6,
+          },
+        ],
       },
       held: null,
       fetchedAt: 1,
@@ -306,6 +328,20 @@ test('tokenListHits: through the token lists of the user', () => {
     },
   ]
   assert.deepEqual(tokenListHits(entries, 1, '0xdAC17F958D2ee523a2206206994597C13D831ec7'), [
+    {
+      list: 'Uniswap Labs Default',
+      kind: 'allow',
+      label: 'token',
+      link: 'https://tokens.uniswap.org',
+      name: 'Tether USD (USDT)',
+    },
+  ])
+  // A token with no name and no symbol gets no name.
+  const bare = entries.map((entry) => ({
+    ...entry,
+    list: { ...entry.list!, tokens: entry.list!.tokens.map((token) => ({ ...token, name: '', symbol: '' })) },
+  }))
+  assert.deepEqual(tokenListHits(bare, 1, '0xdac17f958d2ee523a2206206994597c13d831ec7'), [
     { list: 'Uniswap Labs Default', kind: 'allow', label: 'token', link: 'https://tokens.uniswap.org' },
   ])
   assert.deepEqual(tokenListHits(entries, 10, '0xdac17f958d2ee523a2206206994597c13d831ec7'), [])
@@ -322,6 +358,12 @@ test('isStale: after a day, or when a chain is not in the last fetch', () => {
   // A source for every chain does not depend on the chains.
   const ofac = { ...newState('ofac'), fetchedAt: 1000, chains: [1] }
   assert.equal(isStale(ofac, [1, 10], 2000), false)
+  // A saved copy of the PQ1 list with no names is from an older version.
+  const token = { chainId: 1, address: SCAM as Hex, label: 'token' }
+  const old = { ...newState('pq1'), fetchedAt: 1000, chains: [1], entries: [token] }
+  assert.equal(isStale(old, [1], 2000), true)
+  assert.equal(isStale({ ...old, entries: [token, { ...token, name: 'USD Coin (USDC)' }] }, [1], 2000), false)
+  assert.equal(isStale({ ...old, entries: [] }, [1], 2000), false)
 })
 
 test('chainsToFetch: the asked chains and the chains of the last fetch, with a cap', () => {

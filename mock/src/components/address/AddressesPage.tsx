@@ -1,7 +1,9 @@
 // A gallery for the review of the user: how an address shows at each place of the app, in each
 // state, and the card of its hover. The book is in memory, so each form works.
 import type { ReactNode } from 'react'
+import { WarningIcon } from '../Icons'
 import { OnayLogo } from '../OnayLogo'
+import { CheckMark } from '../cases/marks'
 import { Alert } from '../review/parts'
 import { Address } from './Address'
 import { AddressCard } from './Card'
@@ -10,6 +12,7 @@ import { BlockedBadge, BookBadge, LookAlikeBadge, TrustedBadge, UnknownBadge } f
 import { AddressStyleContext, type Cue, type Place } from './style'
 import {
   DAI,
+  FAKE_USDC,
   LOOKALIKE,
   NICK,
   OLD_FRIEND,
@@ -26,9 +29,12 @@ import {
   YOUR_TWIN,
   alikeText,
   bookRows,
+  listNameTitle,
+  namingHit,
   removeEntry,
   resetBook,
   useBookState,
+  useKnown,
   useLookAlike,
 } from './book'
 
@@ -164,6 +170,67 @@ const MIXES: { cue: Cue; place: Place; label: string; about: string }[] = [
   { cue: 'outline', place: 'after', label: 'M5 · H7 + P4', about: 'Frame, badge at the end.' },
   { cue: 'caret', place: 'before', label: 'M6 · H8 + P1', about: 'Badge in front, small arrow at the end.' },
 ]
+
+const ProxyPill = () => (
+  <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-gray-700 uppercase ring-1 ring-gray-300">
+    Proxy
+  </span>
+)
+
+const SourceMark = ({ verified }: { verified: boolean }) =>
+  verified ? (
+    <span className="flex items-center gap-1 text-sm font-medium text-green-700">
+      <CheckMark className="h-4 w-4" />
+      Source code verified
+    </span>
+  ) : (
+    <span className="flex items-center gap-1.5 text-sm font-medium text-amber-700">
+      <WarningIcon className="h-4 w-4 shrink-0" />
+      Source code not verified
+    </span>
+  )
+
+/** the head of the "Contract" section, as the review page draws it */
+function ContractHead({
+  address,
+  contract,
+  proxy = false,
+  verified = true,
+  note,
+}: {
+  address: string
+  /** the name in the verified source code. Null: no source code. */
+  contract: string | null
+  proxy?: boolean
+  verified?: boolean
+  note?: ReactNode
+}) {
+  // The name of a trusted list is the title. The name in the source code is then in the card.
+  const listed = namingHit(useKnown(address).trusted)
+  return (
+    <div className="rounded-2xl bg-white px-5 py-5 shadow-[0_10px_30px_-14px_rgba(7,30,82,0.22)]">
+      <p className="pb-3 text-sm font-semibold text-gray-900">Contract</p>
+      {note}
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span title={listed ? listNameTitle(listed) : undefined} className="text-lg font-semibold text-gray-900">
+          {listed?.label ?? contract ?? 'Unknown contract'}
+        </span>
+        {proxy && <ProxyPill />}
+        <SourceMark verified={verified} />
+      </p>
+      <p className="pt-2 leading-relaxed">
+        <Address
+          address={address}
+          look="big"
+          full
+          named
+          code={contract}
+          codeNote={verified ? 'Verified on this machine.' : undefined}
+        />
+      </p>
+    </div>
+  )
+}
 
 /** the rows of the simulation, as the review page writes them */
 function Sentences() {
@@ -523,6 +590,65 @@ export function AddressesPage() {
       </header>
 
       <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-6">
+        <Block
+          title="Decided · T · The name of the contract in the “Contract” section"
+          about={
+            <>
+              One name shows. If a trusted list names the address, the title is that name, and the name in the source
+              code is in the card: move the pointer on the address. If no list names it, the title is the name in the
+              source code, as before. The name never comes from the answer of the contract. A token shows no icon here:
+              the icon is for the assets only.
+            </>
+          }
+        >
+          <Variants>
+            <Variant
+              label="a token on two lists"
+              about="The title is the name of the first list. The card shows both lists and “FiatTokenProxy”."
+            >
+              <ContractHead address={USDC} contract="FiatTokenProxy" proxy />
+            </Variant>
+            <Variant
+              label="a contract on a list of deployments"
+              about="The Uniswap deployments list names the router. The card has “UniswapV2Router02”."
+            >
+              <ContractHead address={ROUTER} contract="UniswapV2Router02" />
+            </Variant>
+            <Variant
+              label="a list with no name"
+              about="DAI is on a list that gives no name, such as a list of addresses that you added. The title stays the name in the source code."
+            >
+              <ContractHead address={DAI} contract="Dai" />
+            </Variant>
+            <Variant
+              label="on no list"
+              about="No list has this contract. The title is the name in the source code, and the badge is the question mark."
+            >
+              <ContractHead address={STRANGER} contract="RewardsDistributor" />
+            </Variant>
+            <Variant
+              label="a token that copies the name"
+              about="No list has this address. Its own code answers “USD Coin (USDC)”. That name shows nowhere in the section. The amber box is an idea, not decided."
+            >
+              <ContractHead
+                address={FAKE_USDC}
+                contract={null}
+                verified={false}
+                note={
+                  <Alert tone="amber" className="mb-3">
+                    <b className="font-semibold">
+                      This contract calls itself “USD Coin (USDC)”, and no token list of yours has it.
+                    </b>
+                    <span className="block pt-0.5 text-xs text-gray-600">
+                      Your lists have a USDC at another address. Any contract can give any name.
+                    </span>
+                  </Alert>
+                }
+              />
+            </Variant>
+          </Variants>
+        </Block>
+
         <Block
           title="New · H · How an address shows that a hover opens its card"
           about="Ten ways. Each box shows the same addresses: one from your Address Book, one with a name from a trusted list, a token on a list, an unknown address, a look-alike, and one on a block list. The badge stays in front in all of them. A look-alike keeps its wavy red line."

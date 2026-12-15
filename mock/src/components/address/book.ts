@@ -58,6 +58,13 @@ export const STRANGER_TWIN = '0x61C3F09a5E2d7B4c8A1f63D0e9B27C5a4f1ED306'
 /** made up for the mock: a second address that no list knows, and that looks like no other */
 export const OTHER = '0x3fA9c1D7e2B4605F8aE3d91C6b70F2a5E8c4B19d'
 
+/** made up for the mock: a token on no list, whose own code answers with the name of USDC */
+export const FAKE_USDC = '0x7E3a9C5d1B4f6082A9cD35e1F07b2C48d6A0B913'
+
+/** the name that the code of a contract gives for itself. It is the claim of that contract. */
+const SELF_NAMES: Record<string, string> = { [FAKE_USDC.toLowerCase()]: 'USD Coin (USDC)' }
+export const selfName = (address: string): string | null => SELF_NAMES[address.toLowerCase()] ?? null
+
 /** the account that signs in the mock */
 export const YOU = VITALIK
 
@@ -68,8 +75,12 @@ const PUBLIC_LISTS: { list: string; kind: ListKind; entries: Record<string, stri
     entries: { [ROUTER.toLowerCase()]: 'Uniswap V2: Router 2', [PERMIT2.toLowerCase()]: 'Permit2' },
   },
   { list: 'PQ1 token list', kind: 'allow', entries: { [USDC.toLowerCase()]: 'USD Coin (USDC)' } },
-  // a list that says only that the address is a token
-  { list: 'Uniswap Labs Default token list', kind: 'allow', entries: { [DAI.toLowerCase()]: 'token' } },
+  // a list that says only that the address is a token (DAI), and a list with another form of a name (USDC)
+  {
+    list: 'Uniswap Labs Default token list',
+    kind: 'allow',
+    entries: { [DAI.toLowerCase()]: 'token', [USDC.toLowerCase()]: 'USDCoin (USDC)' },
+  },
   { list: 'OFAC sanctions', kind: 'block', entries: { [SANCTIONED.toLowerCase()]: 'Lazarus Group' } },
   { list: 'ScamSniffer', kind: 'block', entries: { [OLD_FRIEND.toLowerCase()]: 'address of a wallet drainer' } },
 ]
@@ -254,8 +265,15 @@ export const referenceText = (alike: Reference) =>
 /** a label of a list that works as a name. A list of the user has no label, and "token" names nothing. */
 const isName = (label: string) => label !== '' && label.toLowerCase() !== 'token'
 
+/** the first trusted list that gives a name to the address. Null: no list names it. */
+export const namingHit = (trusted: ListHit[]): ListHit | null => trusted.find((hit) => isName(hit.label)) ?? null
+
 /** the name that a trusted list gives to the address. Null: no list names it. */
-export const listName = (trusted: ListHit[]): string | null => trusted.find((hit) => isName(hit.label))?.label ?? null
+export const listName = (trusted: ListHit[]): string | null => namingHit(trusted)?.label ?? null
+
+/** whose claim the name of a list is, for a hover */
+export const listNameTitle = (hit: ListHit) =>
+  `The name that the list “${hit.list}” gives to this address. Onay did not check it on this machine.`
 
 /** what a list says about the address, in words. Empty: the list only holds it. */
 export const hitText = (hit: ListHit): string =>
@@ -308,6 +326,7 @@ const DISPLAY: Record<string, string> = Object.fromEntries(
     TYPO,
     YOUR_TWIN,
     STRANGER_TWIN,
+    FAKE_USDC,
     OTHER,
   ].map((address) => [address.toLowerCase(), address]),
 )

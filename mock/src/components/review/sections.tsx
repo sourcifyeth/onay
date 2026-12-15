@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import type { AccountEffects, Change, ClearModel, EventWarning, RealCase } from '../../data/cases/types'
 import { Address } from '../address/Address'
+import { listNameTitle, namingHit, useKnown } from '../address/book'
 import { WarningIcon } from '../Icons'
 import { Hint } from '../cases/Hint'
 import { AlertMark, CheckMark, InfoIcon, Spinner } from '../cases/marks'
@@ -669,6 +670,8 @@ export function ContractSection() {
   const done = useChecks().source
   const showPanel = usePanel()
   const target = c.contract
+  // The name of a trusted list is the title. The name in the source code is then in the card.
+  const listed = namingHit(useKnown(target?.address ?? '').trusted)
   if (!target) return null
   const you = (
     <>
@@ -728,7 +731,9 @@ export function ContractSection() {
       )}
 
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-lg font-semibold text-gray-900">{target.name ?? 'Unknown contract'}</span>
+        <span title={listed ? listNameTitle(listed) : undefined} className="text-lg font-semibold text-gray-900">
+          {listed?.label ?? target.name ?? 'Unknown contract'}
+        </span>
         {proxy && (
           <Hint
             label={
@@ -819,7 +824,20 @@ export function ContractSection() {
         </Hint>
       </p>
       <p className="pt-2 leading-relaxed">
-        <Address address={target.address} look="big" full named />
+        <Address
+          address={target.address}
+          look="big"
+          full
+          named
+          code={target.name}
+          codeNote={
+            !local
+              ? `A claim of ${verifiedPlaces.map((place) => place.name).join(' and ')}. Not checked on this machine.`
+              : done
+                ? 'Verified on this machine.'
+                : 'A claim of Sourcify. This machine is compiling the source code.'
+          }
+        />
       </p>
       {c.signature && (
         <p className="pt-2 text-sm text-gray-600">

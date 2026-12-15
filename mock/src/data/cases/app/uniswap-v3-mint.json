@@ -263,18 +263,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "USD Coin (USDC)",
+          "text": "names it “USD Coin (USDC)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "USDCoin (USDC)",
+          "text": "names it “USDCoin (USDC)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "USDC",
+          "text": "names it “USDC”"
         }
       ],
       "blocked": []
@@ -293,18 +293,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Eigen (EIGEN)",
+          "text": "names it “Eigen (EIGEN)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "EigenLayer (EIGEN)",
+          "text": "names it “EigenLayer (EIGEN)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "EigenCloud (prev. EigenLayer) (EIGEN)",
+          "text": "names it “EigenCloud (prev. EigenLayer) (EIGEN)”"
         }
       ],
       "blocked": []

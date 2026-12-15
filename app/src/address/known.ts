@@ -48,18 +48,35 @@ export function knownAs(sources: Sources, chainId: number | null, you: string | 
 export const isUnknown = ({ you, book, trusted, blocked }: Known) =>
   !you && !book && trusted.length === 0 && blocked.length === 0
 
-// The lists whose label is the name of the address. The label of another
-// list says what the address is, such as "token".
+// The lists of deployments: their label is the name of the address. The
+// label of another list says what the address is, such as "token".
 const NAMING_LISTS = new Set([sourceOf('safe').name, sourceOf('uniswap').name])
 
-const namedBy = (hit: Hit) => hit.kind === 'allow' && NAMING_LISTS.has(hit.list) && hit.label !== ''
+// The name that a trusted list gives to the address: the name of a token
+// in a token list, or the label of a list of deployments. Null: the list
+// gives none.
+export function nameIn(hit: Hit): string | null {
+  if (hit.kind !== 'allow') return null
+  if (hit.name) return hit.name
+  return NAMING_LISTS.has(hit.list) && hit.label !== '' ? hit.label : null
+}
 
-// The name that a trusted list gives to the address. Null: no list names it.
-export const listName = (trusted: Hit[]): string | null => trusted.find(namedBy)?.label ?? null
+// The first trusted list that names the address. Null: no list names it.
+export const namingHit = (trusted: Hit[]): Hit | null => trusted.find((hit) => nameIn(hit) !== null) ?? null
+
+export const listName = (trusted: Hit[]): string | null => {
+  const hit = namingHit(trusted)
+  return hit ? nameIn(hit) : null
+}
+
+// Whose claim the name of a list is, for a hover.
+export const listNameTitle = (hit: Hit) =>
+  `The name that the list “${hit.list}” gives to this address. Onay did not check it on this machine.`
 
 // What a list says about the address, after the name of the list.
 export function hitText(hit: Hit): string {
-  if (namedBy(hit)) return `names it “${hit.label}”`
+  const name = nameIn(hit)
+  if (name !== null) return `names it “${name}”`
   if (hit.label === '' || hit.label === 'address') return 'has it'
   return hit.kind === 'block' ? `reports it: ${hit.label}` : `has it as a ${hit.label}`
 }

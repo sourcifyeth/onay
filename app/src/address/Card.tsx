@@ -1,7 +1,7 @@
 // The card of an address: what the book and the lists say about it, and
 // the form that saves it in the address book. The hover of an address
 // shows this card. The name of a list is the mark of whose claim a line
-// is. Only an address that no list knows gets the offer to save it. An
+// is. The name in the source code of a contract has its own line. Only an address that no list knows gets the offer to save it. An
 // address that looks like one of the user gets a warning, and the small
 // link "Add it anyway" in place of the open form.
 
@@ -120,9 +120,14 @@ function Form({
 export function AddressCard({
   address,
   scope,
+  code,
+  codeNote,
   onDone,
 }: {
   address: string
+  // The name of the contract in its source code, and whose claim it is.
+  code?: string | null
+  codeNote?: string
   // For a place outside a review.
   scope?: AddressScope
   // The card changed the book. The form is gone, so the focus is gone too.
@@ -223,6 +228,14 @@ export function AddressCard({
               <ListLine key={index} hit={hit} />
             ))}
           </ul>
+        </div>
+      )}
+
+      {code && (
+        <div>
+          <p className="text-xs text-gray-500">Name in the source code</p>
+          <p className="text-[13px] leading-snug font-medium break-words text-gray-900">{code}</p>
+          {codeNote && <p className="pt-0.5 text-xs leading-snug text-gray-500">{codeNote}</p>}
         </div>
       )}
 

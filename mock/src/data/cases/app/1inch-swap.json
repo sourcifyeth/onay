@@ -262,18 +262,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Morpho Token (MORPHO)",
+          "text": "names it “Morpho Token (MORPHO)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Morpho Token (MORPHO)",
+          "text": "names it “Morpho Token (MORPHO)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Morpho (MORPHO)",
+          "text": "names it “Morpho (MORPHO)”"
         }
       ],
       "blocked": []
@@ -282,18 +282,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Tether USD (USDT)",
+          "text": "names it “Tether USD (USDT)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Tether USD (USDT)",
+          "text": "names it “Tether USD (USDT)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Tether (USDT)",
+          "text": "names it “Tether (USDT)”"
         }
       ],
       "blocked": []

@@ -207,13 +207,13 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Liquid staked Ether 2.0 (stETH)",
+          "text": "names it “Liquid staked Ether 2.0 (stETH)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Lido Staked Ether (STETH)",
+          "text": "names it “Lido Staked Ether (STETH)”"
         }
       ],
       "blocked": []

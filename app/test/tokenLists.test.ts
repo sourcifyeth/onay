@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import {
   acceptTokenListUpdate,
   applies,
+  cleanName,
   fetchTokenList,
   isHttpsUrl,
   isStale,
@@ -15,6 +16,8 @@ import {
   REFRESH_AFTER,
   summary,
   tokenListStore,
+  tokenName,
+  tokensAt,
   versionText,
   withAccepted,
   withError,
@@ -80,11 +83,33 @@ test('parseTokenList keeps the EVM tokens in lowercase, once each, and drops the
   assert.deepEqual(parsed.version, v(22, 31, 0))
   assert.equal(parsed.timestamp, '2026-10-21T00:00:00.000Z')
   assert.deepEqual(parsed.tokens, [
-    { chainId: 1, address: usdc, symbol: 'USDC', decimals: 6 },
-    { chainId: 1, address: WETH, symbol: 'WETH', decimals: 18 },
-    { chainId: 10, address: usdc, symbol: 'USDC', decimals: 6 },
+    { chainId: 1, address: usdc, name: 'USDCoin', symbol: 'USDC', decimals: 6 },
+    { chainId: 1, address: WETH, name: 'Wrapped Ether', symbol: 'WETH', decimals: 18 },
+    { chainId: 10, address: usdc, name: 'USDCoin', symbol: 'USDC', decimals: 6 },
   ])
   assert.equal(skipped, 1)
+})
+
+test('cleanName, tokenName: a name of a list is one line of plain text', () => {
+  assert.equal(cleanName('  USD\tCoin\n', 40), 'USD Coin')
+  // U+202E turns the direction of the text, and U+200B has no width.
+  assert.equal(cleanName('US\u202eDC\u200b', 40), 'USDC')
+  assert.equal(cleanName('x'.repeat(50), 40).length, 40)
+  assert.equal(cleanName(7, 40), '')
+  assert.equal(cleanName(undefined, 40), '')
+  assert.equal(tokenName('USD Coin', 'USDC'), 'USD Coin (USDC)')
+  assert.equal(tokenName('AUSD', 'AUSD'), 'AUSD')
+  assert.equal(tokenName('', 'USDC'), 'USDC')
+  assert.equal(tokenName('USD Coin', ''), 'USD Coin')
+  assert.equal(tokenName('', ''), '')
+  const odd = {
+    name: 'x',
+    version: v(1),
+    tokens: [{ chainId: 1, address: USDC, name: 7, symbol: ' U\nS ', decimals: 6 }],
+  }
+  assert.deepEqual(parseTokenList(odd).list.tokens, [
+    { chainId: 1, address: usdc, name: '', symbol: 'U S', decimals: 6 },
+  ])
 })
 
 test('parseTokenList rejects the wrong shape', () => {
@@ -107,7 +132,7 @@ test('parseTokenList skips a bad chain id or bad decimals', () => {
     { chainId: 1, address: USDC, decimals: 6 },
   ]
   const { list: parsed, skipped } = parseTokenList({ name: 'x', version: v(1), tokens })
-  assert.deepEqual(parsed.tokens, [{ chainId: 1, address: usdc, symbol: '', decimals: 6 }])
+  assert.deepEqual(parsed.tokens, [{ chainId: 1, address: usdc, name: '', symbol: '', decimals: 6 }])
   assert.equal(skipped, 4)
 })
 
@@ -210,12 +235,33 @@ test('isStale after a day, or when never fetched', () => {
   const entry = withFetched(newEntry('https://x'), list(), 1000)
   assert.equal(isStale(entry, 1000 + REFRESH_AFTER - 1), false)
   assert.equal(isStale(entry, 1000 + REFRESH_AFTER), true)
+  // A saved copy with no names is from an older version of the app.
+  const token = { chainId: 1, address: usdc, name: '', symbol: 'USDC', decimals: 6 }
+  const old = withFetched(newEntry('https://x'), list({ tokens: [token] }), 1000)
+  assert.equal(isStale(old, 2000), true)
+  const named = withFetched(newEntry('https://x'), list({ tokens: [token, { ...token, name: 'USD Coin' }] }), 1000)
+  assert.equal(isStale(named, 2000), false)
+  assert.equal(isStale(withFetched(newEntry('https://x'), list({ tokens: [] }), 1000), 2000), false)
+})
+
+test('tokensAt: the token in each accepted list, and lists with one name once', () => {
+  const token = { chainId: 1, address: usdc, name: 'USD Coin', symbol: 'USDC', decimals: 6 }
+  const a = withFetched(newEntry('https://a'), list({ name: 'A', tokens: [token] }), 0)
+  const b = withFetched(newEntry('https://b'), list({ name: 'B', tokens: [{ ...token, name: 'USDCoin' }] }), 0)
+  const twin = withFetched(newEntry('https://twin'), list({ name: 'A', tokens: [{ ...token, name: 'Other' }] }), 0)
+  const held = { ...newEntry('https://c'), held: list({ name: 'C', tokens: [token] }) }
+  assert.deepEqual(tokensAt([a, b, twin, held], 1, USDC as Hex), [
+    { list: 'A', url: 'https://a', token },
+    { list: 'B', url: 'https://b', token: { ...token, name: 'USDCoin' } },
+  ])
+  assert.deepEqual(tokensAt([a, b], 10, usdc), [])
+  assert.deepEqual(tokensAt([a], 1, WETH), [])
 })
 
 test('listedOn joins the accepted lists of one chain and names each list once', () => {
   const a = withFetched(
     newEntry('https://a'),
-    list({ name: 'A', tokens: [{ chainId: 1, address: usdc, symbol: 'USDC', decimals: 6 }] }),
+    list({ name: 'A', tokens: [{ chainId: 1, address: usdc, name: '', symbol: 'USDC', decimals: 6 }] }),
     0,
   )
   const b = withFetched(
@@ -223,16 +269,16 @@ test('listedOn joins the accepted lists of one chain and names each list once', 
     list({
       name: 'B',
       tokens: [
-        { chainId: 1, address: usdc, symbol: 'USDC', decimals: 6 },
-        { chainId: 1, address: WETH, symbol: 'WETH', decimals: 18 },
-        { chainId: 10, address: WETH, symbol: 'WETH', decimals: 18 },
+        { chainId: 1, address: usdc, name: '', symbol: 'USDC', decimals: 6 },
+        { chainId: 1, address: WETH, name: '', symbol: 'WETH', decimals: 18 },
+        { chainId: 10, address: WETH, name: '', symbol: 'WETH', decimals: 18 },
       ],
     }),
     0,
   )
   const held = {
     ...newEntry('https://c'),
-    held: list({ name: 'C', tokens: [{ chainId: 1, address: WETH, symbol: 'W', decimals: 18 }] }),
+    held: list({ name: 'C', tokens: [{ chainId: 1, address: WETH, name: '', symbol: 'W', decimals: 18 }] }),
   }
   const listed = listedOn([a, b, held, newEntry('https://d')], 1)
   assert.deepEqual(

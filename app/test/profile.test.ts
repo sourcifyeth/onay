@@ -355,7 +355,7 @@ test('token amounts: from the chain when read, the claim of Blockscout when it d
             name: 'Uniswap Labs Default',
             version: { major: 1, minor: 0, patch: 0 },
             timestamp: '',
-            tokens: [{ chainId: 1, address: USDC, symbol: 'USDC.e', decimals: 6 }],
+            tokens: [{ chainId: 1, address: USDC, name: 'USD Coin', symbol: 'USDC.e', decimals: 6 }],
           },
           held: null,
           fetchedAt: 1,

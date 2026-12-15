@@ -306,8 +306,12 @@ function Result({ simulation, verification }: { simulation: Simulation; verifica
         <div className="mt-5 border-t border-gray-200 pt-5">
           <p className="pb-3 text-sm text-gray-700">
             The transaction makes the account{' '}
-            <Address address={account.address} own={nameOf(account.address, verification.contracts, you)} /> run a
-            transaction of its own. If it is your account, such as a Safe that you own, these are your assets too.
+            <Address
+              address={account.address}
+              own={account.address === you ? null : nameOf(account.address, verification.contracts, you)}
+              ownTitle={NAME_SOURCE}
+            />{' '}
+            run a transaction of its own. If it is your account, such as a Safe that you own, these are your assets too.
           </p>
           {account.effects.status === 'passed' ? (
             <Effect effects={account.effects.value} owner="account" verification={verification} sources={sources} />

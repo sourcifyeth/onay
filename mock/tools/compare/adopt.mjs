@@ -224,7 +224,7 @@ async function readReview(request) {
  */
 async function readKnown(request, addresses) {
   const load = (path) => import(/* @vite-ignore */ path)
-  const { knownAs, listName, hitText } = await load('/src/address/known.ts')
+  const { knownAs, nameIn, hitText } = await load('/src/address/known.ts')
   const { addressListStore } = await load('/src/context/lists.ts')
   const { tokenListStore } = await load('/src/clear-signing/tokenLists.ts')
   const { verificationFor } = await load('/src/gates/verification.ts')
@@ -234,8 +234,7 @@ async function readKnown(request, addresses) {
   for (const address of addresses) {
     const { trusted, blocked } = knownAs(sources, chainId, null, address)
     if (trusted.length + blocked.length === 0) continue
-    const name = listName(trusted)
-    const hitOf = (hit) => ({ list: hit.list, label: hit.label === name ? name : '', text: hitText(hit) })
+    const hitOf = (hit) => ({ list: hit.list, label: nameIn(hit) ?? '', text: hitText(hit) })
     known[address] = { trusted: trusted.map(hitOf), blocked: blocked.map(hitOf) }
   }
   return known

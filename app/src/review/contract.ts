@@ -220,6 +220,25 @@ export function checkLines(lines: TimedLine[], address: Hex): string[] {
   return [...own.filter(isRead), ...own.filter((line) => !isRead(line))].map((line) => `${line.source} · ${line.text}`)
 }
 
+// Whose claim the name in the source code is, for the card of the
+// address. Null: no source has the source code, so the name is not from
+// source code.
+export function sourceNote(target: Pick<TargetView, 'source' | 'remote'>): string | null {
+  const places = target.remote.filter((place) => place.state === 'verified').map((place) => place.name)
+  switch (target.source) {
+    case 'local':
+      return 'Verified on this machine.'
+    case 'compiling':
+      return 'A claim of Sourcify. This machine is compiling the source code.'
+    case 'differs':
+      return 'A claim of Sourcify. The check on this machine failed.'
+    case 'remote':
+      return `A claim of ${places.join(' and ')}. Not checked on this machine.`
+    case 'none':
+      return null
+  }
+}
+
 // The name of a contract for the page: the name of the source code that
 // this machine verified, else the name that a remote source claims.
 const nameOf = (contract: Contract, context: Context | null) =>

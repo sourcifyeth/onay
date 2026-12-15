@@ -2,10 +2,13 @@
 // from the address book, and the address. A hover, or the focus of the keyboard, opens its card.
 //   in the address book   the blue book, the name of the user, the short address
 //   on a trusted list     the blue seal, the name that the list gives (if it gives one), the short address
+//   on no list             the name in the source code, if the place has it
 //   on a block list       a red triangle, the address in red
 //   looks like a known one  a red diamond, the address in red with a wavy line
 //   not known             a grey question mark, the short address
-// The badge is always in front. The name never stands in place of the address.
+// The badge is always in front. The name never stands in place of the address. One name shows: the
+// name of the user, or else the name of a list, or else the name in the source code. The card has
+// the name in the source code in each case.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { BlockedBadge, BookBadge, LookAlikeBadge, TrustedBadge, UnknownBadge } from './badges'
@@ -59,6 +62,8 @@ export function Address({
   named = false,
   own,
   ownTitle,
+  code,
+  codeNote,
   fallback,
 }: {
   address: string
@@ -70,16 +75,19 @@ export function Address({
   /** the place names the account itself, such as "From:" in a tab, so "You" is left out */
   plain?: boolean
   /**
-   * the place writes its own name for the address, such as the name in the verified source code.
+   * the place writes the name of the address itself, such as the title of the "Contract" section.
    * The name of a list and "You" are then left out. The name of the user always shows.
    */
   named?: boolean
   /**
-   * the name that the place has for the address. It shows after the badge, and the place then
-   * counts as named. `ownTitle` says whose claim the name is.
+   * the name of the contract in its source code. It shows after the badge if neither the user nor
+   * a list names the address. `ownTitle` says whose claim the name is.
    */
   own?: string | null
   ownTitle?: string
+  /** the name in the source code, for a place that writes the name itself. Only the card shows it. */
+  code?: string | null
+  codeNote?: string
   /** the words in the place of a name, if nobody names the address */
   fallback?: string
 }) {
@@ -218,12 +226,13 @@ export function Address({
         ? `box-decoration-clone rounded-md px-1.5 py-0.5 ring-1 ${bad || alike ? 'ring-light-coral-300' : 'ring-gray-300'} hover:bg-gray-50`
         : '-mx-0.5 rounded px-0.5 hover:bg-black/[0.06]'
   const room = badgeAt === 'top-left' ? 'ml-[0.7em]' : badgeAt === 'top-right' ? 'mr-[0.7em]' : ''
-  // The name of the user wins over the name of a list.
+  // One name shows. The name of the user wins over the name of a list, and the name of a list
+  // wins over the name in the source code.
+  const given = book?.name || (named ? null : listName(trusted))
+  const source = given ? null : (own ?? null)
   const silent = named || Boolean(own)
   const name =
-    [you && !plain && !silent ? 'You' : null, book?.name || (silent ? null : listName(trusted))]
-      .filter(Boolean)
-      .join(' · ') || (silent ? '' : (fallback ?? ''))
+    [you && !plain && !silent ? 'You' : null, given].filter(Boolean).join(' · ') || (silent ? '' : (fallback ?? ''))
   const status = bad
     ? 'reported by a block list'
     : alike
@@ -264,16 +273,16 @@ export function Address({
         role="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`${own ? `${own}, ` : ''}${name ? `${name}, ` : ''}${address}, ${status}`}
+        aria-label={`${source ? `${source}, ` : ''}${name ? `${name}, ` : ''}${address}, ${status}`}
         className={`cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-cerulean-blue-400 ${box} ${room} ${
           open ? '!bg-black/[0.1]' : ''
         }`}
       >
         {first && badges}
-        {own && (
+        {source && (
           <>
             <span title={ownTitle} className={style.name}>
-              {own}
+              {source}
             </span>{' '}
           </>
         )}
@@ -334,6 +343,8 @@ export function Address({
               <AddressCard
                 address={address}
                 lists={lists}
+                code={code ?? own}
+                codeNote={code ? codeNote : ownTitle}
                 onDone={() => {
                   hold.current = Date.now() + 1800
                   settle()

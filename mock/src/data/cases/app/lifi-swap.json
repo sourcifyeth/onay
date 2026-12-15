@@ -592,18 +592,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Wrapped BTC (WBTC)",
+          "text": "names it “Wrapped BTC (WBTC)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Wrapped BTC (WBTC)",
+          "text": "names it “Wrapped BTC (WBTC)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Wrapped Bitcoin (WBTC)",
+          "text": "names it “Wrapped Bitcoin (WBTC)”"
         }
       ],
       "blocked": []
@@ -612,18 +612,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "USD Coin (USDC)",
+          "text": "names it “USD Coin (USDC)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "USDCoin (USDC)",
+          "text": "names it “USDCoin (USDC)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "USDC",
+          "text": "names it “USDC”"
         }
       ],
       "blocked": []
@@ -632,18 +632,18 @@
       "trusted": [
         {
           "list": "PQ1 token list",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Tether USD (USDT)",
+          "text": "names it “Tether USD (USDT)”"
         },
         {
           "list": "Uniswap Labs Default",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Tether USD (USDT)",
+          "text": "names it “Tether USD (USDT)”"
         },
         {
           "list": "CoinGecko",
-          "label": "",
-          "text": "has it as a token"
+          "label": "Tether (USDT)",
+          "text": "names it “Tether (USDT)”"
         }
       ],
       "blocked": []

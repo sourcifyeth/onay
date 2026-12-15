@@ -8,7 +8,7 @@
 // an allow list or as a block list.
 
 import type { RegistryIndex } from '@ethereum-sourcify/clear-signing'
-import { listedOn, type ListEntry } from '../clear-signing/tokenLists.ts'
+import { cleanName, MAX_NAME, MAX_SYMBOL, tokenName, tokensAt, type ListEntry } from '../clear-signing/tokenLists.ts'
 import { readCapped, type Fetch } from '../gates/gate.ts'
 import type { Hex } from '../messages.ts'
 import { hostOf } from '../url.ts'
@@ -35,8 +35,9 @@ export type ListId = SourceId | OwnId
 // The most lists that the user can add.
 export const MAX_OWN_LISTS = 30
 
-// Null `chainId`: the address is on the list on every chain.
-export type Entry = { chainId: number | null; address: Hex; label: string }
+// Null `chainId`: the address is on the list on every chain. `name`: the
+// name that the list gives to the address, if the label is not the name.
+export type Entry = { chainId: number | null; address: Hex; label: string; name?: string }
 
 // A file for one chain only. HTTP 404 means that the source has no file
 // for that chain.
@@ -134,16 +135,23 @@ export function parseUniswap(body: unknown, file: ListFile): Entry[] {
 export const PQ1_FILE = 'https://raw.githubusercontent.com/ethereumphone/pq1/master/secure/data/erc20.json'
 
 // The ERC-20 tokens of the PQ1 wallet: one array for all chains. Only the
-// tokens of the chains in the settings are kept. The label is "token"
-// and not the symbol, because a symbol can copy the look of another one.
+// tokens of the chains in the settings are kept. The label is "token".
+// The name and the symbol are the claim of the list: two tokens of the
+// list can have the same symbol.
 export function parsePq1(body: unknown, _file: ListFile, chainIds: number[]): Entry[] {
   if (!Array.isArray(body)) throw new Error('the file is not an array')
   const chains = new Set(chainIds)
   const entries: Entry[] = []
   for (const row of body) {
-    const token = row as { chain_id?: unknown; address?: unknown } | null
+    const token = row as { chain_id?: unknown; address?: unknown; name?: unknown; symbol?: unknown } | null
     if (typeof token?.chain_id !== 'number' || !chains.has(token.chain_id) || !isAddress(token.address)) continue
-    entries.push({ chainId: token.chain_id, address: token.address.toLowerCase() as Hex, label: 'token' })
+    const name = tokenName(cleanName(token.name, MAX_NAME), cleanName(token.symbol, MAX_SYMBOL))
+    entries.push({
+      chainId: token.chain_id,
+      address: token.address.toLowerCase() as Hex,
+      label: 'token',
+      ...(name ? { name } : {}),
+    })
   }
   return entries
 }
@@ -350,7 +358,8 @@ function asEntry(value: unknown): Entry | null {
     entry.chainId === null ? null : isCount(entry.chainId) && entry.chainId > 0 ? entry.chainId : undefined
   const label = text(entry.label, 80)
   if (chainId === undefined || label === null) return null
-  return { chainId, address: entry.address.toLowerCase() as Hex, label }
+  const name = cleanName(entry.name, MAX_NAME + MAX_SYMBOL + 3)
+  return { chainId, address: entry.address.toLowerCase() as Hex, label, ...(name ? { name } : {}) }
 }
 
 const savedFields = (record: Record<string, unknown>): Omit<ListState, 'id' | 'own'> => ({
@@ -395,9 +404,11 @@ export function parseStates(value: unknown): ListState[] {
 // A source counts as stale a day after its last good fetch. A source
 // with a file for each chain is also stale when the last fetch does not
 // have one of the chains. A failed fetch keeps the time of the last good
-// one, so it is tried again.
+// one, so it is tried again. A copy of the PQ1 list that an older version
+// of the app saved has no names: it is stale too.
 export function isStale(state: ListState, chainIds: number[], now: number): boolean {
   if (state.fetchedAt === null || now - state.fetchedAt >= REFRESH_AFTER) return true
+  if (state.id === 'pq1' && state.entries.length > 0 && state.entries.every((entry) => !entry.name)) return true
   return sourceFor(state).perChain && chainIds.some((chain) => !state.chains.includes(chain))
 }
 
@@ -431,6 +442,8 @@ export type Hit = {
   list: string
   kind: ListKind
   label: string
+  // The name that the list gives to the address, if the label is not it.
+  name?: string
   // The web page of the list or of the entry. Null if none.
   link: string | null
 }
@@ -465,6 +478,7 @@ export function hitsFor(states: ListState[], chainId: number, address: Hex): Hit
         kind: source.kind,
         label: entry.label,
         link: state.own ? null : source.repository,
+        ...(entry.name ? { name: entry.name } : {}),
       })
     }
   }
@@ -522,15 +536,13 @@ export function erc7730Hits(index: RegistryIndex, chainId: number, address: Hex)
   }))
 }
 
-// The token lists of the user. No new fetch.
+// The token lists of the user, each with the name that it gives to the
+// token. No new fetch.
 export function tokenListHits(entries: ListEntry[], chainId: number, address: Hex): Hit[] {
-  const names = listedOn(entries, chainId).get(address.toLowerCase() as Hex) ?? []
-  return names.map((name) => ({
-    list: name,
-    kind: 'allow' as const,
-    label: 'token',
-    link: entries.find((entry) => entry.list?.name === name)?.url ?? null,
-  }))
+  return tokensAt(entries, chainId, address).map(({ list, url, token }) => {
+    const name = tokenName(token.name, token.symbol)
+    return { list, kind: 'allow' as const, label: 'token', link: url, ...(name ? { name } : {}) }
+  })
 }
 
 // The names of the token lists of the user that have a list.
