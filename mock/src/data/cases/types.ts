@@ -17,11 +17,11 @@ export interface Change {
   sign: '−' | '+'
   amount: string
   symbol: string
-  /** the name that the token contract gives; absent for ETH */
+  /** the name that the token contract gives; absent for the native coin */
   name?: string | null
-  /** the address of the token; absent for ETH */
+  /** the address of the token; absent for the native coin */
   token?: string
-  /** the token lists of the user that hold the token; absent for ETH and for an NFT */
+  /** the token lists of the user that hold the token; absent for the native coin and for an NFT */
   lists?: string[]
   /** the value in US dollars at the time of the transaction; null if no price is known */
   usd: number | null
@@ -202,6 +202,8 @@ export interface RealCase {
   /** the place where the RPCs give different answers, for a case of that kind */
   differ: { where: string; rpc1: string; rpc2: string; rpc3: string; note: string } | null
   network: { name: string; chainId: number }
+  /** the native coin of the network, as the chain list inside the app names it */
+  coin: { name: string; symbol: string }
   from: { address: string; name: string | null }
   request: { method: string; to: string | null; value: string; valueHex: string; calldata: string; digest: string }
   /** set for a request to sign data. The case then has no simulation: `changes` is empty. */

@@ -1,5 +1,9 @@
 {
   "rpc": "eth.blockrazor.xyz",
+  "coin": {
+    "name": "Ether",
+    "symbol": "ETH"
+  },
   "logs": {
     "chain": [
       "waiting for the light client · Ethereum Mainnet",

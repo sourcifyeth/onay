@@ -21,6 +21,7 @@ const IMPL: Hex = '0x2000000000000000000000000000000000000002'
 const POOL: Hex = '0x3000000000000000000000000000000000000003'
 const FRIEND: Hex = '0x4000000000000000000000000000000000000004'
 const ETH = 10n ** 18n
+const ETHER = { name: 'Ether', symbol: 'ETH', decimals: 18 }
 const word = (value: bigint) => `0x${value.toString(16).padStart(64, '0')}` as Hex
 
 const tokenAbi = ['event Transfer(address indexed from, address indexed to, uint256 value)']
@@ -129,7 +130,7 @@ test('detailName: a proxy keeps its own name if its implementation has no verifi
 })
 
 test('accountRows: each changed account by address, with its values and its slots by slot', () => {
-  assert.deepEqual(accountRows(simulation, contracts, YOU, 'ETH'), [
+  assert.deepEqual(accountRows(simulation, contracts, YOU, ETHER), [
     {
       name: 'Token (proxy)',
       address: getAddress(PROXY),
@@ -178,12 +179,12 @@ test('accountRows: each changed account by address, with its values and its slot
 
 test('accountRows: a contract with no verified name takes the name of a remote source, an account does not', () => {
   const remote: RemoteName = (address) => (address === POOL ? 'UniswapV2Pair' : 'a label')
-  const names = accountRows(simulation, contracts, YOU, 'ETH', remote).map((row) => row.name)
+  const names = accountRows(simulation, contracts, YOU, ETHER, remote).map((row) => row.name)
   assert.deepEqual(names, ['Token (proxy)', 'UniswapV2Pair', 'account', 'you'])
 })
 
 test('accountRows: an implementation with no verified name shows as "implementation"', () => {
-  const [proxy] = accountRows(simulation, [contract(PROXY, 'TokenProxy')], YOU, 'ETH')
+  const [proxy] = accountRows(simulation, [contract(PROXY, 'TokenProxy')], YOU, ETHER)
   assert.equal(proxy.name, 'TokenProxy')
   assert.deepEqual(proxy.implementation, { name: 'implementation', address: getAddress(IMPL) })
 })
@@ -195,7 +196,7 @@ test('accountRows: ten slots for each account, and the count of the rest', () =>
     before: word(0n),
     after: word(1n),
   }))
-  const [pool] = accountRows({ ...simulation, diff: { accounts: [], slots } }, contracts, YOU, 'ETH')
+  const [pool] = accountRows({ ...simulation, diff: { accounts: [], slots } }, contracts, YOU, ETHER)
   assert.deepEqual(
     pool.slots.map((row) => row.slot),
     Array.from({ length: 10 }, (_, index) => word(BigInt(index + 1))),
@@ -204,7 +205,7 @@ test('accountRows: ten slots for each account, and the count of the rest', () =>
 })
 
 test('changedContracts: the rows apart from you and the accounts with no code', () => {
-  const rows = changedContracts(accountRows(simulation, contracts, YOU, 'ETH'))
+  const rows = changedContracts(accountRows(simulation, contracts, YOU, ETHER))
   assert.deepEqual(
     rows.map((row) => row.name),
     ['Token (proxy)', 'Unknown contract'],
@@ -259,7 +260,7 @@ test('eventViews: forty events, and the count of the rest', () => {
 })
 
 test('callRows: each frame in order, with its name, its selector and its value', () => {
-  assert.deepEqual(callRows(simulation, contracts, YOU, 'ETH', explorer), {
+  assert.deepEqual(callRows(simulation, contracts, YOU, ETHER, explorer), {
     calls: [
       {
         depth: 0,
@@ -305,7 +306,7 @@ test('callRows: each frame in order, with its name, its selector and its value',
 test('callRows: a create is a new contract, and a create that failed has an error and no address', () => {
   const NEW: Hex = '0x5000000000000000000000000000000000000005'
   const frames = [frame(0, 'create', NEW), frame(0, 'create', UNKNOWN, { error: 'create collision' })]
-  const { calls } = callRows({ ...simulation, calls: [{ ...simulation.calls[0], frames }] }, contracts, YOU, 'ETH')
+  const { calls } = callRows({ ...simulation, calls: [{ ...simulation.calls[0], frames }] }, contracts, YOU, ETHER)
   assert.deepEqual(
     calls.map(({ name, address, error }) => [name, address, error]),
     [
@@ -317,14 +318,14 @@ test('callRows: a create is a new contract, and a create that failed has an erro
 
 test('callRows: a call to the zero address shows the address', () => {
   const frames = [frame(0, 'call', UNKNOWN)]
-  const { calls } = callRows({ ...simulation, calls: [{ ...simulation.calls[0], frames }] }, contracts, YOU, 'ETH')
+  const { calls } = callRows({ ...simulation, calls: [{ ...simulation.calls[0], frames }] }, contracts, YOU, ETHER)
   assert.equal(calls[0].address, UNKNOWN)
 })
 
 test('callRows: the frames of each call of a batch, sixty at most, and the count of the rest', () => {
   const frames = Array.from({ length: 35 }, () => frame(0, 'call', POOL))
   const call = { ...simulation.calls[0], frames }
-  const { calls, more } = callRows({ ...simulation, calls: [call, call] }, contracts, YOU, 'ETH')
+  const { calls, more } = callRows({ ...simulation, calls: [call, call] }, contracts, YOU, ETHER)
   assert.equal(calls.length, 60)
   assert.equal(more, 10)
 })

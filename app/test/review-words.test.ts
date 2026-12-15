@@ -29,9 +29,11 @@ test('amountText: no zeros at the end, and no point for a whole amount', () => {
   assert.equal(amountText(1_000_000n, 0), '1,000,000')
 })
 
-test('coinText: wei as an amount of the native coin', () => {
-  assert.equal(coinText(15n * 10n ** 17n, 'ETH'), '1.5 ETH')
-  assert.equal(coinText(0n, 'POL'), '0 POL')
+test('coinText: an amount of the native coin, with the decimals of the coin', () => {
+  assert.equal(coinText(15n * 10n ** 17n, { name: 'Ether', symbol: 'ETH', decimals: 18 }), '1.5 ETH')
+  assert.equal(coinText(0n, { name: 'POL', symbol: 'POL', decimals: 18 }), '0 POL')
+  // The Tron RPC counts in sun: one TRX is 10^6.
+  assert.equal(coinText(1_500_000n, { name: 'Tron', symbol: 'TRX', decimals: 6 }), '1.5 TRX')
 })
 
 test('dayText: the day in UTC, not in the time zone of the machine', () => {

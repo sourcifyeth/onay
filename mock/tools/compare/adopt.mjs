@@ -36,7 +36,8 @@ async function readReview(request) {
   const you = accountOf(request) ?? '0x0000000000000000000000000000000000000000'
   const short = (hex) => `${hex.slice(0, 6)}…${hex.slice(-4)}`
   const remote = (address) => contract.remoteNameOf(context, address)
-  const out = { rpc: chain ? hostOf(chain.executionRpc) : null }
+  const coin = coinOf(chainId)
+  const out = { rpc: chain ? hostOf(chain.executionRpc) : null, coin: { name: coin.name, symbol: coin.symbol } }
 
   out.logs = {
     chain: verification.lines.filter((line) => line.source === chain?.mode).map((line) => line.text),
@@ -108,7 +109,6 @@ async function readReview(request) {
       }
     }
     const events = eventViews(simulation, contracts, you, remote)
-    const coin = coinOf(verification.chainId)
     const calls = callRows(simulation, contracts, you, coin, remote)
     out.details = {
       read: { accounts: simulation.reads.accounts, slots: simulation.reads.slots },
@@ -179,7 +179,7 @@ async function readReview(request) {
     const target = contract.targetOf(named, verification, context, you)
     const profile = context?.profiles[named.address]
     const hits = profile?.lists.state === 'known' ? profile.lists.value.hits : []
-    const deployment = profile ? contract.deploymentOf(profile, coinOf(verification.chainId)) : null
+    const deployment = profile ? contract.deploymentOf(profile, coin) : null
     out.trustedLists = contract.trustedListsOf(hits)
     out.blockLists = contract.blockListsOf(hits)
     out.contract = {

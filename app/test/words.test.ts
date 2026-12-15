@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import type { Hex } from '../src/messages.ts'
-import { formatEther, revertText } from '../src/gates/words.ts'
+import { formatCoin, revertText } from '../src/gates/words.ts'
 
 test('revertText: the message of Error, the code of Panic, the selector of a custom error', () => {
   const error = `0x08c379a0${'00'.repeat(31)}20${'00'.repeat(31)}04${Buffer.from('nope').toString('hex')}${'00'.repeat(28)}`
@@ -29,10 +29,15 @@ test('revertText: data in the shape of Error(string) that lies is a custom error
   }
 })
 
-test('formatEther: up to six decimals', () => {
-  assert.equal(formatEther(0n), '0')
-  assert.equal(formatEther(10n ** 18n), '1')
-  assert.equal(formatEther(1_500_000_000_000_000_000n), '1.5')
-  assert.equal(formatEther(1n), '<0.000001')
-  assert.equal(formatEther(123_456_789_000_000n), '0.000123')
+test('formatCoin: up to six digits after the point, for a coin with any count of decimals', () => {
+  assert.equal(formatCoin(0n, 18), '0')
+  assert.equal(formatCoin(10n ** 18n, 18), '1')
+  assert.equal(formatCoin(1_500_000_000_000_000_000n, 18), '1.5')
+  assert.equal(formatCoin(1n, 18), '<0.000001')
+  assert.equal(formatCoin(123_456_789_000_000n, 18), '0.000123')
+  // TRX has 6 decimals, so the smallest unit shows.
+  assert.equal(formatCoin(1_500_000n, 6), '1.5')
+  assert.equal(formatCoin(1n, 6), '0.000001')
+  assert.equal(formatCoin(25n, 2), '0.25')
+  assert.equal(formatCoin(7n, 0), '7')
 })

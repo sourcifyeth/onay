@@ -31,6 +31,7 @@ const FRIEND: Hex = '0x4000000000000000000000000000000000000004'
 const OLD: Hex = '0x5000000000000000000000000000000000000005'
 const LABELLED: Hex = '0x6000000000000000000000000000000000000006'
 const ETH = 10n ** 18n
+const ETHER = { name: 'Ether', symbol: 'ETH', decimals: 18 }
 const SOURCIFY = (address: Hex) => `https://repo.sourcify.dev/1/${getAddress(address)}`
 
 const claim = (name: string, change: Partial<Found> = {}): Found => ({
@@ -503,7 +504,7 @@ test('deploymentOf: the day, the block, the transaction, the balance and the dep
         eth: known(ETH),
       } as Profile['deployer'],
     }),
-    'POL',
+    { name: 'POL', symbol: 'POL', decimals: 18 },
   )
   assert.deepEqual(view, {
     deployed: '5 June 2020',
@@ -522,7 +523,7 @@ test('deploymentOf: the day, the block, the transaction, the balance and the dep
 })
 
 test('deploymentOf: null for each fact that is not known, and no deployer with no address', () => {
-  assert.deepEqual(deploymentOf(profile(), 'ETH'), {
+  assert.deepEqual(deploymentOf(profile(), ETHER), {
     deployed: null,
     block: null,
     creationTx: null,
@@ -540,7 +541,7 @@ test('deploymentOf: a deployer that is a contract has no count of transactions',
     firstTransaction: known(null),
     eth: PENDING,
   } as Profile['deployer']
-  assert.deepEqual(deploymentOf(profile({ deployer }), 'ETH').deployer, {
+  assert.deepEqual(deploymentOf(profile({ deployer }), ETHER).deployer, {
     address: getAddress(FRIEND),
     kind: 'a contract',
     sent: null,
@@ -550,7 +551,7 @@ test('deploymentOf: a deployer that is a contract has no count of transactions',
 })
 
 test('deploymentOf: running while the deployment, its day, the balance or the deployer is pending', () => {
-  const running = (change: Partial<Profile>) => deploymentOf(profile(change), 'ETH').running
+  const running = (change: Partial<Profile>) => deploymentOf(profile(change), ETHER).running
   assert.equal(running({ deployment: PENDING }), true)
   assert.equal(running({ deployedAt: PENDING }), true)
   assert.equal(running({ eth: PENDING }), true)

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Bang, Seal, Tick } from '../Icons.tsx'
 import { CopyAddress } from './parts.tsx'
 import { tokenState, type TokenView } from './simulation.ts'
+import { UNKNOWN_COIN } from '../rpc/catalog.ts'
 
 // Blue with a tick if a token list holds the token, amber with a mark if
 // none does. The same form as the seal of the site.
@@ -57,9 +58,7 @@ function TokenDetails({ token, asked }: { token: TokenView; asked: string[] }) {
       <span className="flex items-center gap-2.5 pb-3">
         <TokenIcon token={token} />
         <span className="min-w-0">
-          <b className="block font-semibold break-words text-gray-900">
-            {state === 'native' ? 'Ether' : (token.name ?? token.symbol)}
-          </b>
+          <b className="block font-semibold break-words text-gray-900">{token.name ?? token.symbol}</b>
           <span className="block text-xs text-gray-500">
             {token.symbol}
             {token.nft && ' · NFT collection'}
@@ -74,6 +73,11 @@ function TokenDetails({ token, asked }: { token: TokenView; asked: string[] }) {
           <span>
             The currency of the network. It is not a token contract, so it has no address and nobody can make a copy of
             it.
+            <span className="block pt-1.5 text-xs text-gray-500">
+              {token.symbol === UNKNOWN_COIN.symbol
+                ? 'The chain list of the app has no coin for this network. Onay counts the amount with 18 decimals.'
+                : 'Its name and its decimals come from the chain list of ethereum-lists/chains.'}
+            </span>
           </span>
         </span>
       )}

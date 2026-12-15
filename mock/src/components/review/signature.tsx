@@ -2,6 +2,7 @@
 // message. Such a request runs nothing on the chain, so the page has no simulation. For the forms
 // that it knows (a permit, an order), it says what the signature gives to the one who holds it.
 import { useState, type ReactNode } from 'react'
+import { coinLabel } from '../../data/cases'
 import type { RealCase, SignatureRequest } from '../../data/cases/types'
 import { Address } from '../address/Address'
 import { WarningIcon } from '../Icons'
@@ -112,7 +113,7 @@ export function SignatureSimulation() {
                 `${safeTx.dataBytes} bytes of call data that Onay cannot decode`
               )}
             </Fact>
-            <Fact label="ETH sent" narrow>
+            <Fact label={`${coinLabel(c.coin)} sent`} narrow>
               {safeTx.value}
             </Fact>
           </dl>

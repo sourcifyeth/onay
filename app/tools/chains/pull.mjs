@@ -1,8 +1,10 @@
 // Writes src/rpc/catalogData.ts: the chains that Sourcify supports, with what the app needs for
-// each one. The source is the chain file of Sourcify, which its server reads. The symbol of the
-// native coin comes from the chain list of ethereum-lists/chains.
+// each one. The source is the chain file of Sourcify, which its server reads. The native coin comes
+// from the chain list of ethereum-lists/chains, and `coins.ts` corrects it with a table that a
+// person keeps. The script writes nothing while a coin has a problem that no person checked.
 // Run: node tools/chains/pull.mjs
 import { writeFile } from 'node:fs/promises'
+import { coinFor } from './coins.ts'
 
 const SOURCE = 'https://raw.githubusercontent.com/sourcifyeth/sourcify-chains/main/sourcify-chains-default.json'
 const COINS = 'https://chainid.network/chains.json'
@@ -17,12 +19,13 @@ const slug = (value) => (typeof value === 'string' && /^[a-z0-9-]+$/.test(value)
 
 const listed = await fetch(COINS)
 if (!listed.ok) throw new Error(`${COINS} answered ${listed.status}`)
-// The app counts the native coin with 18 decimals, so a coin with another count gets no symbol.
-const coins = new Map(
-  (await listed.json())
-    .filter(({ nativeCurrency: coin }) => coin?.decimals === 18 && /^[A-Za-z0-9.$]{1,12}$/.test(coin.symbol))
-    .map((chain) => [chain.chainId, chain.nativeCurrency.symbol]),
-)
+const coins = new Map((await listed.json()).map((chain) => [chain.chainId, chain]))
+const problems = []
+const coinOf = (id, name) => {
+  const { coin, problem } = coinFor(id, name, coins)
+  if (problem) problems.push(problem)
+  return coin
+}
 
 const response = await fetch(SOURCE)
 if (!response.ok) throw new Error(`${SOURCE} answered ${response.status}`)
@@ -39,7 +42,7 @@ const chains = Object.entries(await response.json())
     return {
       id: Number(id),
       name: chain.sourcifyName.slice(0, 60),
-      coin: coins.get(Number(id)) ?? null,
+      coin: coinOf(Number(id), chain.sourcifyName),
       etherscan: chain.etherscanApi?.supported === true,
       blockscout: plain(blockscout?.url) ? blockscout.url.replace(/\/+$/, '') : null,
       pro: blockscout?.proApi === true,
@@ -55,5 +58,13 @@ import type { CatalogChain } from './catalog.ts'
 
 export const CATALOG_DATA: CatalogChain[] = ${JSON.stringify(chains, null, 1)}
 `
+if (problems.length > 0) {
+  console.error(`${problems.length} coins need a look. Add each chain to a table in tools/chains/coins.ts:`)
+  for (const problem of problems) console.error(`  ${problem}`)
+  process.exit(1)
+}
 await writeFile(OUT, text)
-console.log(`${chains.length} chains`)
+const none = chains.filter((chain) => chain.coin === null)
+console.log(
+  `${chains.length} chains, ${none.length} with no coin: ${none.map((chain) => `${chain.id} ${chain.name}`).join(', ')}`,
+)

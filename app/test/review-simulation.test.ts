@@ -66,14 +66,33 @@ test('iconOf: the icon of a token, null for a chain with no folder', () => {
 
 test('nativeToken: the coin of the chain, with the logo of Ethereum for ether', () => {
   assert.deepEqual(
-    [1, 8453, 137, 56].map((id) => [nativeToken(id).symbol, nativeToken(id).icon]),
+    [1, 8453, 137, 56].map((id) => [nativeToken(id).symbol, nativeToken(id).name, nativeToken(id).icon]),
     [
-      ['ETH', 'chains/1.png'],
-      ['ETH', 'chains/1.png'],
-      ['POL', 'chains/137.png'],
-      ['BNB', 'chains/56.png'],
+      ['ETH', 'Ether', 'chains/1.png'],
+      ['ETH', 'Ether', 'chains/1.png'],
+      ['POL', 'POL', 'chains/137.png'],
+      ['BNB', 'BNB Chain Native Token', 'chains/56.png'],
     ],
   )
+  // A chain with no known coin has a neutral word, and no address.
+  assert.deepEqual(nativeToken(999_999_999_999), {
+    symbol: 'native coin',
+    name: 'Native coin',
+    address: null,
+    lists: [],
+    nft: false,
+    icon: null,
+  })
+})
+
+test('changesOf: the native coin counts with the decimals of its chain', () => {
+  // The Tron RPC counts in sun: 2,500,000 is 2.5 TRX.
+  const tron: TokenSources = { chainId: 728126428, listed: new Map() }
+  const run = effects([{ asset: { kind: 'native' }, delta: -2_500_000n }])
+  assert.deepEqual(changesOf(run, tron, new Map([[NATIVE, 0.3]])), [
+    { sign: '−', amount: '2.5', token: nativeToken(728126428), usd: 0.75 },
+  ])
+  assert.equal(nativeToken(728126428).symbol, 'TRX')
 })
 
 test('tokenView: the facts of the token, its lists by the address in lower case, and its icon', () => {

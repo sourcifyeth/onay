@@ -48,7 +48,7 @@ interface TokenFacts {
 
 const factsOf = (change: Change): TokenFacts => ({ ...change, address: change.token })
 
-/** 'native' is ETH. An NFT has no state, because token lists hold only fungible tokens. */
+/** 'native' is the coin of the network. An NFT has no state, because token lists hold only fungible tokens. */
 const tokenState = (token: TokenFacts) =>
   !token.address ? 'native' : token.nft ? 'none' : token.lists?.length ? 'listed' : 'unlisted'
 
@@ -114,7 +114,8 @@ function CopyAddress({ address }: { address: string }) {
 
 /** the details of a token: where it is known from, and its full address */
 function TokenDetails({ token }: { token: TokenFacts }) {
-  const asked = useCase().tokenLists ?? []
+  const c = useCase()
+  const asked = c.tokenLists ?? []
   const state = tokenState(token)
   return (
     <span className="block cursor-default rounded-xl border border-gray-200 bg-white p-4 text-left text-sm leading-relaxed font-normal whitespace-normal text-gray-600 shadow-lg">
@@ -122,7 +123,7 @@ function TokenDetails({ token }: { token: TokenFacts }) {
         <TokenIcon token={token} />
         <span className="min-w-0">
           <b className="block font-semibold break-words text-gray-900">
-            {state === 'native' ? 'Ether' : (token.name ?? token.symbol)}
+            {state === 'native' ? c.coin.name : (token.name ?? token.symbol)}
           </b>
           <span className="block text-xs text-gray-500">
             {token.symbol}
@@ -138,6 +139,11 @@ function TokenDetails({ token }: { token: TokenFacts }) {
           <span>
             The currency of the network. It is not a token contract, so it has no address and nobody can make a copy of
             it.
+            <span className="block pt-1.5 text-xs text-gray-500">
+              {c.coin.symbol === 'native coin'
+                ? 'The chain list of the app has no coin for this network. Onay counts the amount with 18 decimals.'
+                : 'Its name and its decimals come from the chain list of ethereum-lists/chains.'}
+            </span>
           </span>
         </span>
       )}

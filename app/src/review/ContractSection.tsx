@@ -30,7 +30,7 @@ import { usePanel } from './panelContext.ts'
 import { Alert, AlertMark, CheckMark, Fact, Hint, Negative, OutLink, Positive, Section, Spinner } from './parts.tsx'
 import { accountOf } from './request.ts'
 import { checksum } from './words.ts'
-import { coinOf } from '../rpc/catalog.ts'
+import { coinLabel, coinOf } from '../rpc/catalog.ts'
 
 const OFAC = 'OFAC sanctions'
 
@@ -283,7 +283,9 @@ function ContractPanel({ address }: { address: Hex }) {
       </p>
     )
   }
-  const view = deploymentOf(profile, coinOf(verification.chainId))
+  const coin = coinOf(verification.chainId)
+  const view = deploymentOf(profile, coin)
+  const holdings = `${coinLabel(coin)} holdings`
   const running = context?.status === 'running'
   const { deployer } = view
   return (
@@ -298,7 +300,7 @@ function ContractPanel({ address }: { address: Hex }) {
           <Unknown running={running} />
         )}
       </Fact>
-      <Fact label="ETH holdings">{view.balance ?? <Unknown running={running} />}</Fact>
+      <Fact label={holdings}>{view.balance ?? <Unknown running={running} />}</Fact>
       <Fact label="Deployer">
         {deployer ? (
           <>
@@ -313,7 +315,7 @@ function ContractPanel({ address }: { address: Hex }) {
               <Fact narrow label="First transaction">
                 {deployer.first ?? <Unknown running={running} />}
               </Fact>
-              <Fact narrow label="ETH holdings">
+              <Fact narrow label={holdings}>
                 {deployer.balance ?? <Unknown running={running} />}
               </Fact>
             </dl>

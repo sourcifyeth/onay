@@ -6,7 +6,7 @@
 import type { RealCase, Site, Target } from './types'
 
 /** a case as the generator writes it */
-type Generated = Omit<RealCase, 'site' | 'others' | 'rpc' | 'eventWarnings' | 'known'> & {
+type Generated = Omit<RealCase, 'site' | 'others' | 'rpc' | 'coin' | 'eventWarnings' | 'known'> & {
   site: Omit<Site, 'blockLists'> & { blockList?: string }
   others: { name: string; address: string; verified: boolean }[]
 }
@@ -14,6 +14,7 @@ type Generated = Omit<RealCase, 'site' | 'others' | 'rpc' | 'eventWarnings' | 'k
 /** the values of one run of the app */
 interface FromApp {
   rpc: string | null
+  coin?: RealCase['coin']
   logs: { chain: string[]; simulation: string[]; source?: string[] }
   site?: Site
   changes?: RealCase['changes']
@@ -31,6 +32,9 @@ interface FromApp {
   details: Partial<RealCase['details']>
 }
 
+/** the coin at the start of a label: "ETH holdings". A network with no known coin has a plain word. */
+export const coinLabel = (coin: RealCase['coin']) => (coin.symbol === 'native coin' ? 'Coin' : coin.symbol)
+
 const generated = import.meta.glob<Generated>('./real/*.json', { eager: true, import: 'default' })
 const fromApp = import.meta.glob<FromApp>('./app/*.json', { eager: true, import: 'default' })
 
@@ -40,6 +44,7 @@ function merge(base: Generated, app: FromApp | undefined): RealCase {
   return {
     ...base,
     rpc: app?.rpc ?? 'eth.blockrazor.xyz',
+    coin: app?.coin ?? { name: 'Ether', symbol: 'ETH' },
     logs: app?.logs,
     site: app?.site ?? {
       ...base.site,

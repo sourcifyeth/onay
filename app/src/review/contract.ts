@@ -17,7 +17,8 @@ import { claimText, failureOf, type Found } from '../gates/sourcify.ts'
 import type { TimedLine, Verification } from '../gates/verification.ts'
 import type { Hex } from '../messages.ts'
 import { implementationsOf } from '../simulationCard.ts'
-import { amountText, checksum, dayText } from './words.ts'
+import { checksum, coinText, dayText } from './words.ts'
+import type { Coin } from '../rpc/catalog.ts'
 
 // 'local': this machine compiled the source code, and the result is the
 // code on the chain. 'compiling': that check runs. 'remote': a remote
@@ -373,7 +374,7 @@ export type DeploymentView = {
 const known = <T>(fact: Fact<T>): T | null => (fact.state === 'known' ? fact.value : null)
 
 // The facts of the "Contract details" panel.
-export function deploymentOf(profile: Profile, coin: string): DeploymentView {
+export function deploymentOf(profile: Profile, coin: Coin): DeploymentView {
   const { deployer } = profile
   const deployment = known(profile.deployment)
   const deployedAt = known(profile.deployedAt)
@@ -388,7 +389,7 @@ export function deploymentOf(profile: Profile, coin: string): DeploymentView {
     deployed: deployedAt === null ? null : dayText(deployedAt),
     block: deployment?.block ?? null,
     creationTx: deployment?.transactionHash ?? null,
-    balance: eth === null ? null : `${amountText(eth, 18)} ${coin}`,
+    balance: eth === null ? null : coinText(eth, coin),
     deployer:
       address === null
         ? null
@@ -397,7 +398,7 @@ export function deploymentOf(profile: Profile, coin: string): DeploymentView {
             kind: kind === null ? null : kind === 'account' ? 'an account' : 'a contract',
             sent: nonce === null ? null : nonce.toLocaleString('en-US'),
             first: first ? dayText(first.time) : null,
-            balance: deployerEth === null ? null : `${amountText(deployerEth, 18)} ${coin}`,
+            balance: deployerEth === null ? null : coinText(deployerEth, coin),
           },
     running: facts.some((fact) => fact.state === 'pending'),
   }

@@ -13,6 +13,7 @@ import type { Hex, SigningRequest } from '../messages.ts'
 import { accountOf } from './request.ts'
 import { cents, nativeToken, tokenView, type AllowanceView, type ChangeView, type TokenSources } from './simulation.ts'
 import { amountText, checksum, exactText } from './words.ts'
+import { coinOf, type Coin } from '../rpc/catalog.ts'
 
 // One value of the typed data. A part of a struct or of a list has a
 // larger depth.
@@ -395,11 +396,12 @@ function orderChange(
   const size = sign === '−' ? more : less
   if (item.token === null) {
     const price = prices?.get(NATIVE)
+    const { decimals } = coinOf(sources.chainId)
     return {
       sign,
-      amount: amountText(size, 18),
+      amount: amountText(size, decimals),
       token: nativeToken(sources.chainId),
-      usd: price === undefined ? null : cents(dollars(size, 18, price)),
+      usd: price === undefined ? null : cents(dollars(size, decimals, price)),
     }
   }
   const facts = tokens[item.token]
@@ -486,11 +488,11 @@ export type RefundView = {
   receiver: string | null
 }
 
-export function refundView(refund: Refund, tokens: Tokens, coin: string): RefundView {
+export function refundView(refund: Refund, tokens: Tokens, coin: Coin): RefundView {
   const facts = refund.token === null ? undefined : tokens[refund.token]
-  const decimals = refund.token === null ? 18 : (facts?.decimals ?? 0)
+  const decimals = refund.token === null ? coin.decimals : (facts?.decimals ?? 0)
   return {
-    symbol: refund.token === null ? coin : (facts?.symbol ?? 'units of the token'),
+    symbol: refund.token === null ? coin.symbol : (facts?.symbol ?? 'units of the token'),
     token: refund.token && checksum(refund.token),
     forEachGas: exactText(refund.gasPrice, decimals),
     onTop: amountText(refund.baseGas * refund.gasPrice, decimals),

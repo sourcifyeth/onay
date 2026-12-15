@@ -2,6 +2,7 @@
 // simulation, the source code verification, and the facts about the contract. Each one reads the
 // case, which is the trace of a real transaction.
 import { useState, type ReactNode } from 'react'
+import { coinLabel } from '../../data/cases'
 import type { RealCase } from '../../data/cases/types'
 import { Address } from '../address/Address'
 import { WarningIcon } from '../Icons'
@@ -533,7 +534,7 @@ export function ContractPanel({ c }: { c: RealCase }) {
       <Fact label="Creation transaction">
         {target.creationTx ? <span className="font-mono text-[13px] break-all">{target.creationTx}</span> : unknown}
       </Fact>
-      <Fact label="ETH holdings">{target.balance ?? unknown}</Fact>
+      <Fact label={`${coinLabel(c.coin)} holdings`}>{target.balance ?? unknown}</Fact>
       <Fact label="Deployer">
         {deployer ? (
           <>
@@ -548,7 +549,7 @@ export function ContractPanel({ c }: { c: RealCase }) {
               <Fact narrow label="First transaction">
                 {deployer.first ?? unknown}
               </Fact>
-              <Fact narrow label="ETH holdings">
+              <Fact narrow label={`${coinLabel(c.coin)} holdings`}>
                 {deployer.balance ?? unknown}
               </Fact>
             </dl>

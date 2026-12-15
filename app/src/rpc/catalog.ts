@@ -1,16 +1,22 @@
 // The chains that the app knows: the list of Sourcify, on which the app can
 // check the source code of a contract, and the endpoints that the app
-// starts with. The list is a claim of Sourcify, and the symbol of a native
-// coin is a claim of the chain list of ethereum-lists/chains. This module
-// has no browser or Tauri calls, so the tests run it.
+// starts with. The list is a claim of Sourcify. The native coin of a chain
+// is a claim of the chain list of ethereum-lists/chains, with the
+// corrections of `tools/chains/coins.ts`. This module has no browser or
+// Tauri calls, so the tests run it.
 
 import { CATALOG_DATA } from './catalogData.ts'
+
+// The native coin of a chain: the coin that pays for gas. An amount of the
+// chain is a count of its smallest unit, and `decimals` says how many of
+// its digits stand after the point.
+export type Coin = { name: string; symbol: string; decimals: number }
 
 export type CatalogChain = {
   id: number
   name: string
-  // The symbol of the native coin, such as POL. Null: not known.
-  coin: string | null
+  // Null: not known.
+  coin: Coin | null
   // Etherscan has the chain.
   etherscan: boolean
   // The Blockscout instance of the chain, if any.
@@ -94,15 +100,16 @@ const byId = new Map(CATALOG.map((chain) => [chain.id, chain]))
 
 export const catalogChain = (id: number): CatalogChain | undefined => byId.get(id)
 
-// How the page names the native coin of a chain that has no known symbol.
-export const UNKNOWN_COIN = 'native coin'
+// How the page names the native coin of a chain that has no known coin.
+// It counts such a coin with 18 decimals, as nearly each chain does.
+export const UNKNOWN_COIN: Coin = { name: 'Native coin', symbol: 'native coin', decimals: 18 }
+
+// The coin at the start of a label: "ETH holdings", "Coin holdings".
+export const coinLabel = (coin: Coin): string => (coin === UNKNOWN_COIN ? 'Coin' : coin.symbol)
 
 // The native coin of a chain as the Clear Signing library takes it.
-// Null: no known symbol, so the library shows its amounts raw.
-export function nativeCurrencyOf(id: number): { name: string; symbol: string; decimals: number } | null {
-  const coin = byId.get(id)?.coin
-  return coin ? { name: coin === 'ETH' ? 'Ether' : coin, symbol: coin, decimals: 18 } : null
-}
+// Null: no known coin, so the library shows its amounts raw.
+export const nativeCurrencyOf = (id: number): Coin | null => byId.get(id)?.coin ?? null
 
 // The chains with a logo in `public/chains/`, from the icon set of Trust
 // Wallet. The app ships the files, so a logo needs no request.
@@ -122,10 +129,10 @@ export function chainIconOf(id: number | null): string | null {
 
 // The logo of the native coin: ether has the logo of Ethereum on each
 // chain, and another coin has the logo of its chain.
-export const coinIconOf = (id: number): string | null => chainIconOf(coinOf(id) === 'ETH' ? 1 : id)
+export const coinIconOf = (id: number): string | null => chainIconOf(coinOf(id).symbol === 'ETH' ? 1 : id)
 
-// The symbol of the native coin of a chain. It has 18 decimals.
-export const coinOf = (id: number | null): string => (id === null ? undefined : byId.get(id)?.coin) ?? UNKNOWN_COIN
+// The native coin of a chain.
+export const coinOf = (id: number | null): Coin => (id === null ? undefined : byId.get(id)?.coin) ?? UNKNOWN_COIN
 
 // The free endpoint of a chain, if any: the one of the app, else the open
 // one of the chain file.

@@ -38,7 +38,7 @@ import { AllowanceList, ChangeColumn } from './SimulationSection.tsx'
 import { ClearFields, Provenance } from './TransactionSection.tsx'
 import { clearViewOf } from './transaction.ts'
 import { coinText, count } from './words.ts'
-import { coinOf } from '../rpc/catalog.ts'
+import { coinLabel, coinOf } from '../rpc/catalog.ts'
 
 type TypedFields = Extract<Fields, { kind: 'typedData' }>
 type MessageFields = Extract<Fields, { kind: 'message' }>
@@ -272,7 +272,7 @@ function SafeTransaction({ safeTx }: { safeTx: Known<'safeTx'> }) {
             `${dataBytes} bytes of call data that Onay cannot decode`
           )}
         </Fact>
-        <Fact label={`${coin} sent`} narrow>
+        <Fact label={`${coinLabel(coin)} sent`} narrow>
           {coinText(safeTx.value, coin)}
         </Fact>
       </dl>

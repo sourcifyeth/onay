@@ -12,6 +12,7 @@ import type { AssetChange, Effects, EventLog, EventWarning, Permission, TokenFac
 import { nameSlots, type NamedSlot } from './gates/layout.ts'
 import type { Frame, Simulation } from './gates/simulation.ts'
 import { short } from './gates/words.ts'
+import type { Coin } from './rpc/catalog.ts'
 
 // An allowance above this is more than any token has: "Unlimited".
 export const UNLIMITED = 1n << 255n
@@ -108,10 +109,10 @@ export function tokenAmount(value: bigint, token: Hex, facts: TokenFacts | undef
 
 // One asset row in words, without the sign: "1.5 ETH", "250 USDC",
 // "BAYC #3941", "3 × ITEM #5".
-export function assetText(change: AssetChange, tokens: Effects['tokens'], coin: string): string {
+export function assetText(change: AssetChange, tokens: Effects['tokens'], coin: Coin): string {
   const { asset } = change
   const size = change.delta < 0n ? -change.delta : change.delta
-  if (asset.kind === 'native') return `${amountText(size, 18)} ${coin}`
+  if (asset.kind === 'native') return `${amountText(size, coin.decimals)} ${coin.symbol}`
   const facts = tokens[asset.token]
   if (asset.kind === 'erc20') return tokenAmount(size, asset.token, facts)
   const ticker = tickerOf(asset.token, facts)

@@ -13,7 +13,8 @@ import { coinIconOf, coinOf } from '../rpc/catalog.ts'
 // What the page knows about one token.
 export type TokenView = {
   symbol: string
-  // The name that the token contract gives. Null for the native coin.
+  // The name that the token contract gives, or the name of the native coin
+  // in the chain list of the app.
   name: string | null
   // Null for the native coin.
   address: string | null
@@ -83,7 +84,8 @@ export type TokenSources = {
 }
 
 export function nativeToken(chainId: number): TokenView {
-  return { symbol: coinOf(chainId), name: null, address: null, lists: [], nft: false, icon: coinIconOf(chainId) }
+  const { symbol, name } = coinOf(chainId)
+  return { symbol, name, address: null, lists: [], nft: false, icon: coinIconOf(chainId) }
 }
 
 export function tokenView(
@@ -113,11 +115,12 @@ function changeOf(change: AssetChange, effects: Effects, sources: TokenSources, 
   const { asset } = change
   if (asset.kind === 'native') {
     const price = prices?.get(NATIVE)
+    const { decimals } = coinOf(sources.chainId)
     return {
       sign,
-      amount: amountText(size, 18),
+      amount: amountText(size, decimals),
       token: nativeToken(sources.chainId),
-      usd: price === undefined ? null : cents(dollars(size, 18, price)),
+      usd: price === undefined ? null : cents(dollars(size, decimals, price)),
     }
   }
   const facts = effects.tokens[asset.token]

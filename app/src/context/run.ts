@@ -590,7 +590,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
           `${prefix}eth_getProof ${short(target)}`,
           () => accountState(access, target, block!),
           (state) =>
-            `${amountText(state.balance, 18)} ${coinOf(chain.id)} · nonce ${state.nonce.toLocaleString('en-US')}`,
+            `${amountText(state.balance, coinOf(chain.id).decimals)} ${coinOf(chain.id).symbol} · nonce ${state.nonce.toLocaleString('en-US')}`,
         )
         publish()
       }

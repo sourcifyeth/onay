@@ -3,6 +3,8 @@
 
 import { getAddress } from 'ethers'
 
+import type { Coin } from '../rpc/catalog.ts'
+
 // An amount with a few digits after the point, fewer for a large amount,
 // and no zeros at the end: "0.62496482", "963.0933", "1,250.5". An
 // amount that is too small for these digits is not zero, and says so.
@@ -30,8 +32,9 @@ export function exactText(value: bigint, decimals: number): string {
   return fraction ? `${whole}.${fraction}` : whole
 }
 
-// An amount of the native coin of a chain, such as "1.5 POL".
-export const coinText = (wei: bigint, coin: string) => `${amountText(wei, 18)} ${coin}`
+// An amount of the native coin of a chain, such as "1.5 POL". The amount
+// is in the smallest unit of the coin.
+export const coinText = (amount: bigint, coin: Coin) => `${amountText(amount, coin.decimals)} ${coin.symbol}`
 
 // A day in UTC: "5 June 2020". The time is in milliseconds.
 export const dayText = (time: number) =>
