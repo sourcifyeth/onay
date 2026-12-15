@@ -58,13 +58,6 @@ export const STRANGER_TWIN = '0x61C3F09a5E2d7B4c8A1f63D0e9B27C5a4f1ED306'
 /** made up for the mock: a second address that no list knows, and that looks like no other */
 export const OTHER = '0x3fA9c1D7e2B4605F8aE3d91C6b70F2a5E8c4B19d'
 
-/** made up for the mock: a token on no list, whose own code answers with the name of USDC */
-export const FAKE_USDC = '0x7E3a9C5d1B4f6082A9cD35e1F07b2C48d6A0B913'
-
-/** the name that the code of a contract gives for itself. It is the claim of that contract. */
-const SELF_NAMES: Record<string, string> = { [FAKE_USDC.toLowerCase()]: 'USD Coin (USDC)' }
-export const selfName = (address: string): string | null => SELF_NAMES[address.toLowerCase()] ?? null
-
 /** the account that signs in the mock */
 export const YOU = VITALIK
 
@@ -326,7 +319,6 @@ const DISPLAY: Record<string, string> = Object.fromEntries(
     TYPO,
     YOUR_TWIN,
     STRANGER_TWIN,
-    FAKE_USDC,
     OTHER,
   ].map((address) => [address.toLowerCase(), address]),
 )

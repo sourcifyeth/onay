@@ -12,7 +12,6 @@ import { BlockedBadge, BookBadge, LookAlikeBadge, TrustedBadge, UnknownBadge } f
 import { AddressStyleContext, type Cue, type Place } from './style'
 import {
   DAI,
-  FAKE_USDC,
   LOOKALIKE,
   NICK,
   OLD_FRIEND,
@@ -196,21 +195,18 @@ function ContractHead({
   contract,
   proxy = false,
   verified = true,
-  note,
 }: {
   address: string
   /** the name in the verified source code. Null: no source code. */
   contract: string | null
   proxy?: boolean
   verified?: boolean
-  note?: ReactNode
 }) {
   // The name of a trusted list is the title. The name in the source code is then in the card.
   const listed = namingHit(useKnown(address).trusted)
   return (
     <div className="rounded-2xl bg-white px-5 py-5 shadow-[0_10px_30px_-14px_rgba(7,30,82,0.22)]">
       <p className="pb-3 text-sm font-semibold text-gray-900">Contract</p>
-      {note}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span title={listed ? listNameTitle(listed) : undefined} className="text-lg font-semibold text-gray-900">
           {listed?.label ?? contract ?? 'Unknown contract'}
@@ -625,26 +621,6 @@ export function AddressesPage() {
               about="No list has this contract. The title is the name in the source code, and the badge is the question mark."
             >
               <ContractHead address={STRANGER} contract="RewardsDistributor" />
-            </Variant>
-            <Variant
-              label="a token that copies the name"
-              about="No list has this address. Its own code answers “USD Coin (USDC)”. That name shows nowhere in the section. The amber box is an idea, not decided."
-            >
-              <ContractHead
-                address={FAKE_USDC}
-                contract={null}
-                verified={false}
-                note={
-                  <Alert tone="amber" className="mb-3">
-                    <b className="font-semibold">
-                      This contract calls itself “USD Coin (USDC)”, and no token list of yours has it.
-                    </b>
-                    <span className="block pt-0.5 text-xs text-gray-600">
-                      Your lists have a USDC at another address. Any contract can give any name.
-                    </span>
-                  </Alert>
-                }
-              />
             </Variant>
           </Variants>
         </Block>

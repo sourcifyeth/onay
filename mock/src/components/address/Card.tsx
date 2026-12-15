@@ -17,7 +17,6 @@ import {
   alikeLine,
   alikeText,
   knownAs,
-  selfName,
   useWorld,
   lookAlikeIn,
   removeEntry,
@@ -208,12 +207,6 @@ export function AddressCard({
 
       {you && <Head>Your account</Head>}
       {unknown && !alike && <Head badge={<UnknownBadge />}>Not in your Address Book or your lists</Head>}
-      {unknown && selfName(address) && (
-        <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[13px] leading-snug text-gray-800 ring-1 ring-amber-300">
-          The contract calls itself <b className="font-semibold">“{selfName(address)}”</b>. That is its own claim: any
-          contract can give any name.
-        </p>
-      )}
 
       {!alike && (
         <div className="flex items-start gap-2">

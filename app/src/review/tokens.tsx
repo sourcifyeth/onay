@@ -25,11 +25,12 @@ export function TokenIcon({ token, small = false }: { token: TokenView; small?: 
   return (
     <span className={`relative shrink-0 ${size}`}>
       {failed || !token.icon ? (
+        // The letter stands for a picture, so it is not text of the page.
         <span
-          className={`flex items-center justify-center rounded-full bg-gray-200 text-[11px] font-semibold text-gray-600 ${size}`}
-        >
-          {token.symbol[0]}
-        </span>
+          aria-hidden
+          data-letter={token.symbol[0]}
+          className={`flex items-center justify-center rounded-full bg-gray-200 text-[11px] font-semibold text-gray-600 before:content-[attr(data-letter)] ${size}`}
+        />
       ) : (
         <img
           src={token.icon}
