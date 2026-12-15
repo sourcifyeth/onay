@@ -11,7 +11,7 @@
     "package:first": "pnpm package && zip -q -j onay-extension.zip key.pem"
   },
   "devDependencies": {
-    "@types/chrome": "0.3.8",
+    "@types/chrome": "0.3.10",
     "@types/node": "24.19.4",
     "typescript": "6.0.3"
   }

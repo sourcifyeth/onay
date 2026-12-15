@@ -20,4 +20,4 @@ minimumReleaseAgeExclude:
 # ethers pins ws to 8.21.0, which has GHSA-37g9-w4hg-h9qr. Remove this
 # when ethers moves to ws 8.23.0 or later.
 overrides:
-  'ethers>ws': 8.23.0
+  'ethers>ws': 8.23.1
