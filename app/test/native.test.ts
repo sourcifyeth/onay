@@ -54,7 +54,11 @@ test('nativeFetch gives a response with no body for a status that has none, and 
 
 test('nativeFetch stops the wait when the signal of the caller ends', async () => {
   const never = () => new Promise<WebAnswer>(() => {})
-  await assert.rejects(nativeFetch(never)(URL_, { signal: AbortSignal.timeout(10) }), { name: 'TimeoutError' })
+  // The timer of AbortSignal.timeout does not keep Node 22 alive, so the
+  // test has its own timer. The reason of the signal is what rejects.
+  const controller = new AbortController()
+  setTimeout(() => controller.abort(new DOMException('The wait ended', 'TimeoutError')), 10)
+  await assert.rejects(nativeFetch(never)(URL_, { signal: controller.signal }), { name: 'TimeoutError' })
   const side = rust({ status: 200, body: '' })
   await assert.rejects(nativeFetch(side.webGet)(URL_, { signal: AbortSignal.abort() }), { name: 'AbortError' })
   assert.deepEqual(side.asked, [])
