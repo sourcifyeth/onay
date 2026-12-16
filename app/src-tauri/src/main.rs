@@ -8,6 +8,7 @@ mod host_manifest;
 mod link;
 mod peer;
 mod store;
+mod web;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -174,7 +175,17 @@ fn main() {
                 .title("Onay")
                 .inner_size(960.0, 720.0)
                 .user_agent(&agent)
+                // A page of another site never loads in the window. A
+                // link that the app allows opens in the browser.
+                .on_navigation(|url| {
+                    if browser::outside(url) {
+                        let _ = browser::open_url(url.to_string());
+                        return false;
+                    }
+                    true
+                })
                 .build()?;
+            app.manage(web::client(&agent)?);
             app.manage(start_link(app.handle()));
             let helios_dir = app.path().app_data_dir()?.join("helios");
             app.manage(chain::Chains::new(helios_dir));
@@ -189,7 +200,8 @@ fn main() {
             chain::stop_chain,
             chain::chain_ready,
             chain::chain_request,
-            browser::open_url
+            browser::open_url,
+            web::web_get
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Onay app");

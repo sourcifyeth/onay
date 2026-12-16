@@ -117,3 +117,45 @@ export function CopyIcon({ className = 'h-3.5 w-3.5', title }: IconProps) {
     </svg>
   )
 }
+
+// The seal of a site or of a token. `className` gives its color.
+export function Seal({
+  className,
+  size = 'h-4 w-4',
+  children,
+}: {
+  className: string
+  size?: string
+  children: ReactNode
+}) {
+  return (
+    <svg viewBox="0 0 24 24" className={`shrink-0 ${size} ${className}`} aria-hidden>
+      <path
+        fill="currentColor"
+        stroke="#fff"
+        strokeWidth="2.2"
+        paintOrder="stroke"
+        d="M12 1.5l2.6 2.1 3.3-.3 1 3.2 2.9 1.7-1.3 3 1.3 3.1-2.9 1.7-1 3.2-3.3-.3L12 22.5l-2.6-2.1-3.3.3-1-3.2-2.9-1.7 1.3-3.1-1.3-3 2.9-1.7 1-3.2 3.3.3z"
+      />
+      {children}
+    </svg>
+  )
+}
+
+export const Tick = () => (
+  <path
+    d="M7.8 12.3l2.8 2.8 5.6-5.9"
+    fill="none"
+    stroke="#fff"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  />
+)
+
+export const Bang = () => (
+  <>
+    <path d="M12 7v6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+    <circle cx="12" cy="16.8" r="1.5" fill="#fff" />
+  </>
+)

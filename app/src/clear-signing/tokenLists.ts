@@ -23,7 +23,31 @@ export const REFRESH_AFTER = 24 * 60 * 60 * 1000
 export const MAX_BYTES = 8 * 1024 * 1024
 export const MAX_TOKENS = 10_000
 
-export type Token = { chainId: number; address: Hex; symbol: string; decimals: number }
+export const MAX_NAME = 40
+export const MAX_SYMBOL = 20
+
+// `name` and `symbol` are the claim of the list. Empty: the list gives none.
+export type Token = { chainId: number; address: Hex; name: string; symbol: string; decimals: number }
+
+// A name from a list as one line of text. Control characters and format
+// characters, such as the ones that turn the direction of the text, are
+// taken out.
+export function cleanName(value: unknown, max: number): string {
+  if (typeof value !== 'string') return ''
+  return value
+    .replace(/\p{Cc}/gu, ' ')
+    .replace(/\p{Cf}/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max)
+}
+
+// The name of a token on the page: "USD Coin (USDC)". Empty: the list
+// gives no name and no symbol.
+export function tokenName(name: string, symbol: string): string {
+  if (name === '' || name === symbol) return symbol
+  return symbol === '' ? name : `${name} (${symbol})`
+}
 
 // A list, with the fields the page uses. Addresses are in lowercase.
 export type TokenList = {
@@ -89,7 +113,7 @@ export function parseTokenList(value: unknown): { list: TokenList; skipped: numb
   for (const item of record.tokens) {
     const token = item as Record<string, unknown> | null
     if (typeof token !== 'object' || token === null) throw new Error('a token is not an object')
-    const { chainId, address, decimals, symbol } = token
+    const { chainId, address, decimals, name, symbol } = token
     if (!isCount(chainId) || chainId === 0 || !isAddress(address) || !isCount(decimals) || decimals > 255) {
       skipped += 1
       continue
@@ -100,7 +124,8 @@ export function parseTokenList(value: unknown): { list: TokenList; skipped: numb
     tokens.push({
       chainId,
       address: address.toLowerCase() as Hex,
-      symbol: typeof symbol === 'string' ? symbol.slice(0, 20) : '',
+      name: cleanName(name, MAX_NAME),
+      symbol: cleanName(symbol, MAX_SYMBOL),
       decimals,
     })
   }
@@ -156,8 +181,12 @@ export function withAccepted(entry: ListEntry): ListEntry {
   return entry.held ? { ...entry, list: entry.held, held: null } : entry
 }
 
+// A copy that an older version of the app saved has no names: it counts as
+// stale too, so that the next fetch brings them.
 export function isStale(entry: ListEntry, now: number): boolean {
-  return entry.fetchedAt === null || now - entry.fetchedAt >= REFRESH_AFTER
+  if (entry.fetchedAt === null || now - entry.fetchedAt >= REFRESH_AFTER) return true
+  const tokens = entry.list?.tokens ?? []
+  return tokens.length > 0 && tokens.every((token) => token.name === '')
 }
 
 export function newEntry(url: string): ListEntry {
@@ -178,6 +207,23 @@ export function listedOn(entries: ListEntry[], chainId: number): Map<Hex, string
     }
   }
   return listed
+}
+
+// The token at an address, in each accepted list that holds it. Two lists
+// with the same name count as one.
+export function tokensAt(
+  entries: ListEntry[],
+  chainId: number,
+  address: Hex,
+): { list: string; url: string; token: Token }[] {
+  const key = address.toLowerCase()
+  const found: { list: string; url: string; token: Token }[] = []
+  for (const entry of entries) {
+    if (!entry.list || found.some((item) => item.list === entry.list?.name)) continue
+    const token = entry.list.tokens.find((item) => item.chainId === chainId && item.address === key)
+    if (token) found.push({ list: entry.list.name, url: entry.url, token })
+  }
+  return found
 }
 
 // The chains a list covers, and how many tokens it holds.

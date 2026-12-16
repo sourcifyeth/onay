@@ -8,7 +8,7 @@ import { chainReaderFor, chainReady, creationReaderFor, heliosGateFor } from './
 import { startVerification, type Deps, type VerificationStore } from './run.ts'
 import { simulationGateFor } from './simulation.ts'
 import { solcFor } from './solc.ts'
-import { sourcifyGateFor } from './sourcify.ts'
+import { claimsFor, sourcifyGateFor } from './sourcify.ts'
 
 export type { Status, TimedLine, Verification, VerificationStore } from './run.ts'
 
@@ -20,16 +20,21 @@ const solc = solcFor(fetch)
 const deps: Deps = {
   chainById,
   chainReady,
-  gatesFor(chain) {
-    const read = chainReaderFor(chain)
+  gatesFor(chain, block) {
+    const read = chainReaderFor(chain, block)
+    const claims = claimsFor(chain.id, fetch)
     return {
       helios: heliosGateFor(chain, read),
-      sourcify: (log) => sourcifyGateFor(chain.id, fetch, solc, creationReaderFor(chain, read, log)),
+      claim: claims,
+      sourcify: (log) => sourcifyGateFor(chain.id, claims, solc, creationReaderFor(chain, read, log)),
       simulation: simulationGateFor(chain, read),
     }
   },
   now: () => performance.now(),
 }
+
+// The real gates of a chain, for a check outside the run of a request.
+export const gatesFor = deps.gatesFor
 
 export function requestKey(request: SigningRequest): string {
   return `${request.connection}:${request.id}`

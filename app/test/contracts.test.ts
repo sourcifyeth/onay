@@ -3,16 +3,15 @@ import { test } from 'node:test'
 
 import type { Hex } from '../src/messages.ts'
 import {
+  abiOf,
   add,
   addImplementation,
+  claimedBy,
   grow,
   initial,
   runVerdict,
   MAX_CONTRACTS,
   pending,
-  progressOf,
-  progressOfSimulation,
-  progressShown,
   tally,
   update,
   verdictOf,
@@ -20,6 +19,7 @@ import {
 } from '../src/gates/contracts.ts'
 import type { GateState } from '../src/gates/gate.ts'
 import type { Simulation, Touched } from '../src/gates/simulation.ts'
+import type { Found } from '../src/gates/sourcify.ts'
 import type { Verified } from '../src/gates/verify.ts'
 
 const A: Hex = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
@@ -277,91 +277,47 @@ test('runVerdict: a simulation that was skipped or failed flags a transaction, n
   assert.deepEqual(runVerdict([verifiedContract(A)], signature, false), { status: 'passed', notes: [] })
 })
 
-test('progressOf: a gate waits until a contract runs, and runs while any contract waits', () => {
-  const [a, b] = initial([A, B])!
-  const read = { status: 'passed', value: code(a) } as const
-  assert.equal(progressOf([a, b], 'helios'), 'waiting')
-  assert.equal(progressOf([{ ...a, helios: { status: 'running' } }, b], 'helios'), 'running')
-  assert.equal(progressOf([{ ...a, helios: read }, b], 'helios'), 'running')
-  assert.equal(
-    progressOf(
-      [
-        { ...a, helios: read },
-        { ...b, helios: read },
-      ],
-      'helios',
-    ),
-    'passed',
-  )
+const FOUND = { name: 'Token', abi: [{ type: 'function', name: 'pause' }] } as unknown as Found
+const withClaim = (sourcify: Contract['sourcify'], claim?: Found | null): Contract => ({
+  address: A,
+  foundBy: 'request',
+  helios: waiting,
+  sourcify,
+  claim,
 })
 
-test('progressOf: the ends of a gate, and a failure that only warns', () => {
-  const [a, b] = initial([A, B])!
-  const read = { status: 'passed', value: code(a) } as const
-  const skipped = { status: 'skipped', reason: 'no code' } as const
-  const failed = { status: 'failed', reason: 'no proof' } as const
-  assert.equal(progressOf([], 'helios'), 'skipped')
-  assert.equal(
-    progressOf(
-      [
-        { ...a, helios: skipped },
-        { ...b, helios: skipped },
-      ],
-      'helios',
-    ),
-    'skipped',
-  )
-  assert.equal(
-    progressOf(
-      [
-        { ...a, helios: read },
-        { ...b, helios: skipped },
-      ],
-      'helios',
-    ),
-    'passed',
-  )
-  assert.equal(
-    progressOf(
-      [
-        { ...a, helios: read },
-        { ...b, helios: failed },
-      ],
-      'helios',
-    ),
-    'failed',
-  )
-  // Sourcify has nothing for a contract on the way: a warning, not a failure.
-  const named = { ...a, helios: read, sourcify: passed }
-  const onTheWay = { ...b, foundBy: 'simulation', helios: read, sourcify: notVerified } as const
-  assert.equal(progressOf([named, onTheWay], 'sourcify'), 'flagged')
-  assert.equal(progressOf([named, { ...onTheWay, foundBy: 'request' }], 'sourcify'), 'failed')
+test('claimedBy: the answer of Sourcify while the check runs, then only what the check gives', () => {
+  assert.equal(claimedBy(withClaim(waiting, FOUND)), FOUND)
+  assert.equal(claimedBy(withClaim({ status: 'running' }, FOUND)), FOUND)
+  // No answer yet, and the answer that Sourcify has nothing.
+  assert.equal(claimedBy(withClaim(waiting)), null)
+  assert.equal(claimedBy(withClaim(waiting, null)), null)
+  const checked = { ...FOUND, name: 'Checked' }
+  assert.equal(claimedBy(withClaim({ status: 'passed', value: { ...verified, claim: checked } }, FOUND)), checked)
+  const differs = { status: 'failed', reason: 'differs', cause: { kind: 'not reproduced', claim: checked } } as const
+  assert.equal(claimedBy(withClaim(differs, FOUND)), checked)
+  // A check that failed for another reason, or was skipped, shows no claim.
+  assert.equal(claimedBy(withClaim({ status: 'failed', reason: 'HTTP 500' }, FOUND)), null)
+  assert.equal(claimedBy(withClaim({ status: 'skipped', reason: 'not a contract' }, FOUND)), null)
 })
 
-test('progressOfSimulation: the status of the gate, and a revert warns', () => {
-  assert.equal(progressOfSimulation({ status: 'waiting' }), 'waiting')
-  assert.equal(progressOfSimulation({ status: 'running' }), 'running')
-  assert.equal(progressOfSimulation({ status: 'skipped', reason: 'a signature' }), 'skipped')
-  assert.equal(progressOfSimulation({ status: 'failed', reason: 'no state' }), 'failed')
-  const call = { error: null } as Simulation['calls'][number]
-  assert.equal(progressOfSimulation({ status: 'passed', value: { calls: [call] } as Simulation }), 'passed')
-  const reverting = { ...call, error: 'revert' } as Simulation['calls'][number]
-  assert.equal(progressOfSimulation({ status: 'passed', value: { calls: [reverting] } as Simulation }), 'flagged')
-})
-
-test('progressShown: a gate with lines does not wait', () => {
-  // Helios syncs before any contract starts the gate.
-  assert.equal(progressShown('waiting', false, true), 'running')
-  assert.equal(progressShown('waiting', true, true), 'running')
-  assert.equal(progressShown('waiting', false, false), 'waiting')
-  assert.equal(progressShown('waiting', true, false), 'waiting')
-})
-
-test('progressShown: an end shows only after the log caught up', () => {
-  for (const end of ['passed', 'flagged', 'failed', 'skipped'] as const) {
-    assert.equal(progressShown(end, false, true), 'running', end)
-    assert.equal(progressShown(end, true, true), end, end)
-  }
-  assert.equal(progressShown('running', true, true), 'running')
-  assert.equal(progressShown('running', false, true), 'running')
+test('abiOf: the claimed ABI only while the check runs, the verified ABI after it', () => {
+  assert.deepEqual(abiOf(withClaim(waiting, FOUND)), { name: 'Token', abi: FOUND.abi, claim: FOUND, claimed: true })
+  assert.equal(abiOf(withClaim({ status: 'running' }, FOUND))?.claimed, true)
+  assert.equal(abiOf(withClaim(waiting)), null)
+  assert.equal(abiOf(withClaim(waiting, null)), null)
+  // Sourcify gave no ABI.
+  assert.equal(abiOf(withClaim(waiting, { ...FOUND, abi: null })), null)
+  const checked = { ...FOUND, name: 'Checked' }
+  const value = { ...verified, claim: checked, abi: [] }
+  assert.deepEqual(abiOf(withClaim({ status: 'passed', value }, FOUND)), {
+    name: 'Checked',
+    abi: [],
+    claim: checked,
+    claimed: false,
+  })
+  // The check ended without a result: the claimed ABI decodes nothing.
+  const differs = { status: 'failed', reason: 'differs', cause: { kind: 'not reproduced', claim: checked } } as const
+  assert.equal(abiOf(withClaim(differs, FOUND)), null)
+  assert.equal(abiOf(withClaim({ status: 'failed', reason: 'HTTP 500' }, FOUND)), null)
 })

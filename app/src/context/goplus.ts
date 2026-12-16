@@ -41,6 +41,33 @@ export const FLAGS: Record<string, string> = {
   blacklist_doubt: 'suspected, on a block list',
 }
 
+// What GoPlus means with a flag, after its own description of the field.
+// GoPlus gives no reason for a flag of one address.
+const MEANINGS: Record<string, string> = {
+  cybercrime: 'The address is involved in cybercrime.',
+  money_laundering: 'The address is involved in money laundering.',
+  financial_crime: 'The address is involved in financial crime.',
+  darkweb_transactions: 'The address is involved in darkweb transactions.',
+  phishing_activities: 'The address did phishing.',
+  stealing_attack: 'The address did stealing attacks.',
+  blackmail_activities: 'The address did blackmail.',
+  sanctioned: 'The address is under sanctions.',
+  mixer: 'The address is a coin mixer. A third party can put an account that uses a mixer on a risk list.',
+  fake_kyc: 'The address is involved in fake KYC.',
+  fake_token: 'The token is a copy of a well-known token.',
+  fake_standard_interface:
+    'The contract has standard functions that do not do what the standard says. Scam tokens do that.',
+  honeypot_related_address:
+    'The address created or owns a honeypot token, a token that a buyer cannot sell, or it created scam tokens.',
+  malicious_mining_activities: 'The address is involved in malicious mining.',
+  gas_abuse: 'The address makes other users pay the gas to mint assets for it.',
+  reinit: 'The contract was deployed more than one time at this address, so its developer can change the code.',
+  blacklist_doubt: 'GoPlus suspects the address of malicious behavior.',
+  number_of_malicious_contracts_created: 'The address created contracts that GoPlus calls malicious.',
+}
+
+export const flagMeaning = (flag: GoPlusFlag): string => MEANINGS[flag.id] ?? ''
+
 export const goPlusUrl = (chainId: number, address: Hex) => `${GOPLUS_API}/${address}?chain_id=${chainId}`
 
 export const NO_DATA = 'GoPlus has no data for this address on this chain'

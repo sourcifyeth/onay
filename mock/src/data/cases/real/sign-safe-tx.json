@@ -1,0 +1,335 @@
+{
+  "id": "sign-safe-tx",
+  "order": 20,
+  "title": "Sign a transaction of a Safe",
+  "group": "Signatures",
+  "tags": [
+    "no descriptor",
+    "typed data",
+    "Safe"
+  ],
+  "purpose": "An owner of a Safe signs the transaction of the \"Run a Safe transaction\" case. The Safe runs it when enough owners signed.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0xa4f0014f125d35cb9c556e6e35185cc5e69540d58bbaec71aee9bf3253d32275",
+    "block": 26549012,
+    "blockHash": "0xae20e0e8324002e5107fc94d54d974354452b17b15ec6fbe91bd75667f1b1404",
+    "time": "2026-12-03T10:27:47.000Z",
+    "explorer": "https://etherscan.io/tx/0xa4f0014f125d35cb9c556e6e35185cc5e69540d58bbaec71aee9bf3253d32275",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T15:32:24.076Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check",
+    "the moment of the signature"
+  ],
+  "site": {
+    "host": "app.safe.global",
+    "state": "known",
+    "icon": "https://app.safe.global/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x612fc07aa25B1b40B8195982F9e4B560207b4D9A",
+    "name": null
+  },
+  "request": {
+    "method": "eth_signTypedData_v4",
+    "to": null,
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "{\"types\":{\"EIP712Domain\":[{\"name\":\"chainId\",\"type\":\"uint256\"},{\"name\":\"verifyingContract\",\"type\":\"address\"}],\"SafeTx\":[{\"name\":\"to\",\"type\":\"address\"},{\"name\":\"value\",\"type\":\"uint256\"},{\"name\":\"data\",\"type\":\"bytes\"},{\"name\":\"operation\",\"type\":\"uint8\"},{\"name\":\"safeTxGas\",\"type\":\"uint256\"},{\"name\":\"baseGas\",\"type\":\"uint256\"},{\"name\":\"gasPrice\",\"type\":\"uint256\"},{\"name\":\"gasToken\",\"type\":\"address\"},{\"name\":\"refundReceiver\",\"type\":\"address\"},{\"name\":\"nonce\",\"type\":\"uint256\"}]},\"primaryType\":\"SafeTx\",\"domain\":{\"chainId\":1,\"verifyingContract\":\"0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A\"},\"message\":{\"to\":\"0xdAC17F958D2ee523a2206206994597C13D831ec7\",\"value\":\"0\",\"data\":\"0xa9059cbb000000000000000000000000f15a90183ee929f900efb4fba5037ee8a7a9b886000000000000000000000000000000000000000000000000000000174876e800\",\"operation\":0,\"safeTxGas\":\"0\",\"baseGas\":\"0\",\"gasPrice\":\"0\",\"gasToken\":\"0x0000000000000000000000000000000000000000\",\"refundReceiver\":\"0x0000000000000000000000000000000000000000\",\"nonce\":\"36\"}}",
+    "digest": "0x939eb48c984fb93c9019fcbda0999e577e032617ca40a37f22daa6eaa47a6c9d"
+  },
+  "signature": {
+    "form": "typedData",
+    "typedData": {
+      "types": {
+        "EIP712Domain": [
+          {
+            "name": "chainId",
+            "type": "uint256"
+          },
+          {
+            "name": "verifyingContract",
+            "type": "address"
+          }
+        ],
+        "SafeTx": [
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "name": "data",
+            "type": "bytes"
+          },
+          {
+            "name": "operation",
+            "type": "uint8"
+          },
+          {
+            "name": "safeTxGas",
+            "type": "uint256"
+          },
+          {
+            "name": "baseGas",
+            "type": "uint256"
+          },
+          {
+            "name": "gasPrice",
+            "type": "uint256"
+          },
+          {
+            "name": "gasToken",
+            "type": "address"
+          },
+          {
+            "name": "refundReceiver",
+            "type": "address"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          }
+        ]
+      },
+      "primaryType": "SafeTx",
+      "domain": {
+        "chainId": 1,
+        "verifyingContract": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A"
+      },
+      "message": {
+        "to": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "value": "0",
+        "data": "0xa9059cbb000000000000000000000000f15a90183ee929f900efb4fba5037ee8a7a9b886000000000000000000000000000000000000000000000000000000174876e800",
+        "operation": 0,
+        "safeTxGas": "0",
+        "baseGas": "0",
+        "gasPrice": "0",
+        "gasToken": "0x0000000000000000000000000000000000000000",
+        "refundReceiver": "0x0000000000000000000000000000000000000000",
+        "nonce": "36"
+      }
+    },
+    "rows": [
+      {
+        "depth": 0,
+        "name": "to",
+        "type": "address",
+        "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+      },
+      {
+        "depth": 0,
+        "name": "value",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "depth": 0,
+        "name": "data",
+        "type": "bytes",
+        "value": "0xa9059cbb000000000000000000000000f15a90183ee929f900efb4fba5037ee8a7a9b886000000000000000000000000000000000000000000000000000000174876e800"
+      },
+      {
+        "depth": 0,
+        "name": "operation",
+        "type": "uint8",
+        "value": "0"
+      },
+      {
+        "depth": 0,
+        "name": "safeTxGas",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "depth": 0,
+        "name": "baseGas",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "depth": 0,
+        "name": "gasPrice",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "depth": 0,
+        "name": "gasToken",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "depth": 0,
+        "name": "refundReceiver",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "depth": 0,
+        "name": "nonce",
+        "type": "uint256",
+        "value": "36"
+      }
+    ],
+    "domainHash": "0x9d39c5bf93397ffbb5d51f2f0c19b9e2007acffcf96f7718afa0f4bc2be30083",
+    "messageHash": "0x32fb2743f6ddb4e38e5956341fc300e449008b0707acc5969eb7dd656cf7e2b6",
+    "digest": "0x939eb48c984fb93c9019fcbda0999e577e032617ca40a37f22daa6eaa47a6c9d",
+    "recognised": "Safe transaction",
+    "signIn": null,
+    "usedBy": {
+      "txHash": "0xa4f0014f125d35cb9c556e6e35185cc5e69540d58bbaec71aee9bf3253d32275",
+      "what": "the transaction of the Safe",
+      "recovered": true
+    },
+    "order": null,
+    "safeTx": {
+      "owners": 4,
+      "threshold": 3,
+      "to": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "toName": "TetherToken",
+      "toIsContract": true,
+      "toBlockLists": [],
+      "value": "0 ETH",
+      "operation": "call",
+      "dataBytes": 68,
+      "call": {
+        "signature": "transfer(address _to, uint256 _value)",
+        "args": [
+          {
+            "name": "_to",
+            "type": "address",
+            "value": "0xf15A90183Ee929f900eFb4fBa5037Ee8a7A9B886"
+          },
+          {
+            "name": "_value",
+            "type": "uint256",
+            "value": "100000000000"
+          }
+        ]
+      },
+      "nonce": "36"
+    }
+  },
+  "reverted": null,
+  "changes": [],
+  "allowances": [],
+  "clearSigning": null,
+  "decoded": null,
+  "contract": {
+    "isContract": true,
+    "address": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+    "name": "SafeProxy",
+    "verified": true,
+    "proxy": {
+      "type": null,
+      "implementations": [
+        {
+          "address": "0x41675C099F32341bf84BFc5382aF534df5C7461a",
+          "name": "Safe",
+          "used": false
+        }
+      ]
+    },
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": false,
+        "url": "https://repo.sourcify.dev/1/0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "SafeProxy"
+      ],
+      [
+        "Compiler",
+        "v0.7.6+commit.7338295f"
+      ]
+    ],
+    "interactions": 8,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "24 August 2026",
+    "deployedBlock": 25823781,
+    "creationTx": "0xb1cb9494a59c8e78471989c59ef90c87db0aa3f4a051284ee0ee0a3bc6c55a55",
+    "balance": "77.5797 ETH",
+    "deployer": {
+      "address": "0x7f9b05B9DC524f35F247ce0236FEd3b47F67Ca31",
+      "isContract": false,
+      "sent": 40,
+      "first": "24 August 2026",
+      "balance": "0.44716551 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "beaconRoot": "0xa8c2dd70f35bc184a3b4294b63d6157c10a8cbaa79c2870bb6fd4df3c5073e5b",
+    "code": [
+      {
+        "name": "SafeProxy",
+        "address": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+        "bytes": 171
+      }
+    ],
+    "read": {
+      "accounts": 2,
+      "slots": 0
+    },
+    "changes": [],
+    "events": [],
+    "moreEvents": 0,
+    "calls": [],
+    "moreCalls": 0
+  }
+}

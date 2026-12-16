@@ -7,7 +7,7 @@ import type { Hex } from '../messages.ts'
 import type { ChainCode } from './helios.ts'
 import type { GateState } from './gate.ts'
 import { reverted, type Simulation, type Touched } from './simulation.ts'
-import { failureOf } from './sourcify.ts'
+import { claimOf, failureOf, type Found } from './sourcify.ts'
 import type { Verified } from './verify.ts'
 
 // Where a contract comes from: the request names it, or the simulation
@@ -22,6 +22,10 @@ export type Contract = {
   implementationOf?: Hex
   helios: GateState<ChainCode>
   sourcify: GateState<Verified>
+  // What Sourcify says about the address, before this machine compiled
+  // anything: a claim. Null if Sourcify has nothing. Not set until it
+  // answered.
+  claim?: Found | null
 }
 
 type States = Omit<Contract, 'address' | 'foundBy' | 'implementationOf'>
@@ -31,6 +35,27 @@ type States = Omit<Contract, 'address' | 'foundBy' | 'implementationOf'>
 // of a loop, not of a transaction to review, so the gate that finds it
 // fails.
 export const MAX_CONTRACTS = 100
+
+// What Sourcify claims for a contract. While the gate waits or runs, it
+// is the answer that came first. After that, it is what the gate kept.
+export function claimedBy(contract: Contract): Found | null {
+  const { status } = contract.sourcify
+  if (status === 'waiting' || status === 'running') return contract.claim ?? null
+  return claimOf(contract.sourcify)
+}
+
+// The ABI of a contract for the decoding: the one that this machine
+// verified, or the claim of Sourcify while that check runs.
+export function abiOf(contract: Contract): { name: string; abi: unknown[]; claim: Found; claimed: boolean } | null {
+  const { sourcify, claim } = contract
+  if (sourcify.status === 'passed') {
+    const { value } = sourcify
+    return { name: value.claim.name, abi: value.abi, claim: value.claim, claimed: false }
+  }
+  const runs = sourcify.status === 'waiting' || sourcify.status === 'running'
+  if (runs && claim?.abi) return { name: claim.name, abi: claim.abi, claim, claimed: true }
+  return null
+}
 
 // Adds a contract that waits for its gates. Gives the same list if the
 // address is in it already, and null if the list is full.
@@ -139,38 +164,4 @@ export function runVerdict(
     return { status: 'reverts', notes: ['the transaction reverts', ...notes] }
   }
   return { status: notes.length > 0 ? 'flagged' : 'passed', notes }
-}
-
-// What the header of a gate shows in the log while the run goes on.
-// 'flagged' is a result that warns and does not fail the request.
-export type Progress = 'waiting' | 'running' | 'passed' | 'flagged' | 'failed' | 'skipped'
-
-// The progress of one gate over every contract. The gate runs while any
-// contract waits for it: the simulation adds contracts as it finds them.
-// A request without contracts gives the gate nothing to check.
-export function progressOf(contracts: Contract[], gate: 'helios' | 'sourcify'): Progress {
-  if (contracts.length === 0) return 'skipped'
-  const states = contracts.map((contract) => contract[gate])
-  if (states.every(({ status }) => status === 'waiting')) return 'waiting'
-  if (states.some(({ status }) => status === 'waiting' || status === 'running')) return 'running'
-  const failed = contracts.filter((contract) => contract[gate].status === 'failed')
-  if (failed.some((contract) => verdictOf(contract) === 'failed')) return 'failed'
-  if (failed.length > 0) return 'flagged'
-  if (states.every(({ status }) => status === 'skipped')) return 'skipped'
-  return 'passed'
-}
-
-// The progress of the simulation. A revert is a result that warns.
-export function progressOfSimulation(simulation: GateState<Simulation>): Progress {
-  if (simulation.status === 'passed' && reverted(simulation.value)) return 'flagged'
-  return simulation.status
-}
-
-// The progress that the header of a gate shows. A gate with lines does
-// work, also before a contract starts it: Helios syncs first. The log
-// plays at its own pace, so a gate that ended shows as running until
-// the log shows all its lines.
-export function progressShown(progress: Progress, settled: boolean, hasLines: boolean): Progress {
-  if (progress === 'waiting') return hasLines ? 'running' : 'waiting'
-  return settled ? progress : 'running'
 }

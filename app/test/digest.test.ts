@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import type { TypedData } from '@ethereum-sourcify/clear-signing'
-import { calldataDigest, erc191Digest, typedDataDigests } from '../src/compare/digest.ts'
+import { calldataDigest, elementType, erc191Digest, typedDataDigests } from '../src/compare/digest.ts'
 
 test('Calldata Digest: the ERC-8213 test case', () => {
   const data =
@@ -200,4 +200,19 @@ test('a value of the wrong form has no digest', () => {
   ] as const) {
     assert.equal(reason(type, value), undefined, type)
   }
+})
+
+test('elementType: the array parts at the end go, and only parts with digits', () => {
+  assert.equal(elementType('Item'), 'Item')
+  assert.equal(elementType('Item[]'), 'Item')
+  assert.equal(elementType('uint256[2][]'), 'uint256')
+  assert.equal(elementType('Item[x]'), 'Item[x]')
+  assert.equal(elementType('Item[2][x][3]'), 'Item[2][x]')
+  assert.equal(elementType(']'), ']')
+  // A long text from the site takes one pass.
+  const started = Date.now()
+  const hostile = `${'[]'.repeat(100000)}x`
+  assert.equal(elementType(hostile), hostile)
+  assert.equal(elementType(`x${'[]'.repeat(100000)}`), 'x')
+  assert.ok(Date.now() - started < 1000)
 })

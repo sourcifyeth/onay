@@ -12,6 +12,7 @@ import type { Verification } from '../src/gates/run.ts'
 import type { Hex } from '../src/messages.ts'
 import { RATE_LIMITED, type ExplorerStatus } from '../src/context/explorers.ts'
 import {
+  contextStep,
   changeAction,
   CLAIMS_TTL,
   ETHERSCAN_GAP,
@@ -33,7 +34,7 @@ const NOW = Date.parse('2026-10-27T12:00:00Z')
 
 const MAINNET: ChainConfig = {
   id: 1,
-  name: 'Ethereum mainnet',
+  name: 'Ethereum Mainnet',
   mode: 'helios',
   executionRpc: 'https://rpc.example',
   etherscan: 'https://etherscan.io',
@@ -108,17 +109,31 @@ function depsWith(fetch: Fetch, settings: Partial<ContextSettings> = {}, cache =
   const waits: number[] = []
   const deps: Deps = {
     fetch,
-    settings: () => ({ etherscanKey: '', goPlus: false, prices: false, signatures: false, ...settings }),
+    proFetch: async () => {
+      throw new Error('no PRO API in this test')
+    },
+    settings: () => ({
+      etherscanKey: '',
+      blockscoutKey: '',
+      goPlus: false,
+      prices: false,
+      signatures: false,
+      ...settings,
+    }),
     now: () => 0,
     date: () => NOW,
     wait: async (ms) => void waits.push(ms),
     cache,
     claims: new Map(),
+    security: new Map(),
+    // The tests of the profile read the token holdings.
+    holdings: true,
     chainReaderFor: (chain) => ({ read: noChain, fallback: noChain, proof: chain.mode === 'helios' }),
     creationReaderFor: () => async () => ({ creation: null, reason: 'no chain in this test', retry: false }),
     lists: async () => [],
     registryIndex: async () => ({ calldataIndex: {}, typedDataIndex: {} }),
     tokenLists: () => [],
+    book: () => [],
   }
   return { deps, waits }
 }
@@ -178,6 +193,43 @@ test('a named and a called contract without a key: Blockscout for both, no reque
       ['explorer', 'Blockscout · eth.blockscout.com · verified · Token', false],
     ],
   )
+})
+
+test('with a key of the PRO API of Blockscout: the Rust side asks it, with the key, and the webview does not', async () => {
+  const net = network(verifiedEverywhere)
+  const pro = network(verifiedEverywhere)
+  const { deps } = depsWith(net.fetch, { blockscoutKey: 'proapi_key' })
+  deps.proFetch = pro.fetch
+  const chain: ChainConfig = { ...MAINNET, blockscoutPro: true }
+  const context = await ended(startContext(verification([called(A)], chain), deps))
+  assert.deepEqual(statusCalls(pro.calls), [
+    `https://api.blockscout.com/1/api/v2/smart-contracts/${A}?apikey=proapi_key`,
+  ])
+  assert.ok(net.calls.every((url) => !url.includes('blockscout')))
+  assert.deepEqual(results(context, A)?.[1], ['blockscout', { kind: 'verified', name: 'Token', partial: false }])
+  // The link for the user stays the public site of the chain.
+  assert.equal(context.explorers[A]?.[1].link, `https://eth.blockscout.com/address/${A}?tab=contract`)
+  // Without the key, the public instance answers the webview.
+  const open = network(verifiedEverywhere)
+  const none = depsWith(open.fetch)
+  await ended(startContext(verification([called(A)], chain), none.deps))
+  assert.deepEqual(statusCalls(open.calls), [`https://eth.blockscout.com/api/v2/smart-contracts/${A}`])
+})
+
+test('the plan of the Blockscout key does not have the chain: the public instance answers, and the context says so', async () => {
+  const pro = network(() => ({ status: 402, body: { error: 'Featured chain 1 requires one of the following plans' } }))
+  const open = network(verifiedEverywhere)
+  const { deps } = depsWith(open.fetch, { blockscoutKey: 'proapi_key' })
+  deps.proFetch = pro.fetch
+  const chain: ChainConfig = { ...MAINNET, blockscoutPro: true }
+  const context = await ended(startContext(verification([called(A)], chain), deps))
+  assert.deepEqual(statusCalls(pro.calls), [
+    `https://api.blockscout.com/1/api/v2/smart-contracts/${A}?apikey=proapi_key`,
+  ])
+  assert.deepEqual(statusCalls(open.calls), [`https://eth.blockscout.com/api/v2/smart-contracts/${A}`])
+  assert.deepEqual(results(context, A)?.[1], ['blockscout', { kind: 'verified', name: 'Token', partial: false }])
+  assert.equal(context.blockscoutRefused, true)
+  assert.ok(open.calls.every((url) => !url.includes('proapi_key')))
 })
 
 test('with a key: Etherscan is asked on the chain id, with a gap between the requests', async () => {
@@ -888,4 +940,64 @@ test('a request that waits in the Blockscout queue starts no timer before it goe
   } finally {
     AbortSignal.timeout = timeout
   }
+})
+
+test('contextStep: a new text when the named contracts have code, when all have, and when the run ends', () => {
+  const running = (contracts: Contract[], simulation: Verification['simulation']): Verification => ({
+    ...verification(contracts),
+    simulation,
+    status: 'running',
+  })
+  const skipped = { status: 'skipped', reason: 'test' } as const
+  const compiling: Contract = { ...contract(A, '0x60'), sourcify: { status: 'running' } }
+  const unread = (address: Hex, foundBy: Contract['foundBy']): Contract => ({
+    ...contract(address, '0x60', foundBy),
+    helios: { status: 'running' },
+  })
+  // The code of a named contract is not read yet.
+  assert.equal(contextStep(running([unread(A, 'request')], { status: 'running' })), '')
+  assert.equal(contextStep(running([compiling, unread(B, 'request')], skipped)), '')
+  // The simulation and the compile of the source code do not hold the lookups.
+  assert.equal(contextStep(running([compiling], { status: 'running' })), A)
+  assert.equal(contextStep(running([compiling], { status: 'waiting' })), A)
+  // The simulation found a contract: its code is on the way, then it is there.
+  assert.equal(contextStep(running([compiling, unread(B, 'simulation')], skipped)), A)
+  assert.equal(contextStep(running([compiling, called(B)], skipped)), `${A},${B}`)
+  // A simulation that found nothing gives no new step.
+  assert.equal(contextStep(running([compiling], skipped)), A)
+  // A run that ended, also early, before the chain gate.
+  assert.equal(contextStep(verification([contract(A)])), 'ended')
+  assert.equal(contextStep({ ...running([unread(A, 'request')], { status: 'waiting' }), status: 'failed' }), 'ended')
+})
+
+test('without the token holdings: no token request to Blockscout, and no call for an amount', async () => {
+  const net = world()
+  const { deps, chain } = profileDeps(net.fetch, { goPlus: true })
+  deps.holdings = false
+  const context = await ended(startContext(verification([contract(A)]), deps))
+  assert.ok(net.calls.every((url) => !url.includes('/tokens')))
+  // Contract and deployer: balance, code kind, block time.
+  assert.deepEqual(chain.calls.sort(), ['eth_getBlockByNumber', 'eth_getCode', 'eth_getProof', 'eth_getProof'])
+  const profile = context.profiles[A]!
+  assert.equal(profile.tokens.state, 'unknown')
+  // The rest of the profile is there.
+  assert.equal(profile.eth.state, 'known')
+  assert.equal(profile.deployer.nonce.state, 'known')
+  assert.equal(profile.firstTransaction.state, 'known')
+})
+
+test('GoPlus: a second run of one review asks nothing again, and says so', async () => {
+  const net = world()
+  const { deps } = profileDeps(net.fetch, { goPlus: true })
+  await ended(startContext(verification([contract(A)]), deps))
+  const asked = net.calls.filter((url) => url.includes('gopluslabs')).length
+  assert.equal(asked, 1)
+  const context = await ended(startContext(verification([contract(A)]), deps))
+  assert.equal(net.calls.filter((url) => url.includes('gopluslabs')).length, asked)
+  assert.equal(context.profiles[A]?.security.goPlus.state, 'known')
+  assert.ok(context.lines.some((line) => line.text === 'GoPlus · no flags · from this review'))
+  // Another review has no kept answer.
+  deps.security = new Map()
+  await ended(startContext(verification([contract(A)]), deps))
+  assert.equal(net.calls.filter((url) => url.includes('gopluslabs')).length, asked + 1)
 })

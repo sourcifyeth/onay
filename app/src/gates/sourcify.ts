@@ -51,6 +51,12 @@ export type Found = {
   // The kind of proxy, if Sourcify detected one.
   proxyType: string | null
   implementations: Implementation[]
+  // When Sourcify verified the contract, in milliseconds since 1970.
+  // Null if the answer has no date that reads.
+  verifiedAt: number | null
+  // The ABI that Sourcify gives. The page decodes with it only while the
+  // check on this machine runs, and says so. Null if it does not read.
+  abi: unknown[] | null
 }
 
 const FIELDS = [
@@ -60,6 +66,7 @@ const FIELDS = [
   'compilation.fullyQualifiedName',
   'deployment',
   'proxyResolution',
+  'abi',
 ].join(',')
 
 export function lookupUrl(chainId: number, address: Hex): string {
@@ -93,9 +100,27 @@ export function claimOf(state: GateState<Verified>): Found | null {
 // many requests compiles once.
 const verified = new Map<string, Promise<Verified>>()
 
+// What Sourcify claims for an address. Null if it has nothing.
+export type Claims = (address: Hex, log: Log) => Promise<Found | null>
+
+// The answers of Sourcify to one run, one request for each address. The
+// page shows an answer at once, and the gate compiles the same answer.
+// The next run asks again, because an answer can change.
+export function claimsFor(chainId: number, fetch: Fetch): Claims {
+  const answers = new Map<Hex, Promise<Found | null>>()
+  return (address, log) => {
+    let answer = answers.get(address)
+    if (!answer) {
+      answer = lookup(chainId, address, fetch, log)
+      answers.set(address, answer)
+    }
+    return answer
+  }
+}
+
 export function sourcifyGateFor(
   chainId: number,
-  fetch: Fetch,
+  claims: Claims,
   solc: Solc,
   readCreation: CreationReader,
 ): Gate<{ address: Hex; code: Hex }, Verified> {
@@ -114,7 +139,7 @@ export function sourcifyGateFor(
         return result
       }
       result = (async () => {
-        const found = await lookup(chainId, address, fetch, log)
+        const found = await claims(address, log)
         if (!found) {
           const cause: SourcifyFailure = { kind: 'not verified' }
           throw new Error('not verified on Sourcify · nothing to compile', { cause })
@@ -226,7 +251,17 @@ export function parseLookup(body: unknown): Found {
     stdJsonInput: { language: asString(stdJsonInput.language, 'stdJsonInput.language'), sources, settings },
     deployment: record.deployment == null ? null : parseDeployment(record.deployment),
     ...parseProxy(record.proxyResolution),
+    verifiedAt: parseDate(record.verifiedAt),
+    // A hint for the time before the compiler gives the ABI.
+    abi: Array.isArray(record.abi) ? record.abi : null,
   }
+}
+
+// The date is a hint, so a malformed one does not fail the lookup.
+function parseDate(value: unknown): number | null {
+  if (typeof value !== 'string' || value.length > 40) return null
+  const time = Date.parse(value)
+  return Number.isNaN(time) ? null : time
 }
 
 // Absent or null when Sourcify did not look, or found no proxy. The
@@ -251,8 +286,11 @@ function parseProxy(value: unknown): Pick<Found, 'proxyType' | 'implementations'
   return { proxyType, implementations }
 }
 
-function parseDeployment(value: unknown): Deployment {
+// Null: Sourcify knows no creation transaction. A contract that is in
+// the first block of its chain has none, and each field is then null.
+function parseDeployment(value: unknown): Deployment | null {
   const record = asRecord(value, 'deployment')
+  if (record.transactionHash == null) return null
   return {
     transactionHash: asHex(record.transactionHash, 64, 'deployment.transactionHash'),
     blockNumber: asCount(record.blockNumber, 'deployment.blockNumber'),

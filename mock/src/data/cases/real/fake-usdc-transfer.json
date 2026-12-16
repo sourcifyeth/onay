@@ -1,0 +1,193 @@
+{
+  "id": "fake-usdc-transfer",
+  "order": 15,
+  "title": "Send a token that copies USDC",
+  "group": "Tokens, known and unknown",
+  "tags": [
+    "no descriptor",
+    "unknown token",
+    "copied name"
+  ],
+  "purpose": "The token says that its name is \"USD Coin\" and its symbol is \"USDC\". It is not the USDC contract, and no list holds it.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x20875b59d06ae648b402b95c0cd5d1324a06963b9a5c35df70329c6eaff4b219",
+    "block": 26539536,
+    "blockHash": "0x9a29a3e9c6da91d71966b7ff2678b93fbec66365d8d821a1ecb8e6a1e0233450",
+    "time": "2026-12-02T02:46:47.000Z",
+    "explorer": "https://etherscan.io/tx/0x20875b59d06ae648b402b95c0cd5d1324a06963b9a5c35df70329c6eaff4b219",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T13:21:38.242Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.safe.global",
+    "state": "known",
+    "icon": "https://app.safe.global/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x3b81e87B5Ff2B45b9E6A1E84F6de5D33c747Dc93",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0xa9059cbb000000000000000000000000075fb0c28315288cf4daad5e0bff6eddce9c94b100000000000000000000000000000000000000000000000000000000297c1e00",
+    "digest": "0x8862bc64e9d68f9d3ce7fa05b83e13ec8e9bde92dce737c546a8671029022b37"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "696,000,000",
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "token": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+      "lists": [],
+      "usd": null,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57/logo.png"
+    }
+  ],
+  "allowances": [],
+  "clearSigning": null,
+  "decoded": null,
+  "contract": {
+    "isContract": true,
+    "address": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+    "name": null,
+    "verified": false,
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": false,
+        "url": "https://eth.blockscout.com/address/0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": false,
+        "url": "https://etherscan.io/address/0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": false,
+        "url": "https://repo.sourcify.dev/1/0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57"
+      }
+    ],
+    "source": [],
+    "interactions": 0,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "10 November 2026",
+    "deployedBlock": 26387680,
+    "creationTx": "0xb7bde3978ca99765e04dcad9b1da8d75555c7f2bab01974e105d99988c4ec5c6",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x82ce4e89b1f15d8b8519aAaf41E5d615DcbEeb6B",
+      "isContract": false,
+      "sent": 43187,
+      "first": "8 November 2026",
+      "balance": "0.00001525 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "beaconRoot": "0xf2f04048cbfa9369dcab15486f61a0f3bc69b2a41128465a03261d8b92b2b1d3",
+    "code": [
+      {
+        "name": "Unknown contract",
+        "address": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+        "bytes": 1227
+      }
+    ],
+    "read": {
+      "accounts": 3,
+      "slots": 0
+    },
+    "changes": [
+      {
+        "name": "you",
+        "address": "0x3b81e87B5Ff2B45b9E6A1E84F6de5D33c747Dc93",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "2",
+            "to": "3"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "Unknown contract",
+        "address": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "you"
+          ],
+          [
+            "to",
+            "0x075FB0c28315288cF4DAad5E0BfF6eddCE9C94b1"
+          ],
+          [
+            "value",
+            "696000000"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x44D280a4cf39CE417A7c2b36695F95C6D80E5A57",
+        "name": "Unknown contract",
+        "selector": "0xa9059cbb"
+      }
+    ],
+    "moreCalls": 0
+  }
+}

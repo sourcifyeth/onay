@@ -1,0 +1,645 @@
+{
+  "id": "uniswap-v3-mint",
+  "order": 6,
+  "title": "Add liquidity on Uniswap V3",
+  "group": "Clear Signing, short to long",
+  "tags": [
+    "9 fields",
+    "NFT"
+  ],
+  "purpose": "The longest form so far, with nine fields. A token goes out, and an NFT comes in.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x1dcea5fbcd45b5a8a6f4400df5b27c3ed37a2ee04d93dbe0b6f414bf3f685b72",
+    "block": 26548940,
+    "blockHash": "0x655bdf331b7b1515541777d4c512e3e15f38ce1a6418e771c1e738f3f7286c2a",
+    "time": "2026-12-03T10:13:23.000Z",
+    "explorer": "https://etherscan.io/tx/0x1dcea5fbcd45b5a8a6f4400df5b27c3ed37a2ee04d93dbe0b6f414bf3f685b72",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:44:19.717Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.uniswap.org",
+    "state": "known",
+    "icon": "https://app.uniswap.org/favicon.png",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [
+    "Uniswap deployments"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x4E4842eA1427dffccD927C6edEa59Bd82Af532D3",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0x88316456000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000ec53bf9167f50cdeb3ae105f56099aaab9061f830000000000000000000000000000000000000000000000000000000000002710000000000000000000000000000000000000000000000000000000000004957000000000000000000000000000000000000000000000000000000000000496380000000000000000000000000000000000000000000000000000000df9a493ee00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d46c2bfbb00000000000000000000000000000000000000000000000000000000000000000000000000000000000000004e4842ea1427dffccd927c6edea59bd82af532d3000000000000000000000000000000000000000000000000000000006b1142f9",
+    "digest": "0x33c814e53c4ad7c0fdc5c71557bafa0dda7f03b2004504d4c9c1038f28e811dd"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "60,022.88",
+      "symbol": "USDC",
+      "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "usd": 60004.73,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png",
+      "name": "USD Coin",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ]
+    },
+    {
+      "sign": "+",
+      "amount": "#1414660",
+      "symbol": "UNI-V3-POS",
+      "token": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+      "usd": null,
+      "icon": "",
+      "nft": true,
+      "name": "Uniswap V3 Positions NFT-V1"
+    }
+  ],
+  "allowances": [],
+  "clearSigning": {
+    "intent": "Open liquidity position",
+    "sentence": "Add up to 60022.887406 USDC and up to 0 EIGEN to a new position for 0x4E4842eA1427dffccD927C6edEa59Bd82Af532D3",
+    "owner": "Uniswap Labs",
+    "template": null,
+    "contractName": "Uniswap V3 Positions NFT-V1",
+    "fields": [
+      {
+        "label": "Maximum to Add",
+        "value": "60022.887406 USDC",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Maximum to Add",
+        "value": "0 EIGEN",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Minimum to Add",
+        "value": "57021.743035 USDC",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Minimum to Add",
+        "value": "0 EIGEN",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Pool Fee",
+        "value": "1%",
+        "format": "unit"
+      },
+      {
+        "label": "Position Recipient",
+        "value": "0x4E4842eA1427dffccD927C6edEa59Bd82Af532D3",
+        "format": "addressName",
+        "warning": "Address name could not be resolved"
+      },
+      {
+        "label": "Deadline",
+        "value": "2026-12-03 10:22:49Z",
+        "format": "date"
+      },
+      {
+        "label": "Lower Tick",
+        "value": "300400",
+        "format": "raw"
+      },
+      {
+        "label": "Upper Tick",
+        "value": "300600",
+        "format": "raw"
+      }
+    ]
+  },
+  "decoded": {
+    "selector": "0x88316456",
+    "signature": "mint((address token0, address token1, uint24 fee, int24 tickLower, int24 tickUpper, uint256 amount0Desired, uint256 amount1Desired, uint256 amount0Min, uint256 amount1Min, address recipient, uint256 deadline) params)",
+    "args": [
+      {
+        "name": "params",
+        "type": "tuple",
+        "kind": "struct",
+        "count": 11,
+        "parts": [
+          {
+            "name": "token0",
+            "type": "address",
+            "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+          },
+          {
+            "name": "token1",
+            "type": "address",
+            "value": "0xec53bF9167f50cDEB3Ae105f56099aaaB9061F83"
+          },
+          {
+            "name": "fee",
+            "type": "uint24",
+            "value": "10000"
+          },
+          {
+            "name": "tickLower",
+            "type": "int24",
+            "value": "300400"
+          },
+          {
+            "name": "tickUpper",
+            "type": "int24",
+            "value": "300600"
+          },
+          {
+            "name": "amount0Desired",
+            "type": "uint256",
+            "value": "60022887406"
+          },
+          {
+            "name": "amount1Desired",
+            "type": "uint256",
+            "value": "0"
+          },
+          {
+            "name": "amount0Min",
+            "type": "uint256",
+            "value": "57021743035"
+          },
+          {
+            "name": "amount1Min",
+            "type": "uint256",
+            "value": "0"
+          },
+          {
+            "name": "recipient",
+            "type": "address",
+            "value": "0x4E4842eA1427dffccD927C6edEa59Bd82Af532D3"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256",
+            "value": "1796293369"
+          }
+        ]
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+    "name": "NonfungiblePositionManager",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0xC36442b4a4522E871399CD717aBDD847Ab11FE88?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xC36442b4a4522E871399CD717aBDD847Ab11FE88#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0xC36442b4a4522E871399CD717aBDD847Ab11FE88"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "contracts/NonfungiblePositionManager.sol:NonfungiblePositionManager"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.7.6+commit.7338295f"
+      ],
+      [
+        "Optimizer",
+        "on, 2000 runs"
+      ],
+      [
+        "EVM version",
+        "istanbul"
+      ]
+    ],
+    "interactions": 14666,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "4 May 2021",
+    "deployedBlock": 12369651,
+    "creationTx": "0xc5eabeff36dc4593e58ede208838105815106e5a11aa725638d72b43f88e5fb2",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x6C9FC64A53c1b71FB3f9Af64d1ae3A4931A5f4E9",
+      "isContract": false,
+      "sent": 18,
+      "first": "4 May 2021",
+      "balance": "0.00000256 ETH"
+    },
+    "proxy": null
+  },
+  "others": [
+    {
+      "name": "UniswapV3Pool",
+      "address": "0xd640333b71b015092D9b3AFcff3E427036304370",
+      "verified": true,
+      "compiler": "0.7.6+commit.7338295f"
+    },
+    {
+      "name": "FiatTokenV2_2 (proxy)",
+      "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "verified": true,
+      "compiler": "0.4.24+commit.e67f0147"
+    },
+    {
+      "name": "FiatTokenV2_2",
+      "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+      "verified": true,
+      "compiler": "0.6.12+commit.27d51765"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0x6dad890b4f5aafc2be0d69962ee161a25c90ca61dcce7fbd47b40e214122c849",
+    "code": [
+      {
+        "name": "NonfungiblePositionManager",
+        "address": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "bytes": 24384
+      },
+      {
+        "name": "UniswapV3Pool",
+        "address": "0xd640333b71b015092D9b3AFcff3E427036304370",
+        "bytes": 22142
+      },
+      {
+        "name": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "bytes": 2186
+      },
+      {
+        "name": "FiatTokenV2_2",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "bytes": 23464
+      }
+    ],
+    "read": {
+      "accounts": 6,
+      "slots": 38
+    },
+    "changes": [
+      {
+        "name": "you",
+        "address": "0x4E4842eA1427dffccD927C6edEa59Bd82Af532D3",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "14912",
+            "to": "14913"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "implementation": {
+          "name": "FiatTokenV2_2",
+          "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd"
+        },
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x5166f25c066bb7c13e45bffb435aec1108d505dde842c20e7cdf2303abd29816",
+            "from": "0x000000000000000000000000000000000000000000000000000000af49060a93",
+            "to": "0x000000000000000000000000000000000000000000000000000000a14f6176a5"
+          },
+          {
+            "slot": "0x5e39edc3a4cb95ccb2b2173abed4c53434c7b0459006fb5fbec0c385ca89254d",
+            "from": "0x00000000000000000000000000000000000000000000000000000000c3a51d77",
+            "to": "0x0000000000000000000000000000000000000000000000000000000ebd49b165"
+          },
+          {
+            "slot": "0x6bdec372b703f2236d55f9f3f15b9c862df14162125fafabc3eb5e0ecdc5a4fc",
+            "from": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffe5ba4b1c9418c",
+            "to": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffe5b96b824ad9e"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "NonfungiblePositionManager",
+        "address": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000002",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000133802",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000133803"
+          },
+          {
+            "slot": "0x000000000000000000000000000000000000000000000000000000000000000d",
+            "from": "0x0000000000000001202100000000000000000000000000000000000000159604",
+            "to": "0x0000000000000001202100000000000000000000000000000000000000159605"
+          },
+          {
+            "slot": "0x718c47db40f144af07549d9badec3cbd199ccd02477170eb2992094db08033fc",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000016",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000000017"
+          },
+          {
+            "slot": "0x15d6609fe35ce53f16859e9502409f3545f991bc3dfa0243e0d9edec14a152b2",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000000017"
+          },
+          {
+            "slot": "0x19ee6f11f634fb26a8475b8cfd8b1af9d6e2978b3a673bcf651510e2d8df210f",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0000000000000001170031829c653aca04963804957000000000000000006a74"
+          },
+          {
+            "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3e1cad2",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000159604"
+          },
+          {
+            "slot": "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3e1cad3",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0000000000000000000000004e4842ea1427dffccd927c6edea59bd82af532d3"
+          },
+          {
+            "slot": "0x43505fa91ade484cf0f557bc82dd689346eb132a8a89e2db1d23ee9c8b961d3d",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000133803"
+          },
+          {
+            "slot": "0x8d115ba9ebe74ec0ff583d0b768045f87dadf350bc9ddf77bedb05a1ade2c29b",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000159604"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "UniswapV3Pool",
+        "address": "0xd640333b71b015092D9b3AFcff3E427036304370",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x78914e476ae0a27045d6c735f5f0485320dc3d308b14fd50ed94a5a6873832e6",
+            "from": "0xfffffffffffffffffcf1c8824b91a6d80000000000000000030e377db46e5928",
+            "to": "0xfffffffffffffffee5f196ffaf2c6c0e00000000000000011a0e690050d393f2"
+          },
+          {
+            "slot": "0xbfd358e93f18da3ed276c3afdbdba00b8f0b6008a03476a6a86bd6320ee6938b",
+            "from": "0x000000008c5000005a0000021400800000000040010411554100064380081000",
+            "to": "0x00000000cc5000005a0000021400800000000040010411554100064380081000"
+          },
+          {
+            "slot": "0x42a26d27e02f0e665b562688fa3f450280181fea92148771cc164c8cbd073745",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x000000000000000000000000000000000000000000000001170031829c653aca"
+          },
+          {
+            "slot": "0x96671794b9b1f2c149735392c74b4b160ad18afd07fcc820d6b63089d60c611b",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0000000000000001170031829c653aca0000000000000001170031829c653aca"
+          },
+          {
+            "slot": "0x96671794b9b1f2c149735392c74b4b160ad18afd07fcc820d6b63089d60c611e",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x0100000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "you"
+          ],
+          [
+            "to",
+            "0xd640333b71b015092D9b3AFcff3E427036304370"
+          ],
+          [
+            "value",
+            "60022887406"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV3Pool",
+        "address": "0xd640333b71b015092D9b3AFcff3E427036304370",
+        "name": "Mint",
+        "args": [
+          [
+            "sender",
+            "0xC36442b4a4522E871399CD717aBDD847Ab11FE88"
+          ],
+          [
+            "owner",
+            "0xC36442b4a4522E871399CD717aBDD847Ab11FE88"
+          ],
+          [
+            "tickLower",
+            "300400"
+          ],
+          [
+            "tickUpper",
+            "300600"
+          ],
+          [
+            "amount",
+            "20104123173621283530"
+          ],
+          [
+            "amount0",
+            "60022887406"
+          ],
+          [
+            "amount1",
+            "0"
+          ]
+        ]
+      },
+      {
+        "contract": "NonfungiblePositionManager",
+        "address": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "tokenId",
+            "1414660"
+          ]
+        ]
+      },
+      {
+        "contract": "NonfungiblePositionManager",
+        "address": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "name": "IncreaseLiquidity",
+        "args": [
+          [
+            "tokenId",
+            "1414660"
+          ],
+          [
+            "liquidity",
+            "20104123173621283530"
+          ],
+          [
+            "amount0",
+            "60022887406"
+          ],
+          [
+            "amount1",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "name": "NonfungiblePositionManager",
+        "selector": "0x88316456"
+      },
+      {
+        "depth": 1,
+        "type": "staticcall",
+        "address": "0xd640333b71b015092D9b3AFcff3E427036304370",
+        "name": "UniswapV3Pool",
+        "selector": "0x3850c7bd"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0xd640333b71b015092D9b3AFcff3E427036304370",
+        "name": "UniswapV3Pool",
+        "selector": "0x3c8a7d8d"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "FiatTokenV2_2 (proxy)",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 3,
+        "type": "delegatecall",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "name": "FiatTokenV2_2",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+        "name": "NonfungiblePositionManager",
+        "selector": "0xd3487997"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "FiatTokenV2_2 (proxy)",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 4,
+        "type": "delegatecall",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "name": "FiatTokenV2_2",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "FiatTokenV2_2 (proxy)",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 3,
+        "type": "delegatecall",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "name": "FiatTokenV2_2",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 1,
+        "type": "staticcall",
+        "address": "0xd640333b71b015092D9b3AFcff3E427036304370",
+        "name": "UniswapV3Pool",
+        "selector": "0x514ea4bf"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

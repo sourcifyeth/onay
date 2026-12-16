@@ -20,7 +20,8 @@ import type { ChainCode, ChainRead } from './helios.ts'
 import type { Call } from './request.ts'
 import { accountOf } from './safe.ts'
 import { ChainStateManager, type Reads, type StateDiff } from './state.ts'
-import { formatEther, revertText, short } from './words.ts'
+import { formatCoin, revertText, short } from './words.ts'
+import { coinOf, type Coin } from '../rpc/catalog.ts'
 
 // State reads in Helios mode take a proof each. A large call tree takes a
 // while.
@@ -189,7 +190,7 @@ async function simulate(chain: ChainConfig, read: ChainRead, { calls, block }: S
       }
       frames.push(frame)
       open.push(frame)
-      log({ source: 'evm', text: `${'  '.repeat(frame.depth)}${describe(frame)}` })
+      log({ source: 'evm', text: `${'  '.repeat(frame.depth)}${describe(frame, coinOf(chain.id))}` })
     }
     const after = (result: EVMResult) => {
       const frame = open.pop()
@@ -381,11 +382,11 @@ function revertOf({ execResult }: EVMResult): Hex | null {
 }
 
 // One frame in words, for the log and the review.
-export function describe(frame: Frame): string {
+export function describe(frame: Frame, coin: Coin): string {
   const known = frame.address !== UNKNOWN || frame.kind !== 'create'
   const parts: string[] = [known ? `${frame.kind} ${frame.address}` : frame.kind]
   if (frame.selector) parts.push(frame.selector)
-  if (frame.value > 0n) parts.push(`${formatEther(frame.value)} ETH`)
+  if (frame.value > 0n) parts.push(`${formatCoin(frame.value, coin.decimals)} ${coin.symbol}`)
   return parts.join(' · ')
 }
 

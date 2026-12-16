@@ -22,6 +22,9 @@ const DELEGATED: Hex = '0x5555555555555555555555555555555555555555'
 const PRICED: Hex = '0x6666666666666666666666666666666666666666'
 const PROBED: Hex = '0x7777777777777777777777777777777777777777'
 
+const ETHER = { name: 'Ether', symbol: 'ETH', decimals: 18 }
+const POL = { name: 'POL', symbol: 'POL', decimals: 18 }
+const TRX = { name: 'Tron', symbol: 'TRX', decimals: 6 }
 const SOURCE = `
 pragma solidity 0.8.24;
 contract Callee {
@@ -360,7 +363,13 @@ test('describe: one frame in words', () => {
     error: null,
     revert: null,
   }
-  assert.equal(describe(frame), `call ${CALLEE} · 0x12345678 · 1 ETH`)
-  assert.equal(describe({ ...frame, selector: null, value: 0n }), `call ${CALLEE}`)
-  assert.equal(describe({ ...frame, kind: 'create', address: `0x${'0'.repeat(40)}`, value: 0n }), 'create · 0x12345678')
+  assert.equal(describe(frame, ETHER), `call ${CALLEE} · 0x12345678 · 1 ETH`)
+  assert.equal(describe(frame, POL), `call ${CALLEE} · 0x12345678 · 1 POL`)
+  // The same number is 10^12 TRX: the coin has 6 decimals.
+  assert.equal(describe({ ...frame, value: 2_500_000n }, TRX), `call ${CALLEE} · 0x12345678 · 2.5 TRX`)
+  assert.equal(describe({ ...frame, selector: null, value: 0n }, ETHER), `call ${CALLEE}`)
+  assert.equal(
+    describe({ ...frame, kind: 'create', address: `0x${'0'.repeat(40)}`, value: 0n }, ETHER),
+    'create · 0x12345678',
+  )
 })

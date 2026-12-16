@@ -5,13 +5,16 @@
 import type { ChainInfoResult, FormatOptions, TrustedTokens } from '@ethereum-sourcify/clear-signing'
 import { invoke } from '@tauri-apps/api/core'
 import { chainById, type ChainConfig } from '../chains.ts'
+import { abiOf } from '../gates/contracts.ts'
 import { errorText, type Log } from '../gates/gate.ts'
 import { rpcRequest } from '../gates/helios.ts'
-import { requestKey, type TimedLine, type Verification } from '../gates/verification.ts'
-import type { Verified } from '../gates/verify.ts'
+import { remember } from '../gates/remember.ts'
+import { requestKey, type TimedLine, type Verification, type VerificationStore } from '../gates/verification.ts'
 import type { ChainRequestArgs, Hex, SigningRequest } from '../messages.ts'
 import { attesterStore } from './attesters.ts'
+import { nativeCurrencyOf } from '../rpc/catalog.ts'
 import { providerFor, type Reader } from './provider.ts'
+import { inputsKey } from './inputs.ts'
 import { EMPTY_INDEX, registryIndex } from './registry.ts'
 import {
   inputOf,
@@ -45,12 +48,14 @@ export type ClearSigningStore = {
 const stores = new Map<string, ClearSigningStore>()
 
 // Starts the rendering on the first call for a request. Later calls get
-// the same store.
-export function clearSigningFor(request: SigningRequest, verification: Verification): ClearSigningStore {
+// the same store. The rendering follows the run of the request: it
+// starts when the chain is ready, and runs again when the run gives it
+// something new.
+export function clearSigningFor(request: SigningRequest, run: VerificationStore): ClearSigningStore {
   const key = requestKey(request)
   let store = stores.get(key)
   if (!store) {
-    store = start(request, verification)
+    store = start(request, run)
     stores.set(key, store)
   }
   return store
@@ -62,13 +67,11 @@ export function forgetClearSigning(request: SigningRequest) {
   stores.delete(key)
 }
 
-// The chains that pay their fees in ether. A chain that is not here has
-// no known native currency, so the library shows its amounts raw.
-const ETHER_CHAINS = new Set([1, 11155111, 560048, 17000, 10, 8453, 42161, 59144, 480, 7777777, 130])
-
+// A chain with no known native coin gives null, so the library shows its
+// amounts raw.
 export function chainInfoOf(chain: ChainConfig | undefined): ChainInfoResult | null {
-  if (!chain || !ETHER_CHAINS.has(chain.id)) return null
-  return { name: chain.name, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 } }
+  const nativeCurrency = chain && nativeCurrencyOf(chain.id)
+  return chain && nativeCurrency ? { name: chain.name, nativeCurrency } : null
 }
 
 function readerFor(chain: ChainConfig): Reader {
@@ -83,11 +86,34 @@ function readerFor(chain: ChainConfig): Reader {
         ),
     }
   }
-  return { proof: false, request: (method, params) => rpcRequest(chain.executionRpc, method, params) }
+  return { proof: false, request: (method, params) => rpcRequest(chain, method, params) }
 }
 
-function start(request: SigningRequest, verification: Verification): ClearSigningStore {
+function start(request: SigningRequest, source: VerificationStore): ClearSigningStore {
   const listeners = new Set<() => void>()
+  // The contracts whose ABI the last rendering asked for, and the
+  // inputs of that rendering.
+  const asked = new Set<Hex>()
+  let key = ''
+  let rendering = false
+  // The rendering runs again when the run gives more. Those renderings
+  // read the chain once. A change of the auditors or of the token lists
+  // reads it again: the state of an attestation can change.
+  let readers = new Map<string, Reader>()
+  const reader = (chain: ChainConfig): Reader => {
+    const key = `${chain.id} ${chain.mode} ${chain.executionRpc}`
+    let kept = readers.get(key)
+    if (!kept) {
+      const { proof, request } = readerFor(chain)
+      kept = { proof, request: remember(request) }
+      readers.set(key, kept)
+    }
+    return kept
+  }
+  const fresh = () => {
+    readers = new Map()
+    render_()
+  }
   let snapshot: ClearSigning = {
     status: 'running',
     rendering: null,
@@ -104,8 +130,11 @@ function start(request: SigningRequest, verification: Verification): ClearSignin
   // change. A run that a later one overtook changes nothing.
   let generation = 0
   const render_ = () => {
+    // The first rendering waits until the chain is ready.
+    if (inputsKey(source.getSnapshot(), asked) === '') return
     const mine = ++generation
     const started = performance.now()
+    rendering = true
     snapshot = {
       ...snapshot,
       status: 'running',
@@ -118,13 +147,27 @@ function start(request: SigningRequest, verification: Verification): ClearSignin
       if (mine === generation) set(change)
     }
     const log: Log = (line) => guarded({ lines: [...snapshot.lines, { ...line, at: performance.now() - started }] })
-    run(guarded, log).catch((error: unknown) => {
-      log({ source: 'erc7730', text: `rendering failed · ${errorText(error)}`, ok: false })
-      guarded({ status: 'done' })
-    })
+    const verification = source.getSnapshot()
+    asked.clear()
+    run(verification, guarded, log)
+      .catch((error: unknown) => {
+        log({ source: 'erc7730', text: `rendering failed · ${errorText(error)}`, ok: false })
+        guarded({ status: 'done' })
+      })
+      .finally(() => {
+        if (mine !== generation) return
+        rendering = false
+        key = inputsKey(verification, asked)
+        // The run went on while the rendering ran.
+        follow()
+      })
+  }
+  // Runs the rendering again if the run has something new for it.
+  const follow = () => {
+    if (!rendering && inputsKey(source.getSnapshot(), asked) !== key) render_()
   }
 
-  const run = async (set: (change: Partial<ClearSigning>) => void, log: Log) => {
+  const run = async (verification: Verification, set: (change: Partial<ClearSigning>) => void, log: Log) => {
     const chainId = verification.chainId
     if (chainId === null || !verification.chain) return set({ status: 'done' })
     log({ source: 'erc7730', text: `rendering with the clear-signing library · ${request.method}` })
@@ -164,9 +207,10 @@ function start(request: SigningRequest, verification: Verification): ClearSignin
     }
     const listed = listedOn(entries, chainId)
     const trustedTokens: TrustedTokens = { [chainId]: {} }
-    const verified = new Map<Hex, Verified>()
+    const verified = new Map<Hex, NonNullable<ReturnType<typeof abiOf>>>()
     for (const contract of verification.contracts) {
-      if (contract.sourcify.status === 'passed') verified.set(contract.address, contract.sourcify.value)
+      const abi = abiOf(contract)
+      if (abi) verified.set(contract.address, abi)
       const lists = listed.get(contract.address)
       if (lists) {
         trustedTokens[chainId][contract.address] = 'erc20'
@@ -190,19 +234,27 @@ function start(request: SigningRequest, verification: Verification): ClearSignin
     }
     // The verified ABI of a contract, then those of the contracts that
     // ran as it. Sourcify's proxy detection, a claim, says whether it
-    // names such a contract as the implementation.
+    // names such a contract as the implementation. While the check of a
+    // contract runs, its ABI is the one that Sourcify gives, marked as
+    // claimed.
     const abisOf = (address: Hex): AbiSource[] => {
+      asked.add(address)
       const own = verified.get(address)
-      const result: AbiSource[] = own ? [{ address, name: own.claim.name, abi: own.abi, proxyType: null }] : []
+      const mark = (claimed: boolean) => (claimed ? { claimed: true as const } : {})
+      const result: AbiSource[] = own
+        ? [{ address, name: own.name, abi: own.abi, proxyType: null, ...mark(own.claimed) }]
+        : []
       for (const delegate of ranAs(address)) {
+        asked.add(delegate)
         const value = verified.get(delegate)
         if (!value) continue
         const named = own?.claim.implementations.some((impl) => impl.address === delegate) ?? false
         result.push({
           address: delegate,
-          name: value.claim.name,
+          name: value.name,
           abi: value.abi,
           proxyType: named ? own!.claim.proxyType : null,
+          ...mark(value.claimed),
         })
       }
       return result
@@ -210,7 +262,7 @@ function start(request: SigningRequest, verification: Verification): ClearSignin
 
     const readers = (id: number) => {
       const chain = chainById(id)
-      return chain ? readerFor(chain) : null
+      return chain ? reader(chain) : null
     }
     const provider = providerFor(chainId, readers, (id) => chainInfoOf(chainById(id)), log)
     const format: FormatOptions = {
@@ -235,7 +287,7 @@ function start(request: SigningRequest, verification: Verification): ClearSignin
   }
 
   render_()
-  const unsubscribe = [attesterStore.subscribe(render_), tokenListStore.subscribe(render_)]
+  const unsubscribe = [attesterStore.subscribe(fresh), tokenListStore.subscribe(fresh), source.subscribe(follow)]
 
   return {
     subscribe(listener) {

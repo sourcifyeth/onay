@@ -137,7 +137,7 @@ function encode(fn: Hex, ...args: (bigint | Hex)[]): Hex {
 
 // The first word of return data as a number. Null if the data is shorter
 // than a word: an address without code returns no data at all.
-function uintOf(data: Hex | null): bigint | null {
+export function uintOf(data: Hex | null): bigint | null {
   if (data === null || data.length < 66) return null
   return BigInt(data.slice(0, 66))
 }
@@ -151,7 +151,7 @@ function addressOf(data: Hex | null): Hex | null {
 const topicAddress = (value: Hex | undefined): Hex | null => (value ? addressOf(value) : null)
 
 // A string as an ABI string, or as a bytes32 that some old tokens give.
-function textOf(data: Hex | null): string | null {
+export function textOf(data: Hex | null): string | null {
   if (data === null || data.length < 66) return null
   try {
     const [text] = AbiCoder.defaultAbiCoder().decode(['string'], data)

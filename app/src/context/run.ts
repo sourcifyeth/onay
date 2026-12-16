@@ -12,13 +12,14 @@ import type { CreationReader } from '../gates/creation.ts'
 import { errorText, type Fetch, type Log } from '../gates/gate.ts'
 import type { TimedLine, Verification } from '../gates/run.ts'
 import { delegateOf } from '../gates/simulation.ts'
-import { claimOf } from '../gates/sourcify.ts'
+import { claimedBy } from '../gates/contracts.ts'
 import type { Hex } from '../messages.ts'
 import {
   dayText,
   isNotFound,
   MAX_TOKENS,
   pageText,
+  PARTS,
   readBlockscoutClaims,
   type BlockscoutClaims,
   type ClaimPart,
@@ -37,6 +38,8 @@ import * as etherscan from './etherscan.ts'
 import {
   blockscoutContract,
   blockscoutLink,
+  withApiKey,
+  withOpenFallback,
   ETHERSCAN_API,
   etherscanLink,
   etherscanSource,
@@ -52,6 +55,7 @@ import {
   type Lookup,
 } from './explorers.ts'
 import { addressSecurity, goPlusText, type GoPlusResult } from './goplus.ts'
+import { bookHits, type BookEntry } from './book.ts'
 import {
   askedFor,
   askedTokenLists,
@@ -81,6 +85,8 @@ import {
   type ProfileReads,
 } from './profile.ts'
 import type { ContextSettings } from './settings.ts'
+import { coinOf } from '../rpc/catalog.ts'
+import { rpcsText } from '../rpc/compare.ts'
 
 export type ExplorerState = { status: 'running' } | { status: 'done'; result: ExplorerStatus }
 
@@ -107,6 +113,9 @@ export type Context = {
   // (an account, or an account with a delegate). No key is in both maps.
   accounts: Partial<Record<Hex, AccountProfile>>
   lines: TimedLine[]
+  // True: the plan of the Blockscout key does not have this chain, so
+  // the public instance answered.
+  blockscoutRefused?: boolean
 }
 
 export type ContextStore = {
@@ -129,6 +138,9 @@ export function changeAction(change: Change, watched: boolean): 'rerun' | 'later
 
 export type Deps = {
   fetch: Fetch
+  // Asks the PRO API of Blockscout. Its answers have no CORS header, so
+  // the Rust side asks for the webview.
+  proFetch: Fetch
   settings(): ContextSettings
   // A monotonic clock for the log, in milliseconds.
   now(): number
@@ -141,12 +153,22 @@ export type Deps = {
   // The parts of the Blockscout claims of this session that answered,
   // and when the first of them came, in `date()` time.
   claims: Map<string, { at: number; parts: Partial<BlockscoutClaims> }>
-  chainReaderFor(chain: ChainConfig): ChainAccess
-  creationReaderFor(chain: ChainConfig, log: Log): CreationReader
+  // The answers of GoPlus that this review has already, by chain and
+  // address. The lookups of one review run more than once.
+  security: Map<string, GoPlusResult>
+  // True: the profile reads the token holdings of the contract and of
+  // its deployer, from Blockscout and from the chain. That is one
+  // request to Blockscout and up to twenty calls for each address.
+  holdings: boolean
+  // `block` is the block of the review. Null: the review has no block.
+  chainReaderFor(chain: ChainConfig, block: number | null): ChainAccess
+  creationReaderFor(chain: ChainConfig, block: number | null, log: Log): CreationReader
   // The address lists, once the fetches that run now ended.
   lists(): Promise<ListState[]>
   registryIndex(): Promise<RegistryIndex>
   tokenLists(): ListEntry[]
+  // The address book of the user.
+  book(): BookEntry[]
 }
 
 // The Blockscout claims of the session are asked again after this time.
@@ -222,6 +244,22 @@ function queueOf(gap: number, wait: (ms: number) => Promise<void>, stop?: AbortS
       }
     },
   }
+}
+
+// The step of the run that the lookups follow, as text. The lookups run
+// again when the text changes, so they wait neither for the simulation
+// nor for the compile of the source code. Empty until each contract
+// that the request names has its code. Then the named contracts, while
+// the simulation can still find more. Then all contracts. Then the end
+// of the run, which has the results of the source code checks.
+export function contextStep(verification: Verification): string {
+  if (verification.status !== 'running') return 'ended'
+  const waits = (status: string) => status === 'waiting' || status === 'running'
+  const { contracts, simulation } = verification
+  const named = contracts.filter((contract) => contract.foundBy === 'request')
+  if (named.some((contract) => waits(contract.helios.status))) return ''
+  const open = waits(simulation.status) || contracts.some((contract) => waits(contract.helios.status))
+  return (open ? named : contracts).map((contract) => contract.address).join(',')
 }
 
 // The contracts that the explorers know: an address with code. An
@@ -301,9 +339,16 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     const addresses = contractsToLookUp(verification)
     const accounts = accountsToCheck(verification)
     if (!chain || addresses.length + accounts.length === 0) return set({ status: 'done' })
-    const hosts = explorersOf(chain)
     const settings = deps.settings()
-    const { etherscanKey } = settings
+    const { etherscanKey, blockscoutKey } = settings
+    const hosts = explorersOf(chain, blockscoutKey)
+    const keyed = withApiKey(deps.proFetch, blockscoutKey)
+    const blockscoutFetch =
+      hosts.blockscoutPro && hosts.blockscoutApi && hosts.blockscoutOpenApi
+        ? withOpenFallback(keyed, deps.fetch, hosts.blockscoutApi, hosts.blockscoutOpenApi, () =>
+            set({ blockscoutRefused: true }),
+          )
+        : deps.fetch
     const queues: Record<Explorer, Queue> = {
       etherscan: queueOf(ETHERSCAN_GAP, deps.wait, stop),
       blockscout: queueOf(0, deps.wait, stop),
@@ -388,7 +433,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     }
     if (hosts.blockscout && hosts.blockscoutApi) {
       const api = hosts.blockscoutApi
-      lookups.push(lookUp('blockscout', api, (address) => blockscoutContract(api, address, deps.fetch)))
+      lookups.push(lookUp('blockscout', api, (address) => blockscoutContract(api, address, blockscoutFetch)))
     }
 
     // The profiles: they share the queue of each explorer with the
@@ -404,11 +449,12 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
           .then((answer) => answer ?? { ok: false, reason: 'rate limited · not asked', limited: true })
     const askEtherscan = askIn('etherscan')
     const askBlockscout = askIn('blockscout')
-    const access = deps.chainReaderFor(chain)
-    const rpc = new URL(chain.executionRpc).host
     const block = verification.head?.block ?? null
+    const access = deps.chainReaderFor(chain, block)
+    const rpc = rpcsText(chain)
     const proofText = (proof: boolean) => (proof ? 'proof checked' : `from ${rpc} · no proof`)
     const tokenLists = deps.tokenLists()
+    const book = deps.book()
 
     // The lists of one address. An enabled list without data for the
     // chain, or a registry that failed, is in `missing`, not a list
@@ -425,6 +471,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
       ])
       return {
         hits: [
+          ...bookHits(book, target),
           ...hitsFor(loaded, chain.id, target),
           ...(registry.ok ? erc7730Hits(registry.value, chain.id, target) : []),
           ...tokenListHits(tokenLists, chain.id, target),
@@ -467,11 +514,16 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
         return 'off'
       }
       if (stop?.aborted) return undefined
-      const answer = await addressSecurity(chain.id, target, deps.fetch)
+      const key = `${chain.id}:${target}`
+      const kept = deps.security.get(key)
+      const answer: Lookup<GoPlusResult> = kept
+        ? { ok: true, value: kept }
+        : await addressSecurity(chain.id, target, deps.fetch)
+      if (answer.ok) deps.security.set(key, answer.value)
       const text = answer.ok ? goPlusText(answer.value) : `unknown · ${answer.reason}`
       log({
         source: 'lists',
-        text: `GoPlus · ${text}`,
+        text: `GoPlus · ${text}${kept ? ' · from this review' : ''}`,
         ok: answer.ok && answer.value.flags.length > 0 ? false : undefined,
         proof: false,
       })
@@ -516,7 +568,8 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
         const kept = deps.claims.get(key)
         const fresh = kept && deps.date() - kept.at < CLAIMS_TTL ? kept : undefined
         if (!fresh) deps.claims.delete(key)
-        await readBlockscoutClaims(blockscoutApi, target, deps.fetch, log, {
+        await readBlockscoutClaims(blockscoutApi, target, blockscoutFetch, log, {
+          parts: deps.holdings ? PARTS : PARTS.filter((part) => part !== 'tokens'),
           known: fresh?.parts ?? {},
           report: (part: ClaimPart, claim: Lookup<unknown>) => {
             ;(holder.blockscout as Record<ClaimPart, Lookup<unknown>>)[part] = claim
@@ -536,7 +589,8 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
         holder.account = await chainRead(
           `${prefix}eth_getProof ${short(target)}`,
           () => accountState(access, target, block!),
-          (state) => `${amountText(state.balance, 18)} ETH · nonce ${state.nonce.toLocaleString('en-US')}`,
+          (state) =>
+            `${amountText(state.balance, coinOf(chain.id).decimals)} ${coinOf(chain.id).symbol} · nonce ${state.nonce.toLocaleString('en-US')}`,
         )
         publish()
       }
@@ -545,7 +599,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
       // read from the chain.
       const amountsOf = async (holder: HolderReads, target: Hex, prefix: string) => {
         const page = holder.blockscout.tokens
-        if (!page?.ok) return
+        if (!deps.holdings || !page?.ok) return
         await Promise.all(
           page.value.tokens.slice(0, MAX_TOKENS).map(async (claim) => {
             const label = claim.symbol ?? short(claim.token)
@@ -600,7 +654,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
     const profileOf = async (address: Hex) => {
       const log = logFor(address)
       const contract = verification.contracts.find((item) => item.address === address)
-      const found = contract ? claimOf(contract.sourcify) : null
+      const found = contract ? claimedBy(contract) : null
       const passed = contract?.sourcify.status === 'passed' ? contract.sourcify.value : null
       const reads: ProfileReads = {
         address,
@@ -674,7 +728,7 @@ export function startContext(verification: Verification, deps: Deps, stop?: Abor
             if (claim === null || claim === 'pending') return
             const gateRead = claim.source === 'Sourcify' && reads.sourcify?.read
             if (!creationOf(reads) && !gateRead && !stop?.aborted) {
-              reads.creationRead = await deps.creationReaderFor(chain, log)(address, claim.transactionHash)
+              reads.creationRead = await deps.creationReaderFor(chain, block, log)(address, claim.transactionHash)
               publish()
             }
             const at = deploymentBlock(reads)
