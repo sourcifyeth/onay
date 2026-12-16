@@ -94,7 +94,7 @@ export type SetupStep = 'rpc' | 'auditors' | 'explorers'
 /** what the mock options set */
 export interface AppState {
   extension: 'connected' | 'pairing' | 'none'
-  chain: 'synced' | 'syncing' | 'limited'
+  chain: 'synced' | 'syncing' | 'limited' | 'failed'
   /** the providers that have a key of the user, in the order in which Onay uses them */
   providers: ProviderId[]
   customRpcs: CustomRpc[]

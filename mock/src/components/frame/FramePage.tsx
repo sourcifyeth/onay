@@ -51,6 +51,7 @@ const STATES: Record<string, { app: AppState; tabs: RequestTab[] }> = {
   first: { app: FIRST_START, tabs: [] },
   pairing: { app: { ...FIRST_START, extension: 'pairing' }, tabs: START_TABS },
   limited: { app: { ...FIRST_START, extension: 'connected', chain: 'limited' }, tabs: START_TABS },
+  failed: { app: { ...FIRST_START, extension: 'connected', chain: 'failed' }, tabs: START_TABS },
   done: { app: ALL_SET, tabs: START_TABS },
 }
 
@@ -272,6 +273,7 @@ export function FramePage() {
                 ['synced', 'in sync'],
                 ['syncing', 'syncing'],
                 ['limited', 'rate limit'],
+                ['failed', 'no answer'],
               ]}
               onChange={(chain) => setApp({ ...app, chain })}
             />

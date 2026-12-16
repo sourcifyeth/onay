@@ -63,6 +63,11 @@ export function Alerts({ home }: { home: Home }) {
           {home.issues.map((issue) => (
             <li key={issue.id} className="flex flex-wrap items-baseline justify-center gap-x-2">
               <span className={TONE_TEXT[issue.tone]}>{issue.text}</span>
+              {issue.retry && (
+                <button className={LINK} onClick={issue.retry}>
+                  Try again now
+                </button>
+              )}
               {issue.run ? (
                 <button className={LINK} onClick={issue.run}>
                   {issue.action}

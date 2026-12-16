@@ -10,15 +10,13 @@ import type { ChainReady, ChainReadyArgs, StartChainArgs, StopChainArgs } from '
 import { afterRead, type Health } from './rpc/health.ts'
 import { loadRpcSettings, parseRpcSettings, type RpcSettings } from './rpc/settings.ts'
 import { chainsOf } from './rpc/sources.ts'
+import { watchHelios, type Watch } from './rpc/watch.ts'
 
 export type { ChainConfig }
 
 const STORAGE_KEY = 'onay.rpc'
 // The chain list of an older version of the app.
 const OLD_STORAGE_KEY = 'onay.chains'
-// The home page says that Helios did not sync after this time. The sync
-// still goes on.
-const SYNC_PATIENCE = 120_000
 // How long the home page shows that an endpoint refused a read.
 const LIMIT_MEMORY = 120_000
 
@@ -28,6 +26,7 @@ let byId = new Map(chains.map((chain) => [chain.id, chain]))
 const listeners = new Set<() => void>()
 // The start of each Helios client. It rejects if the client did not start.
 const heliosStarts = new Map<number, Promise<void>>()
+const watches = new Map<number, Watch>()
 
 let health: Record<number, Health> = {}
 const healthListeners = new Set<() => void>()
@@ -41,6 +40,8 @@ function setHealth(id: number, next: Health | undefined) {
 }
 
 for (const chain of chains) startHelios(chain)
+// The network is back.
+if (typeof window !== 'undefined') window.addEventListener('online', () => watches.forEach((watch) => watch.retry()))
 
 export const chainStore = {
   subscribe(listener: () => void) {
@@ -111,6 +112,8 @@ export function saveRpcSettings(next: RpcSettings) {
   }
   for (const old of before.values()) {
     if (old.mode === 'helios' && byId.get(old.id)?.mode !== 'helios') {
+      watches.get(old.id)?.stop()
+      watches.delete(old.id)
       heliosStarts.delete(old.id)
       setHealth(old.id, undefined)
       void invoke('stop_chain', { chainId: old.id } satisfies StopChainArgs)
@@ -129,28 +132,28 @@ function startHelios(chain: ChainConfig) {
     consensusRpc: chain.consensusRpc ?? '',
     executionRpc: chain.executionRpc,
   }
-  const start = invoke<void>('start_chain', args)
-  // A gate reports the error when it waits for this chain.
-  start.catch(() => {})
-  heliosStarts.set(chain.id, start)
-
-  // The home page shows the state of the sync.
-  setHealth(chain.id, { state: 'syncing' })
-  const current = () => heliosStarts.get(chain.id) === start
-  const slow = setTimeout(() => {
-    if (current() && health[chain.id]?.state === 'syncing') {
-      setHealth(chain.id, { state: 'failed', reason: 'Helios did not sync in time' })
-    }
-  }, SYNC_PATIENCE)
-  start
-    .then(() => invoke<ChainReady>('chain_ready', { chainId: chain.id } satisfies ChainReadyArgs))
-    .then(
-      () => current() && setHealth(chain.id, { state: 'ready' }),
-      (error: unknown) =>
-        current() && setHealth(chain.id, { state: 'failed', reason: explainSyncError(errorText(error), chain) }),
-    )
-    .finally(() => clearTimeout(slow))
+  watches.get(chain.id)?.stop()
+  const watch = watchHelios({
+    start: () => {
+      const start = invoke<void>('start_chain', args)
+      // A gate reports the error when it waits for this chain.
+      start.catch(() => {})
+      heliosStarts.set(chain.id, start)
+      return start
+    },
+    ready: () => invoke<ChainReady>('chain_ready', { chainId: chain.id } satisfies ChainReadyArgs),
+    show: (next) => setHealth(chain.id, next),
+    explain: (error) => explainSyncError(errorText(error), chain),
+    later: (run, after) => {
+      const timer = setTimeout(run, after)
+      return () => clearTimeout(timer)
+    },
+  })
+  watches.set(chain.id, watch)
 }
+
+// The user asks for a new try of a Helios client that does not run.
+export const retryHelios = (id: number) => watches.get(id)?.retry()
 
 function load(): RpcSettings {
   try {

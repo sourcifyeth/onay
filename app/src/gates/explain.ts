@@ -32,9 +32,13 @@ export function explainProofError(error: string, chain: ChainConfig): string {
 // An error of the sync. The bootstrap comes from the consensus endpoint.
 // A 404 there means that it serves no light-client data, whatever its
 // message says about the checkpoint. Any other failure keeps the message
-// of Helios, for diagnosis.
+// of Helios, for diagnosis. The first block comes from the execution
+// endpoint.
 export function explainSyncError(error: string, chain: ChainConfig): string {
   const message = hideUrls(error)
+  if (/resolve initial (latest|finalized) block: .*error sending request/i.test(message)) {
+    return `${hostOf(chain.executionRpc)} gave no answer. Check your internet connection.`
+  }
   if (!/could not fetch bootstrap/i.test(message)) return message
   const consensus = chain.consensusRpc ? hostOf(chain.consensusRpc) : 'the consensus endpoint'
   if (/status: 404\b/.test(message)) {

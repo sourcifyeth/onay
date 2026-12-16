@@ -55,6 +55,20 @@ test('a sync error is never blamed on the execution endpoint', () => {
   assert.doesNotMatch(explained, /needs a key|tenderly/)
 })
 
+test('a first block that got no answer names the execution endpoint and the network', () => {
+  const error = (tag: string, why: string) => `failed to resolve initial ${tag} block: ${why}`
+  const offline = 'error sending request for url (https://sepolia.gateway.tenderly.co/some-key)'
+  for (const tag of ['latest', 'finalized']) {
+    assert.equal(
+      explainSyncError(error(tag, offline), CHAIN),
+      'sepolia.gateway.tenderly.co gave no answer. Check your internet connection.',
+    )
+  }
+  // An answer with an error is not a problem of the network.
+  const refused = error('latest', 'HTTP error 401 with body: invalid key')
+  assert.equal(explainSyncError(refused, CHAIN), refused)
+})
+
 test('a sync error that is not about the bootstrap passes through', () => {
   assert.equal(explainSyncError('Helios is behind the chain head', CHAIN), 'Helios is behind the chain head')
 })

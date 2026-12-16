@@ -6,7 +6,7 @@
 
 import { invoke } from '@tauri-apps/api/core'
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
-import { chainHealthStore, chainStore, rpcSettingsStore } from '../chains.ts'
+import { chainHealthStore, chainStore, retryHelios, rpcSettingsStore } from '../chains.ts'
 import { attesterStore } from '../clear-signing/attesters.ts'
 import { contextSettingsStore } from '../context/settings.ts'
 import { EXAMPLES } from '../examples.ts'
@@ -90,10 +90,15 @@ function PairCode({
 }
 
 function IssueLine({ issue, go }: { issue: Issue; go: (section: SettingsSection) => void }) {
-  const { to } = issue
+  const { to, retry } = issue
   return (
     <li className="flex flex-wrap items-baseline justify-center gap-x-2">
       <span className={TONE_TEXT[issue.tone]}>{issue.text}</span>
+      {retry !== undefined && (
+        <button className={LINK} onClick={() => retryHelios(retry)}>
+          Try again now
+        </button>
+      )}
       {to && 'href' in to && (
         <ExternalLink href={to.href} className={LINK}>
           {issue.action}

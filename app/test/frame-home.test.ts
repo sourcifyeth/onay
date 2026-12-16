@@ -142,7 +142,7 @@ test('the chain data: syncing, a rate limit on Mainnet, and a problem on another
     ...READY,
     chains: [
       chain(1, 'Ethereum Mainnet', { state: 'ready' }),
-      chain(560048, 'Hoodi', { state: 'failed', reason: 'the consensus endpoint gave no answer' }),
+      chain(560048, 'Hoodi', { state: 'failed', reason: 'beacon.example.org gave no answer' }),
       chain(8453, 'Base', limited, false),
     ],
   })
@@ -151,9 +151,18 @@ test('the chain data: syncing, a rate limit on Mainnet, and a problem on another
   assert.deepEqual(
     hoodi.issues.map((issue) => [issue.id, issue.tone, issue.text]),
     [
-      ['chain-560048', 'warn', 'Helios does not run on Hoodi: the consensus endpoint gave no answer'],
+      [
+        'chain-560048',
+        'warn',
+        'Helios does not run on Hoodi. beacon.example.org gave no answer. Onay tries again by itself.',
+      ],
       ['chain-8453', 'warn', 'rpc.example.org refuses requests for Base (rate limit).'],
     ],
+  )
+  // The user can start the client of Hoodi again. A rate limit has no such button.
+  assert.deepEqual(
+    hoodi.issues.map((issue) => issue.retry),
+    [560048, undefined],
   )
   // Helios failed on Hoodi, so the page does not name it as proven.
   assert.deepEqual(hoodi.proven, ['Ethereum Mainnet'])

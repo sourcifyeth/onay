@@ -5,7 +5,7 @@
 // as a list, the light client or the lack of a proof, and the explorers.
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
-import { chainHealthStore, rpcSettingsStore, saveRpcSettings } from '../chains.ts'
+import { chainHealthStore, retryHelios, rpcSettingsStore, saveRpcSettings } from '../chains.ts'
 import { contextSettingsStore } from '../context/settings.ts'
 import { ThirdPartyIcon } from '../Icons.tsx'
 import { HELIOS_CONSENSUS, isHeliosChain, type CatalogChain } from '../rpc/catalog.ts'
@@ -249,7 +249,14 @@ function Config({ chain, settings, go }: { chain: KnownChain; settings: RpcSetti
 
       {isHeliosChain(chain.id) ? (
         <Group title="Helios light client" note={<HeliosState health={health} />}>
-          {health?.state === 'failed' && <p className={`pb-2 ${PROBLEM}`}>{health.reason}</p>}
+          {health?.state === 'failed' && (
+            <p className={`pb-2 ${PROBLEM}`}>
+              {health.reason}{' '}
+              <button className={LINK} onClick={() => retryHelios(chain.id)}>
+                Try again now
+              </button>
+            </p>
+          )}
           <UrlField
             // A reset gives the field its new value.
             key={consensusOf(chain.id, settings)}

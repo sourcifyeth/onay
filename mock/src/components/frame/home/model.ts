@@ -32,6 +32,8 @@ export interface Issue {
   action: string
   /** absent for a link that leaves the app */
   run?: () => void
+  /** starts the Helios client of the chain again */
+  retry?: () => void
 }
 
 /** a step of the setup that is still open */
@@ -100,6 +102,9 @@ function headOf(app: AppState): Home['head'] {
   if (app.chain === 'limited') {
     return { tone: 'bad', title: 'Onay cannot read Ethereum Mainnet', text: 'The RPC refuses requests.' }
   }
+  if (app.chain === 'failed') {
+    return { tone: 'bad', title: 'Onay cannot read Ethereum Mainnet', text: 'Helios did not start.' }
+  }
   if (app.chain === 'syncing') {
     return { tone: 'wait', title: 'Onay is starting', text: 'Helios is syncing with the chain.' }
   }
@@ -157,7 +162,7 @@ export function homeOf({ app, tabs, onApp, onSelect, onExample }: HomeProps): Ho
     {
       id: 'chain',
       label: 'Chain data',
-      ...(app.chain === 'limited'
+      ...(app.chain === 'limited' || app.chain === 'failed'
         ? { tone: 'bad', state: 'Not available on Mainnet' }
         : app.chain === 'syncing'
           ? { tone: 'wait', state: 'Helios is syncing' }
@@ -188,6 +193,16 @@ export function homeOf({ app, tabs, onApp, onSelect, onExample }: HomeProps): Ho
       text: `${hostFor(1, app)} refuses requests (rate limit).`,
       action: own ? 'Choose another RPC' : 'Connect an RPC provider',
       run: () => go('rpcs'),
+    })
+  }
+  if (app.chain === 'failed') {
+    issues.push({
+      id: 'rpc',
+      tone: 'bad',
+      text: `Helios does not run on Ethereum Mainnet. ${hostFor(1, app)} gave no answer. Check your internet connection. Onay tries again by itself.`,
+      retry: () => onApp({ ...app, chain: 'synced' }),
+      action: 'Open the chains',
+      run: () => go('chains'),
     })
   }
   if (app.update) {

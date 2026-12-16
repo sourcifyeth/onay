@@ -56,7 +56,15 @@ export type Status = { id: 'extension' | 'chain' | 'app'; label: string; tone: T
 export type Target = { section: SettingsSection } | { href: string }
 
 // A problem that the user can solve, with the way to solve it.
-export type Issue = { id: string; tone: Tone; text: string; action: string | null; to: Target | null }
+export type Issue = {
+  id: string
+  tone: Tone
+  text: string
+  action: string | null
+  to: Target | null
+  // The chain whose Helios client the user can start again.
+  retry?: number
+}
 
 // A step of the setup that is still open.
 export type StepItem = {
@@ -102,6 +110,9 @@ export function browserName(text: string): string {
 const MAINNET = 1
 
 const broken = (chain: ChainState) => chain.health?.state === 'failed' || chain.health?.state === 'limited'
+
+// The reason of a failure as a sentence. A host name keeps its form.
+const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`)
 
 function headOf(input: HomeInput, pairing: Home['pairing']): Home['head'] {
   if (pairing) {
@@ -227,9 +238,10 @@ export function homeOf(input: HomeInput): Home {
       issues.push({
         id: `chain-${chain.id}`,
         tone,
-        text: `Helios does not run on ${chain.name}: ${chain.health.reason}`,
+        text: `Helios does not run on ${chain.name}. ${sentence(chain.health.reason)} Onay tries again by itself.`,
         action: 'Open the chains',
         to: { section: 'chains' },
+        retry: chain.id,
       })
     }
   }
