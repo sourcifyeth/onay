@@ -31,7 +31,7 @@
     },
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
+      "js": ["content.js", "walletconnect.js"],
       "run_at": "document_start",
       "all_frames": true
     }

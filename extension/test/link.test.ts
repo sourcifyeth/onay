@@ -83,7 +83,7 @@ class FakeApp {
     const hello = port.sent[0]
     assert.equal(hello.type, 'hello')
     if (hello.type !== 'hello') return
-    assert.equal(hello.version, 1)
+    assert.equal(hello.version, 2)
     const extension = { publicKey: fromBase64(hello.publicKey), salt: fromBase64(hello.salt) }
     const mine = { publicKey: this.publicKey, salt: randomSalt() }
     const { sealer, opener } = await session(this.keys.privateKey, 'app', extension, mine)
@@ -92,7 +92,7 @@ class FakeApp {
     this.code = await pairingCode(extension.publicKey, this.publicKey)
     const frame: ServerFrame = {
       type: 'hello',
-      version: 1,
+      version: 2,
       publicKey: toBase64(mine.publicKey),
       salt: toBase64(mine.salt),
       paired,
@@ -221,6 +221,18 @@ test('the app refuses the browser', async () => {
     state: 'unavailable',
     reason: 'refused',
     message: 'The Onay app refused the connection: not a browser.',
+  })
+})
+
+test('an app that knows version 1 only: the message says to get the new app', async () => {
+  const { link, ports } = setup()
+  link.start()
+  ports[0].receive({ type: 'error', message: 'The Onay app and the extension have different versions.' })
+  await until(() => link.status.state === 'unavailable')
+  assert.deepEqual(link.status, {
+    state: 'unavailable',
+    reason: 'refused',
+    message: 'The Onay app is older than the extension. Get the new app at onay.sh.',
   })
 })
 

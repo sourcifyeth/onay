@@ -61,3 +61,17 @@ export class Inbox {
     }
   }
 }
+
+// The key under which the IDs of a report are kept. A report of
+// walletconnect.ts (`site`) counts for the site, because each tab and
+// frame of a site reads the same request. Null if the report is not valid.
+// The key is a part of the ID that the app gets, and the app ends the
+// connection on an ID of more than 128 characters (MAX_ID_LEN in
+// app/src-tauri/src/link.rs). So a long origin is not valid.
+const MAX_ORIGIN_CHARS = 100
+export function reportKey(site: boolean, id: string, origin: string, document: string): string | null {
+  if (!site) return document
+  if (!/^https?:\/\/./.test(origin) || !/^wc[0-9]{1,20}$/.test(id)) return null
+  if (origin.length > MAX_ORIGIN_CHARS) return null
+  return `site:${origin}`
+}

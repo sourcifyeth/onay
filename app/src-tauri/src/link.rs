@@ -2,7 +2,9 @@
 //!
 //! One connection goes through these steps:
 //! 1. The peer check (`peer.rs`). A peer that fails gets one error message.
-//! 2. Both sides send a `hello` in the clear: public key and salt.
+//! 2. Both sides send a `hello` in the clear: public key and salt. The
+//!    extension names the version of its messages, and the app answers
+//!    with the same version if it knows it.
 //! 3. All later messages are sealed (`channel.rs`).
 //! 4. An extension the user did not approve before must be paired first.
 //!    The window shows a code, and the extension shows the same code.
@@ -41,6 +43,12 @@ const MAX_REQUESTS: usize = 50;
 const MAX_REJECTED: usize = 5;
 /// Limits for text fields that come from the extension.
 const MAX_ID_LEN: usize = 128;
+/// The versions of the messages that the app understands. The extension
+/// names its version in the hello, and the app answers with the same one.
+/// Version 2 added the outcome `closed`. The channel did not change.
+/// `PROTOCOL_VERSION` in extension/src/link.ts is the other side.
+const MIN_VERSION: u32 = 1;
+const MAX_VERSION: u32 = 2;
 const MAX_METHOD_LEN: usize = 64;
 const MAX_ORIGIN_LEN: usize = 2048;
 /// The largest chain ID that JavaScript can hold as a number.
@@ -128,6 +136,8 @@ enum ServerMessage {
 pub enum Outcome {
     Fulfilled,
     Rejected,
+    /// The request is gone and the answer is not known. From version 2.
+    Closed,
 }
 
 // ---- What the window shows ----
@@ -442,8 +452,13 @@ impl Link {
         else {
             return Err(protocol_error("the first message is not a hello"));
         };
-        if version != channel::VERSION {
-            let message = "The Onay app and the extension have different versions.".into();
+        if !(MIN_VERSION..=MAX_VERSION).contains(&version) {
+            let message = if version > MAX_VERSION {
+                "The Onay app is older than the extension. Get the new app at onay.sh."
+            } else {
+                "The extension is older than the Onay app. Update the extension."
+            }
+            .into();
             send_clear(&mut writer, &ServerFrame::Error { message })?;
             return Err(protocol_error("unsupported version"));
         }
@@ -465,7 +480,7 @@ impl Link {
         send_clear(
             &mut writer,
             &ServerFrame::Hello {
-                version: channel::VERSION,
+                version,
                 public_key: BASE64.encode(app.public_key),
                 salt: BASE64.encode(app.salt),
                 paired,
@@ -658,6 +673,10 @@ mod tests {
     impl Client {
         /// Connects to `link` and does the hello exchange.
         fn connect(link: &Arc<Link>, identity: &Identity) -> Self {
+            Self::connect_with(link, identity, MAX_VERSION)
+        }
+
+        fn connect_with(link: &Arc<Link>, identity: &Identity, version: u32) -> Self {
             let (stream, server) = UnixStream::pair().unwrap();
             let link = Arc::clone(link);
             thread::spawn(move || link.serve(server));
@@ -669,7 +688,7 @@ mod tests {
             };
             let frame = json!({
                 "type": "hello",
-                "version": 1,
+                "version": version,
                 "publicKey": BASE64.encode(hello.public_key),
                 "salt": BASE64.encode(hello.salt),
             });
@@ -677,6 +696,7 @@ mod tests {
 
             let reply = read_json(&stream).unwrap();
             assert_eq!(reply["type"], "hello");
+            assert_eq!(reply["version"], version);
             let app = Hello {
                 public_key: decode_key(reply["publicKey"].as_str().unwrap()).unwrap(),
                 salt: decode_key(reply["salt"].as_str().unwrap()).unwrap(),
@@ -778,6 +798,51 @@ mod tests {
         assert!(client.paired);
         let snapshot = wait_for(&link, &changes, |s| s.connections.len() == 1);
         assert_eq!(snapshot.connections[0].pairing_code, None);
+    }
+
+    #[test]
+    fn extension_of_version_1_connects_and_a_later_version_gets_an_error() {
+        let (link, changes) = link("versions", verified);
+        let identity = Identity::generate().unwrap();
+        let client = Client::connect_with(&link, &identity, 1);
+        wait_for(&link, &changes, |s| s.connections.len() == 1);
+        drop(client);
+        wait_for(&link, &changes, |s| s.connections.is_empty());
+
+        for (version, word) in [(0, "extension is older"), (3, "app is older")] {
+            let (stream, server) = UnixStream::pair().unwrap();
+            let serving = Arc::clone(&link);
+            thread::spawn(move || serving.serve(server));
+            stream.set_read_timeout(Some(WAIT)).unwrap();
+            let frame = json!({
+                "type": "hello",
+                "version": version,
+                "publicKey": BASE64.encode(identity.public_key()),
+                "salt": BASE64.encode(channel::random::<SALT_LEN>().unwrap()),
+            });
+            onay_ipc::write_message(&mut &stream, frame.to_string().as_bytes()).unwrap();
+            let reply = read_json(&stream).unwrap();
+            assert_eq!(reply["type"], "error");
+            assert!(reply["message"].as_str().unwrap().contains(word));
+        }
+    }
+
+    #[test]
+    fn request_that_is_closed_has_that_outcome() {
+        let (link, changes) = link("closed", verified);
+        let identity = Identity::generate().unwrap();
+        let mut client = Client::connect(&link, &identity);
+        let snapshot = wait_for(&link, &changes, |s| s.connections.len() == 1);
+        link.answer_pairing(snapshot.connections[0].id, true)
+            .unwrap();
+        assert_eq!(client.receive().unwrap(), json!({ "type": "paired" }));
+
+        client.send(request("a"));
+        wait_for(&link, &changes, |s| s.requests.len() == 1);
+        client.send(json!({ "type": "settled", "id": "a", "outcome": "closed" }));
+        wait_for(&link, &changes, |s| {
+            s.requests[0].outcome == Some(Outcome::Closed)
+        });
     }
 
     #[test]

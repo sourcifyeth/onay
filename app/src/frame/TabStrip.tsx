@@ -80,7 +80,7 @@ const GearIcon = () => (
 )
 
 // One tab. `onClose` adds the button that closes it. `dim`: the wallet
-// answered the request. `tall`: the tab has two lines.
+// answered the request, or the request is closed. `tall`: the tab has two lines.
 function Tab({
   selected,
   title,

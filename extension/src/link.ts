@@ -3,7 +3,7 @@
 // has no browser calls of its own, so the tests can run it with a fake
 // port and a fake store.
 
-import { VERSION, fromBase64, pairingCode, publicKeyBytes, randomSalt, session, toBase64 } from './channel.ts'
+import { fromBase64, pairingCode, publicKeyBytes, randomSalt, session, toBase64 } from './channel.ts'
 import type { Bytes, Hello, Opener, Sealer } from './channel.ts'
 import type { ClientFrame, ClientMessage, LinkStatus, ServerFrame, ServerMessage } from './messages.ts'
 import type { Store } from './store.ts'
@@ -38,6 +38,13 @@ type Attempt = {
 
 const NOT_INSTALLED = 'Specified native messaging host not found.'
 const NOT_RUNNING = 'app not running'
+// The version of the messages, named in the hello. Version 2 added the
+// outcome `closed`. The app (MAX_VERSION in app/src-tauri/src/link.rs)
+// takes an older extension too. The channel did not change.
+export const PROTOCOL_VERSION = 2
+// What an app says that knows version 1 only. It does not say what to do.
+const OLD_APP = 'The Onay app and the extension have different versions.'
+const UPDATE_APP = 'The Onay app is older than the extension. Get the new app at onay.sh.'
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
 
@@ -150,7 +157,7 @@ export class Link {
     if (attempt.closed) return
     attempt.port.postMessage({
       type: 'hello',
-      version: VERSION,
+      version: PROTOCOL_VERSION,
       publicKey: toBase64(attempt.extension.publicKey),
       salt: toBase64(attempt.extension.salt),
     })
@@ -161,7 +168,8 @@ export class Link {
     switch (frame.type) {
       case 'error': {
         const reason = frame.message === NOT_RUNNING ? 'not-running' : 'refused'
-        const message = reason === 'not-running' ? 'The Onay app is not running.' : frame.message
+        const text = frame.message === OLD_APP ? UPDATE_APP : frame.message
+        const message = reason === 'not-running' ? 'The Onay app is not running.' : text
         this.#fail(attempt, reason, message)
         return
       }
@@ -178,7 +186,7 @@ export class Link {
 
   async #receiveHello(attempt: Attempt, frame: Extract<ServerFrame, { type: 'hello' }>): Promise<void> {
     if (!attempt.extension || attempt.opener) throw new Error('a hello came at the wrong time')
-    if (frame.version !== VERSION) throw new Error('the app has a different version')
+    if (frame.version !== PROTOCOL_VERSION) throw new Error('the app has a different version')
     const app: Hello = { publicKey: fromBase64(frame.publicKey), salt: fromBase64(frame.salt) }
     const identity = await this.#options.store.identity()
     const { sealer, opener } = await session(identity.privateKey, 'extension', attempt.extension, app)

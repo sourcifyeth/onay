@@ -3,6 +3,7 @@
 // the open steps of the setup, and the row of each signing request. This
 // module has no browser or Tauri calls, so the tests run it.
 
+import type { SigningRequest } from '../messages.ts'
 import type { Health } from '../rpc/health.ts'
 import { DOWNLOAD_PAGE, type ReleaseStatus } from '../update.ts'
 import type { SettingsSection } from './tabs.ts'
@@ -284,14 +285,14 @@ export type RequestView = {
   pasted: boolean
   // What the request asks to sign, such as "a transaction".
   what: string
-  outcome: 'fulfilled' | 'rejected' | null
+  outcome: SigningRequest['outcome']
   // True while the checks of the request run.
   running: boolean
   // True: a block list reports the site, a contract or a spender.
   alarmed: boolean
 }
 
-export type RequestState = 'signed' | 'rejected' | 'checking' | 'checked' | 'at the wallet'
+export type RequestState = 'signed' | 'rejected' | 'closed' | 'checking' | 'checked' | 'at the wallet'
 
 // The row of a request on the home page, and its tab.
 export type RequestItem = {
@@ -305,7 +306,7 @@ export type RequestItem = {
   sentence: string
   running: boolean
   alarmed: boolean
-  // True: the wallet answered.
+  // True: the wallet answered, or the request is closed.
   over: boolean
 }
 
@@ -316,14 +317,18 @@ export function requestItem(view: RequestView): RequestItem {
       ? 'signed'
       : view.outcome === 'rejected'
         ? 'rejected'
-        : view.running
-          ? 'checking'
-          : view.pasted
-            ? 'checked'
-            : 'at the wallet'
+        : view.outcome === 'closed'
+          ? 'closed'
+          : view.running
+            ? 'checking'
+            : view.pasted
+              ? 'checked'
+              : 'at the wallet'
   const sentence = {
     signed: 'The wallet signed.',
     rejected: 'The wallet did not sign.',
+    // Onay cannot see the answer to a request through WalletConnect.
+    closed: 'This request is closed. Check in your wallet if it signed.',
     checking: 'Checks are running.',
     checked: 'The checks ended.',
     'at the wallet': 'The wallet has the same request now.',

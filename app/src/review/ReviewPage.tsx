@@ -36,6 +36,13 @@ import type { SiteCheck } from './site.ts'
 import { useSite } from './siteStore.ts'
 import { TransactionSection } from './TransactionSection.tsx'
 
+const OUTCOME_TEXT = {
+  fulfilled: 'The wallet signed this request.',
+  rejected: 'The wallet did not sign this request.',
+  // Onay cannot see the answer to a request through WalletConnect.
+  closed: 'This request is closed. Check in your wallet if it signed.',
+}
+
 // A store that never changes, for a check that did not start.
 const NOTHING = { subscribe: () => () => {}, getSnapshot: () => null }
 
@@ -140,10 +147,8 @@ function Page({
         <div className="mx-auto w-full max-w-4xl" data-busy={busy}>
           {request.outcome && (
             <p className="mb-6 rounded-2xl bg-white px-6 py-3 text-sm text-gray-700 ring-1 ring-gray-200">
-              <b className="font-semibold text-gray-900">
-                The wallet {request.outcome === 'fulfilled' ? 'signed' : 'did not sign'} this request.
-              </b>{' '}
-              The page stays here until you close the tab.
+              <b className="font-semibold text-gray-900">{OUTCOME_TEXT[request.outcome]}</b> The page stays here until
+              you close the tab.
             </p>
           )}
           {split && <ChainAlarm />}

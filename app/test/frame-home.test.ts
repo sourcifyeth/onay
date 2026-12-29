@@ -229,6 +229,11 @@ test('requestItem: who asks, the name of the tab, and the state', () => {
     ['signed', true, false, 'The wallet signed.'],
   )
   assert.equal(requestItem({ ...view, outcome: 'rejected', running: false }).state, 'rejected')
+  const closed = requestItem({ ...view, outcome: 'closed' })
+  assert.deepEqual(
+    [closed.state, closed.over, closed.running, closed.sentence],
+    ['closed', true, false, 'This request is closed. Check in your wallet if it signed.'],
+  )
   const pasted = requestItem({ ...view, host: null, pasted: true, what: 'a message', running: false })
   assert.deepEqual(
     [pasted.who, pasted.what, pasted.tab, pasted.state],
