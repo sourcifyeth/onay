@@ -8,6 +8,13 @@ import type { Fetch, Log } from '../gates/gate.ts'
 import type { Hex } from '../messages.ts'
 import { fetchJson, record, type Lookup } from './explorers.ts'
 
+// A contract whose code a proxy runs, as Blockscout names it.
+export type ProxyTarget = { address: Hex; name: string | null }
+
+// A proxy with more targets than this is a diamond: the page lists the
+// first ones.
+export const MAX_PROXY_TARGETS = 5
+
 export type BlockscoutAddress = {
   creator: Hex | null
   creationTransaction: Hex | null
@@ -15,6 +22,8 @@ export type BlockscoutAddress = {
   // True when the instance marks the address as a scam.
   scam: boolean
   isContract: boolean | null
+  // Empty if Blockscout does not see a proxy.
+  implementations: ProxyTarget[]
 }
 
 export type TokenClaim = {
@@ -99,6 +108,18 @@ function asCount(value: unknown): number | null {
   return amount !== null && amount <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(amount) : null
 }
 
+function proxyTargets(value: unknown): ProxyTarget[] {
+  const targets: ProxyTarget[] = []
+  for (const item of Array.isArray(value) ? value : []) {
+    const entry = record(item)
+    const address = asAddress(entry?.address_hash ?? entry?.address)
+    if (!address || targets.some((target) => target.address === address)) continue
+    targets.push({ address, name: asText(entry?.name, 80) })
+    if (targets.length === MAX_PROXY_TARGETS) break
+  }
+  return targets
+}
+
 // A field with a bad value is left out, not the whole answer.
 export function parseAddress(body: unknown): BlockscoutAddress {
   const answer = record(body)
@@ -109,6 +130,7 @@ export function parseAddress(body: unknown): BlockscoutAddress {
     name: asText(answer.name, 80),
     scam: answer.is_scam === true || answer.reputation === 'scam',
     isContract: typeof answer.is_contract === 'boolean' ? answer.is_contract : null,
+    implementations: proxyTargets(answer.implementations),
   }
 }
 
@@ -118,6 +140,7 @@ const UNKNOWN_ADDRESS: BlockscoutAddress = {
   name: null,
   scam: false,
   isContract: null,
+  implementations: [],
 }
 
 // A token with a bad address or amount is skipped.
@@ -176,16 +199,23 @@ export function pageText(page: TransactionPage): string {
   return page.seen < FEW_TRANSACTIONS && !page.more ? String(page.seen) : `${page.seen}+`
 }
 
+// The time limit of one request. Measured on 2026-12-11: the page of a
+// busy contract takes up to 14 s, on the PRO API and on the instance of
+// Mainnet. The Rust side stops a request of the PRO API after 30 s.
+export const CLAIM_TIMEOUT = 25_000
+
 // One part: the request, then the parser. HTTP 404 with the text of
 // Blockscout means that the explorer does not know the address; the
-// part gives `notFound` then.
+// part gives `notFound` then. A server error gets a second request:
+// Blockscout gives one at times, and a good answer to the next request.
 async function part<T>(
   url: string,
   fetch: Fetch,
   parse: (body: unknown) => T,
   notFound: Lookup<T>,
 ): Promise<Lookup<T>> {
-  const answer = await fetchJson(url, fetch)
+  let answer = await fetchJson(url, fetch, CLAIM_TIMEOUT)
+  if (answer.ok && answer.status >= 500) answer = await fetchJson(url, fetch, CLAIM_TIMEOUT)
   if (!answer.ok) return answer
   if (answer.status === 404 && record(answer.body)?.message === 'Not found') return notFound
   if (answer.status === 403) return { ok: false, reason: 'the instance refused the request' }
@@ -272,6 +302,8 @@ const READERS: Record<ClaimPart, (api: string, address: Hex, fetch: Fetch) => Pr
 }
 
 export type ClaimOptions = {
+  // The parts to read. Not set: all three.
+  parts?: ClaimPart[]
   // The parts of this session. A part here is not asked again.
   known?: Partial<BlockscoutClaims>
   // Called when a part ends.
@@ -283,18 +315,19 @@ export type ClaimOptions = {
   ask?: (request: () => Promise<Lookup<unknown>>) => Promise<Lookup<unknown>>
 }
 
-// Runs the three parts. Each part logs one line and reports when it ends.
+// Runs the parts. Each part logs one line and reports when it ends. A
+// part that is not read stays out of the result.
 export async function readBlockscoutClaims(
   api: string,
   address: Hex,
   fetch: Fetch,
   log: Log,
-  { known = {}, report = () => {}, prefix = '', ask = (request) => request() }: ClaimOptions = {},
+  { parts = PARTS, known = {}, report = () => {}, prefix = '', ask = (request) => request() }: ClaimOptions = {},
 ): Promise<BlockscoutClaims> {
   const host = new URL(api).host
   const claims: Partial<Record<ClaimPart, Lookup<unknown>>> = {}
   await Promise.all(
-    PARTS.map(async (name) => {
+    parts.map(async (name) => {
       const cached = known[name]
       const claim = cached ?? (await ask(() => READERS[name](api, address, fetch)))
       claims[name] = claim

@@ -1,0 +1,643 @@
+{
+  "rpc": "eth.blockrazor.xyz",
+  "coin": {
+    "name": "Ether",
+    "symbol": "ETH"
+  },
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0xd988…e49a",
+      "head is recent · block 26,548,983 · under 60 s old",
+      "eth_getCode 0x111111125421ca6dc452d289314280a0f8842a65 · 24294 bytes · merkle proof verified",
+      "creation transaction 0x044b…5f71 · block 19,212,918 · block hash and receipts root verified",
+      "eth_getCode 0xdac17f958d2ee523a2206206994597c13d831ec7 · 11075 bytes · read by the simulation",
+      "eth_getCode 0x111116056ad60f0f4fb52d60852f9acd2fafca11 · 22545 bytes · read by the simulation",
+      "eth_getCode 0x58d97b57bb95320f9a05dc918aef65434969c2b2 · 141 bytes · read by the simulation",
+      "eth_getCode 0x4364fd2371b6318159366abfa51f190df5c24852 · 14215 bytes · read by the simulation",
+      "creation transaction 0x2f1c…9190 · block 4,634,748 · block hash and receipts root verified",
+      "creation transaction 0x1a8d…96e9 · block 21,157,386 · block hash and receipts root verified",
+      "creation transaction 0x06f7…44bd · block 21,157,385 · block hash and receipts root verified",
+      "4/5 contracts verified · 1 not verified on Sourcify"
+    ],
+    "simulation": [
+      "block 26,548,983 · header verified",
+      "call 0x111111125421ca6dc452d289314280a0f8842a65 · 0x07ed2379",
+      "  call 0xdac17f958d2ee523a2206206994597c13d831ec7 · 0x23b872dd",
+      "  call 0x111116056ad60f0f4fb52d60852f9acd2fafca11 · 0x4b64e492",
+      "    call 0x111116056ad60f0f4fb52d60852f9acd2fafca11 · 0x744c8c09",
+      "      call 0xdac17f958d2ee523a2206206994597c13d831ec7 · 0xa9059cbb",
+      "    call 0xdac17f958d2ee523a2206206994597c13d831ec7 · 0x095ea7b3",
+      "    call 0x111111125421ca6dc452d289314280a0f8842a65 · 0xf497df75",
+      "      call 0x58d97b57bb95320f9a05dc918aef65434969c2b2 · 0x23b872dd",
+      "        delegatecall 0x4364fd2371b6318159366abfa51f190df5c24852 · 0x23b872dd",
+      "      call 0xdac17f958d2ee523a2206206994597c13d831ec7 · 0x23b872dd",
+      "  call 0x58d97b57bb95320f9a05dc918aef65434969c2b2 · 0xa9059cbb",
+      "    delegatecall 0x4364fd2371b6318159366abfa51f190df5c24852 · 0xa9059cbb",
+      "executed · 12 messages · 7 events",
+      "effects · 2 asset changes · 0 allowances · 14 probes",
+      "state read · 6 accounts · 27 storage slots · merkle proofs verified",
+      "call tree · 5 contracts"
+    ],
+    "source": [
+      "helios · eth_getCode 0x111111125421ca6dc452d289314280a0f8842a65 · 24294 bytes · merkle proof verified",
+      "sourcify · looking up 0x111111125421ca6dc452d289314280a0f8842a65",
+      "sourcify · AggregationRouterV6 · Solidity 0.8.23+commit.f704f362 · 1 file",
+      "sourcify · claims runtime exact match · creation exact match · not trusted, reproduced next",
+      "helios · creation transaction 0x044b…5f71 · block 19,212,918 · block hash and receipts root verified",
+      "solc · compiling AggregationRouterV6 · 0.8.23+commit.f704f362",
+      "solc · downloading solc-emscripten-wasm32-v0.8.23+commit.f704f362.js",
+      "solc · 0.8.23+commit.f704f362 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · exact match",
+      "sourcify · creation bytecode compare · exact match"
+    ]
+  },
+  "site": {
+    "host": "1inch.com",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/1inch-swap",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "Safe",
+        "what": "list of Safe Apps"
+      }
+    ],
+    "blockLists": []
+  },
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "5,000",
+      "symbol": "USDT",
+      "name": "Tether USD",
+      "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ],
+      "usd": 4991.5,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xdAC17F958D2ee523a2206206994597C13D831ec7/logo.png"
+    },
+    {
+      "sign": "+",
+      "amount": "3,414.1",
+      "symbol": "MORPHO",
+      "name": "Morpho Token",
+      "token": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ],
+      "usd": 4985.64,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x58D97B57BB95320F9a05dC918Aef65434969c2B2/logo.png"
+    }
+  ],
+  "allowanceAmounts": [],
+  "eventWarnings": [],
+  "decoded": {
+    "selector": "0x07ed2379",
+    "signature": "swap(address executor, (address srcToken, address dstToken, address srcReceiver, address dstReceiver, uint256 amount, uint256 minReturnAmount, uint256 flags) desc, bytes data)",
+    "args": [
+      {
+        "name": "executor",
+        "type": "address",
+        "value": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
+      },
+      {
+        "name": "desc",
+        "type": "tuple",
+        "kind": "struct",
+        "count": 7,
+        "parts": [
+          {
+            "name": "srcToken",
+            "type": "address",
+            "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+          },
+          {
+            "name": "dstToken",
+            "type": "address",
+            "value": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2"
+          },
+          {
+            "name": "srcReceiver",
+            "type": "address",
+            "value": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
+          },
+          {
+            "name": "dstReceiver",
+            "type": "address",
+            "value": "0x2b5F277A79652a70FB3ea3843f1A76619C40D810"
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "value": "5000000000"
+          },
+          {
+            "name": "minReturnAmount",
+            "type": "uint256",
+            "value": "3403864450101705309890"
+          },
+          {
+            "name": "flags",
+            "type": "uint256",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "name": "data",
+        "type": "bytes",
+        "value": "0x00000000000000000000000000000000000000000000000000025e00004e00a0744c8c09dac17f958d2ee523a2206206994597c13d831ec790cbe4bdd538d6e9b379bff5fe72c3d67a521de500000000000000000000000000000000000000000000000000000000002625a05120111111125421ca6dc452d289314280a0f8842a65dac17f958d2ee523a2206206994597c13d831ec70144f497df750000000000000000000000000000000000000000108de2f482b5f0e4e77a108100000000000000000000000067336cec42645f55059eff241cb02ea5cc52ff86000000000000000000000000000000000000000000000000000000000000000000000000000000000000000058d97b57bb95320f9a05dc918aef65434969c2b2000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000b9143fd2fa47a6afed0000000000000000000000000000000000000000000000000000000129dfcc600000000000000000000000000000aa473c006b1142fe2d60852f9acd2fafca11e0e05144e215d3c0af05496b93d3e6d3d845aee133521b1e7fb7f8203897bb0d47894892770b0620ce186b01c88a32f45925919522670adf944e3a217743b0970000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000014111111125421ca6dc452d289314280a0f8842a65000000000000000000000000"
+      }
+    ],
+    "more": 0,
+    "by": null
+  },
+  "trustedLists": [
+    "Clear Signing registry"
+  ],
+  "blockLists": [],
+  "contract": {
+    "name": "AggregationRouterV6",
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0x111111125421ca6dc452d289314280a0f8842a65?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x111111125421ca6dc452d289314280a0f8842a65#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "exact match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0x111111125421cA6dc452d289314280a0f8842A65"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "contracts/networks/AggregationRouterV6.mainnet.sol:AggregationRouterV6"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.8.23+commit.f704f362"
+      ],
+      [
+        "Optimizer",
+        "off"
+      ],
+      [
+        "EVM version",
+        "shanghai"
+      ]
+    ],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good",
+        "reasons": [],
+        "sources": []
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good",
+        "reasons": [],
+        "sources": []
+      }
+    ],
+    "deployerBlocks": [],
+    "deployed": "12 February 2024",
+    "deployedBlock": 19212918,
+    "creationTx": "0x044b9aa43d0e71622d5f04a515c44dfc383b4cabf503d9f24f767db7781e5f71",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x323D2567433fa40f4De372E53C4B996Bf9A7100d",
+      "isContract": false,
+      "sent": "3",
+      "first": "12 February 2024",
+      "balance": "0.0004339 ETH"
+    }
+  },
+  "others": [
+    {
+      "name": "TetherToken",
+      "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "state": "verified",
+      "by": []
+    },
+    {
+      "name": "Unknown contract",
+      "address": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11",
+      "state": "unverified",
+      "by": []
+    },
+    {
+      "name": "MorphoTokenEthereum (proxy)",
+      "address": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2",
+      "state": "verified",
+      "by": []
+    },
+    {
+      "name": "MorphoTokenEthereum",
+      "address": "0x4364fd2371b6318159366abFA51f190df5C24852",
+      "state": "verified",
+      "by": []
+    }
+  ],
+  "known": {
+    "0x58d97b57bb95320f9a05dc918aef65434969c2b2": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "Morpho Token (MORPHO)",
+          "text": "names it “Morpho Token (MORPHO)”"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "Morpho Token (MORPHO)",
+          "text": "names it “Morpho Token (MORPHO)”"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "Morpho (MORPHO)",
+          "text": "names it “Morpho (MORPHO)”"
+        }
+      ],
+      "blocked": []
+    },
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+      "trusted": [
+        {
+          "list": "PQ1 token list",
+          "label": "Tether USD (USDT)",
+          "text": "names it “Tether USD (USDT)”"
+        },
+        {
+          "list": "Uniswap Labs Default",
+          "label": "Tether USD (USDT)",
+          "text": "names it “Tether USD (USDT)”"
+        },
+        {
+          "list": "CoinGecko",
+          "label": "Tether (USDT)",
+          "text": "names it “Tether (USDT)”"
+        }
+      ],
+      "blocked": []
+    }
+  },
+  "details": {
+    "code": [
+      {
+        "name": "AggregationRouterV6",
+        "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+        "bytes": 24294
+      },
+      {
+        "name": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "bytes": 11075
+      },
+      {
+        "name": "Unknown contract",
+        "address": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11",
+        "bytes": 22545
+      },
+      {
+        "name": "MorphoTokenEthereum (proxy)",
+        "address": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2",
+        "bytes": 141
+      },
+      {
+        "name": "MorphoTokenEthereum",
+        "address": "0x4364fd2371b6318159366abFA51f190df5C24852",
+        "bytes": 14215
+      }
+    ],
+    "read": {
+      "accounts": 6,
+      "slots": 27
+    },
+    "changes": [
+      {
+        "name": "AggregationRouterV6",
+        "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x1f0e2d22373da57471ad3731a3fa4a8e7a0008110b90ce22e0d3b6260bf20316",
+            "from": "0x00100040080020800000000081c6220081000401104000202048008080020000",
+            "to": "0x00100040080020800000000081c6220081000401104000203048008080020000",
+            "variables": []
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0x2b5F277A79652a70FB3ea3843f1A76619C40D810",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "2760",
+            "to": "2761"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "MorphoTokenEthereum (proxy)",
+        "address": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2",
+        "implementation": {
+          "name": "MorphoTokenEthereum",
+          "address": "0x4364fd2371b6318159366abFA51f190df5C24852"
+        },
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x386574da21c17207e3e08fc42f14d45126b5b9d8c50997b99f67986781db9a11",
+            "from": "0x0000000000000000000000000000000000000000000000008e392051a89888ac",
+            "to": "0x0000000000000000000000000000000000000000000000b9a278f34bf03f3899",
+            "variables": []
+          },
+          {
+            "slot": "0xeb5ef91092aebb53d97974d3dbcea1f9ad36a986a1b6597961050c2cb130a1f4",
+            "from": "0x0000000000000000000000000000000000000000000002dc73d9e253a559ca9d",
+            "to": "0x0000000000000000000000000000000000000000000002235f9a0f595db31ab0",
+            "variables": []
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x04a8a442cb9923154ada4019e5aa27daea206f0cda6b4cae2b57489c0fc92451",
+            "from": "0x0000000000000000000000000000000000000000000000000000000a7a358200",
+            "to": "0x00000000000000000000000000000000000000000000000000000009502f9000",
+            "variables": []
+          },
+          {
+            "slot": "0x4282b1b811d28a715ea8710781664398187c8e7782bfa23d89b52b7df4a2d8f3",
+            "from": "0x000000000000000000000000000000000000000000000000000000dfe4cb72fd",
+            "to": "0x000000000000000000000000000000000000000000000000000000e10eab3f5d",
+            "variables": []
+          },
+          {
+            "slot": "0xc614e0340d53b6ebc159198217485e3c6fe8dd638fc5ccd59c978a2353f606e1",
+            "from": "0x00000000000000000000000000000000000000000000000000000000016dc253",
+            "to": "0x000000000000000000000000000000000000000000000000000000000193e7f3",
+            "variables": []
+          },
+          {
+            "slot": "0xf1ffc0985e9a18f1d102d24d0231ea701e75bb4f61ca17b6566cd4298d42a1a6",
+            "from": "0x0000000000000000000000000000000000000000000000000000000e4b793326",
+            "to": "0x0000000000000000000000000000000000000000000000000000000d21734126",
+            "variables": []
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "you"
+          ],
+          [
+            "to",
+            "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
+          ],
+          [
+            "value",
+            "5000000000"
+          ]
+        ]
+      },
+      {
+        "contract": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
+          ],
+          [
+            "to",
+            "0x90CbE4BDd538D6e9b379bFF5fE72c3d67A521De5"
+          ],
+          [
+            "value",
+            "2500000"
+          ]
+        ]
+      },
+      {
+        "contract": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "Approval",
+        "args": [
+          [
+            "owner",
+            "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
+          ],
+          [
+            "spender",
+            "0x111111125421cA6dc452d289314280a0f8842A65"
+          ],
+          [
+            "value",
+            "4997500000"
+          ]
+        ]
+      },
+      {
+        "contract": "MorphoTokenEthereum (proxy)",
+        "address": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x67336Cec42645F55059EfF241Cb02eA5cC52fF86"
+          ],
+          [
+            "to",
+            "0x111111125421cA6dc452d289314280a0f8842A65"
+          ],
+          [
+            "value",
+            "3414106770412944142317"
+          ]
+        ]
+      },
+      {
+        "contract": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11"
+          ],
+          [
+            "to",
+            "0x67336Cec42645F55059EfF241Cb02eA5cC52fF86"
+          ],
+          [
+            "value",
+            "4997500000"
+          ]
+        ]
+      },
+      {
+        "contract": "AggregationRouterV6",
+        "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+        "name": "OrderFilled",
+        "args": [
+          [
+            "orderHash",
+            "0xa69b72e9acbc386e043e78bef59df152752657c1702fa10cee8eba64fb5cf1c5"
+          ],
+          [
+            "remainingAmount",
+            "0"
+          ]
+        ]
+      },
+      {
+        "contract": "MorphoTokenEthereum (proxy)",
+        "address": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x111111125421cA6dc452d289314280a0f8842A65"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "value",
+            "3414106770412944142317"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+        "name": "AggregationRouterV6",
+        "selector": "0x07ed2379"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11",
+        "name": "Unknown contract",
+        "selector": "0x4b64e492"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0x111116056aD60f0f4Fb52d60852F9acD2fAFCA11",
+        "name": "Unknown contract",
+        "selector": "0x744c8c09"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0x095ea7b3"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+        "name": "AggregationRouterV6",
+        "selector": "0xf497df75"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2",
+        "name": "MorphoTokenEthereum (proxy)",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 4,
+        "type": "delegatecall",
+        "address": "0x4364fd2371b6318159366abFA51f190df5C24852",
+        "name": "MorphoTokenEthereum",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x58D97B57BB95320F9a05dC918Aef65434969c2B2",
+        "name": "MorphoTokenEthereum (proxy)",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 2,
+        "type": "delegatecall",
+        "address": "0x4364fd2371b6318159366abFA51f190df5C24852",
+        "name": "MorphoTokenEthereum",
+        "selector": "0xa9059cbb"
+      }
+    ],
+    "moreCalls": 0
+  }
+}

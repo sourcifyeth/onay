@@ -1,0 +1,439 @@
+{
+  "id": "universal-router",
+  "order": 8,
+  "title": "Swap on the Uniswap Universal Router",
+  "group": "Token template, or no descriptor",
+  "tags": [
+    "no descriptor"
+  ],
+  "purpose": "No Clear Signing descriptor, and the ABI decodes to opaque bytes.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0xb3e644707575106a761176668668486eca15401b604d95b8a29e482f9bbbd09c",
+    "block": 26548979,
+    "blockHash": "0x9f51d4df97d6586a2fbfbacdd27cbcf62a2a7370f5c8b8e45e9f18f3326e3437",
+    "time": "2026-12-03T10:21:11.000Z",
+    "explorer": "https://etherscan.io/tx/0xb3e644707575106a761176668668486eca15401b604d95b8a29e482f9bbbd09c",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:45:14.940Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.uniswap.org",
+    "state": "known",
+    "icon": "https://app.uniswap.org/favicon.png",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [
+    "Uniswap deployments"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x56e697c3deeDF7A935B9185FC3df2a27724b7c02",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+    "value": "0.2475 ETH",
+    "valueHex": "0x36f4bf04de8c000",
+    "calldata": "0x3593564c000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000006b11429700000000000000000000000000000000000000000000000000000000000000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000340000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000003060c0f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000240000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000163dc10445f9c5187c7ddf1c16c7a27c99d080010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000fe0f9e3b2d1c0a8798428235cf9e0c63eec761450000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000036f4bf04de8c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000036f4bf04de8c0000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000163dc10445f9c5187c7ddf1c16c7a27c99d080010000000000000000000000000000000000000000000000000000000000000000",
+    "digest": "0x7b0192454ca40e63e376319e2536ca5b234b46cc143d7d1d32071b06ed80e78a"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "0.2475",
+      "symbol": "ETH",
+      "usd": 379.27,
+      "icon": "chains/1.png"
+    },
+    {
+      "sign": "+",
+      "amount": "364,065.88",
+      "symbol": "GROKTIMUS",
+      "token": "0x163dC10445f9c5187c7DdF1c16C7a27C99d08001",
+      "usd": null,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x163dC10445f9c5187c7DdF1c16C7a27C99d08001/logo.png",
+      "name": "Groktimus",
+      "lists": []
+    }
+  ],
+  "allowances": [],
+  "clearSigning": null,
+  "decoded": {
+    "selector": "0x3593564c",
+    "signature": "execute(bytes commands, bytes[] inputs, uint256 deadline)",
+    "args": [
+      {
+        "name": "commands",
+        "type": "bytes",
+        "value": "0x10"
+      },
+      {
+        "name": "inputs",
+        "type": "bytes[]",
+        "kind": "list",
+        "count": 1,
+        "parts": [
+          {
+            "name": "[0]",
+            "type": "bytes",
+            "value": "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000003060c0f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000240000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000163dc10445f9c5187c7ddf1c16c7a27c99d080010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000fe0f9e3b2d1c0a8798428235cf9e0c63eec761450000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000036f4bf04de8c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000036f4bf04de8c0000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000163dc10445f9c5187c7ddf1c16c7a27c99d080010000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      },
+      {
+        "name": "deadline",
+        "type": "uint256",
+        "value": "1796293271"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+    "name": "UniversalRouter",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 13 February 2025",
+        "url": "https://repo.sourcify.dev/1/0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "src/pkgs/universal-router/contracts/UniversalRouter.sol:UniversalRouter"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.8.26+commit.8a97fa7a"
+      ],
+      [
+        "Optimizer",
+        "on, 44444444 runs"
+      ],
+      [
+        "EVM version",
+        "cancun"
+      ]
+    ],
+    "interactions": 38,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "23 January 2025",
+    "deployedBlock": 21689092,
+    "creationTx": "0x7e770b7713bde88afd49651461b8533a5e7d864b9ddb20252392aaa1ef6cc6e0",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x2179a60856E37dfeAacA0ab043B931fE224b27B6",
+      "isContract": true,
+      "sent": 84,
+      "first": "16 January 2025",
+      "balance": "0.14829289 ETH"
+    },
+    "proxy": null
+  },
+  "others": [
+    {
+      "name": "PoolManager",
+      "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+      "verified": true,
+      "compiler": "0.8.26+commit.8a97fa7a"
+    },
+    {
+      "name": "Hook",
+      "address": "0xfe0f9e3B2d1C0A8798428235CF9e0c63eEC76145",
+      "verified": true,
+      "compiler": "v0.8.26+commit.8a97fa7a"
+    },
+    {
+      "name": "Token",
+      "address": "0x163dC10445f9c5187c7DdF1c16C7a27C99d08001",
+      "verified": true,
+      "compiler": "0.8.30+commit.73712a01"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0xe865f4691d48273de1416227da2b30f4566b2af70e4796b82c566098f51ad544",
+    "code": [
+      {
+        "name": "UniversalRouter",
+        "address": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+        "bytes": 19499
+      },
+      {
+        "name": "PoolManager",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "bytes": 24009
+      },
+      {
+        "name": "Hook",
+        "address": "0xfe0f9e3B2d1C0A8798428235CF9e0c63eEC76145",
+        "bytes": 2907
+      },
+      {
+        "name": "Token",
+        "address": "0x163dC10445f9c5187c7DdF1c16C7a27C99d08001",
+        "bytes": 1180
+      }
+    ],
+    "read": {
+      "accounts": 6,
+      "slots": 6
+    },
+    "changes": [
+      {
+        "name": "PoolManager",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "48,547.78",
+            "to": "48,548.03",
+            "delta": "+ 0.2475 ETH"
+          }
+        ],
+        "slots": [
+          {
+            "slot": "0xbad6a64eca05dd364a43d352acddf92355a85150253b0302c8b32004a9eb3643",
+            "from": "0x000000000000000000022b2400000000000004c29b25d08b3728d76a5444c4d2",
+            "to": "0x000000000000000000022a6600000000000004b718528e0f3237e9cccf32cce2"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "Token",
+        "address": "0x163dC10445f9c5187c7DdF1c16C7a27C99d08001",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x11fd237061433ba9f221f703bed587e7636b11fbe3815abba27443968931d654",
+            "from": "0x0000000000000000000000000000000000000000002048177177a0b62717e8e4",
+            "to": "0x0000000000000000000000000000000000000000001ffaff645a97994f51c6ab"
+          },
+          {
+            "slot": "0xdf10f2601284f6b2003851303e2bbc6d557ccaf605e65326c72a8a1259c29fff",
+            "from": "0x0000000000000000000000000000000000000000000032e496095ed3a8ae1de2",
+            "to": "0x000000000000000000000000000000000000000000007ffca32667f08074401b"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0x56e697c3deeDF7A935B9185FC3df2a27724b7c02",
+        "values": [
+          {
+            "label": "ETH balance",
+            "from": "0.36011229",
+            "to": "0.11261229",
+            "delta": "− 0.2475 ETH"
+          },
+          {
+            "label": "nonce",
+            "from": "79",
+            "to": "80"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "PoolManager",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "name": "Swap",
+        "args": [
+          [
+            "id",
+            "0x63da3950dc9abe4223e3518f514d520dfb1e5ff70836365bc3869e4c9bcc7793"
+          ],
+          [
+            "sender",
+            "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"
+          ],
+          [
+            "amount0",
+            "-247500000000000000"
+          ],
+          [
+            "amount1",
+            "364065885960248012186169"
+          ],
+          [
+            "sqrtPriceX96",
+            "95635919597726336503136006622434"
+          ],
+          [
+            "liquidity",
+            "31627551493412811474351"
+          ],
+          [
+            "tick",
+            "141926"
+          ],
+          [
+            "fee",
+            "0"
+          ]
+        ]
+      },
+      {
+        "contract": "Token",
+        "address": "0x163dC10445f9c5187c7DdF1c16C7a27C99d08001",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x000000000004444c5dc75cB358380D2e3dE08A90"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "value",
+            "364065885960248012186169"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+        "name": "UniversalRouter",
+        "selector": "0x3593564c",
+        "value": "0.2475 ETH"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "name": "PoolManager",
+        "selector": "0x48c89491"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+        "name": "UniversalRouter",
+        "selector": "0x91dd7346"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "name": "PoolManager",
+        "selector": "0xf3cd914c"
+      },
+      {
+        "depth": 4,
+        "type": "call",
+        "address": "0xfe0f9e3B2d1C0A8798428235CF9e0c63eEC76145",
+        "name": "Hook",
+        "selector": "0xb47b2fb1"
+      },
+      {
+        "depth": 3,
+        "type": "staticcall",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "name": "PoolManager",
+        "selector": "0xf135baaa"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "name": "PoolManager",
+        "selector": "0xa5841194"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "name": "PoolManager",
+        "selector": "0x11da60b4",
+        "value": "0.2475 ETH"
+      },
+      {
+        "depth": 3,
+        "type": "staticcall",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "name": "PoolManager",
+        "selector": "0xf135baaa"
+      },
+      {
+        "depth": 3,
+        "type": "call",
+        "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "name": "PoolManager",
+        "selector": "0x0b0d9c09"
+      },
+      {
+        "depth": 4,
+        "type": "call",
+        "address": "0x163dC10445f9c5187c7DdF1c16C7a27C99d08001",
+        "name": "Token",
+        "selector": "0xa9059cbb"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

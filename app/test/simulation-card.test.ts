@@ -32,6 +32,7 @@ const IMPL: Hex = '0x2000000000000000000000000000000000000002'
 const POOL: Hex = '0x3000000000000000000000000000000000000003'
 const SPENDER: Hex = '0x4000000000000000000000000000000000000004'
 const MAX = (1n << 256n) - 1n
+const ETHER = { name: 'Ether', symbol: 'ETH', decimals: 18 }
 const word = (value: bigint) => `0x${value.toString(16).padStart(64, '0')}` as Hex
 
 const tokenAbi = ['event Transfer(address indexed from, address indexed to, uint256 value)']
@@ -133,7 +134,7 @@ test('names and sources: you, the name of verified code, nothing for the rest', 
 })
 
 test('assetText: ETH, a token, an NFT, a count of NFTs, and a token with no symbol', () => {
-  const asset = (change: Parameters<typeof assetText>[0]) => assetText(change, tokens)
+  const asset = (change: Parameters<typeof assetText>[0]) => assetText(change, tokens, ETHER)
   assert.equal(asset({ asset: { kind: 'native' }, delta: -(15n * 10n ** 17n) }), '1.5 ETH')
   assert.equal(asset({ asset: { kind: 'erc20', token: PROXY }, delta: 2_500_000n }), '2.5 TKN')
   const nft = { kind: 'nft', standard: 'erc721', token: PROXY, id: 3941n } as const

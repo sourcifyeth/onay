@@ -1,0 +1,324 @@
+{
+  "id": "sign-permit",
+  "order": 17,
+  "title": "Permit for USDC on Aave",
+  "group": "Signatures",
+  "tags": [
+    "4 fields",
+    "typed data",
+    "allowance"
+  ],
+  "purpose": "An ERC-2612 permit: the signature gives an allowance for USDC to the Aave pool, with no transaction.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x6908c73d5a5c4207389294d064f0bc21f4a50408f1fd1c00a25676f5e1b5d789",
+    "block": 26550375,
+    "blockHash": "0x236caf880aa6356febe7e510f5c2ccc42e39f711e5cfe6e7e33915fcaef89170",
+    "time": "2026-12-03T15:01:23.000Z",
+    "explorer": "https://etherscan.io/tx/0x6908c73d5a5c4207389294d064f0bc21f4a50408f1fd1c00a25676f5e1b5d789",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T15:37:47.331Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check",
+    "the moment of the signature"
+  ],
+  "site": {
+    "host": "app.aave.com",
+    "state": "known",
+    "icon": "https://app.aave.com/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x0D5Ac57148E3ACEeEee484cbBaC0A87B6Bcfe930",
+    "name": null
+  },
+  "request": {
+    "method": "eth_signTypedData_v4",
+    "to": null,
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"version\",\"type\":\"string\"},{\"name\":\"chainId\",\"type\":\"uint256\"},{\"name\":\"verifyingContract\",\"type\":\"address\"}],\"Permit\":[{\"name\":\"owner\",\"type\":\"address\"},{\"name\":\"spender\",\"type\":\"address\"},{\"name\":\"value\",\"type\":\"uint256\"},{\"name\":\"nonce\",\"type\":\"uint256\"},{\"name\":\"deadline\",\"type\":\"uint256\"}]},\"primaryType\":\"Permit\",\"domain\":{\"name\":\"USD Coin\",\"version\":\"2\",\"chainId\":1,\"verifyingContract\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"},\"message\":{\"owner\":\"0x0D5Ac57148E3ACEeEee484cbBaC0A87B6Bcfe930\",\"spender\":\"0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2\",\"value\":\"1550135915984\",\"nonce\":\"3\",\"deadline\":\"1796313608\"}}",
+    "digest": "0x23fc791e07adef330310225f4e7219c9d46ee49b54d5aad01baadeccf540e2ba"
+  },
+  "signature": {
+    "form": "typedData",
+    "typedData": {
+      "types": {
+        "EIP712Domain": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "chainId",
+            "type": "uint256"
+          },
+          {
+            "name": "verifyingContract",
+            "type": "address"
+          }
+        ],
+        "Permit": [
+          {
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          }
+        ]
+      },
+      "primaryType": "Permit",
+      "domain": {
+        "name": "USD Coin",
+        "version": "2",
+        "chainId": 1,
+        "verifyingContract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      },
+      "message": {
+        "owner": "0x0D5Ac57148E3ACEeEee484cbBaC0A87B6Bcfe930",
+        "spender": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+        "value": "1550135915984",
+        "nonce": "3",
+        "deadline": "1796313608"
+      }
+    },
+    "rows": [
+      {
+        "depth": 0,
+        "name": "owner",
+        "type": "address",
+        "value": "0x0D5Ac57148E3ACEeEee484cbBaC0A87B6Bcfe930"
+      },
+      {
+        "depth": 0,
+        "name": "spender",
+        "type": "address",
+        "value": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"
+      },
+      {
+        "depth": 0,
+        "name": "value",
+        "type": "uint256",
+        "value": "1550135915984"
+      },
+      {
+        "depth": 0,
+        "name": "nonce",
+        "type": "uint256",
+        "value": "3"
+      },
+      {
+        "depth": 0,
+        "name": "deadline",
+        "type": "uint256",
+        "value": "1796313608"
+      }
+    ],
+    "domainHash": "0x06c37168a7db5138defc7866392bb87a741f9b3d104deb5094588ce041cae335",
+    "messageHash": "0x81d1f66fe93fddc00f5e0973400dc820983dab601a84fe146bdd09ca89a38321",
+    "digest": "0x23fc791e07adef330310225f4e7219c9d46ee49b54d5aad01baadeccf540e2ba",
+    "recognised": "ERC-2612 permit",
+    "signIn": null,
+    "usedBy": {
+      "txHash": "0x6908c73d5a5c4207389294d064f0bc21f4a50408f1fd1c00a25676f5e1b5d789",
+      "what": "a supply to Aave V3 with a permit",
+      "recovered": true
+    },
+    "order": null,
+    "safeTx": null
+  },
+  "reverted": null,
+  "changes": [],
+  "allowances": [
+    {
+      "token": "USDC",
+      "tokenName": "USD Coin",
+      "tokenAddress": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "tokenLists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ],
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png",
+      "spender": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+      "spenderName": "PoolInstance (proxy)",
+      "spenderIsContract": true,
+      "blockLists": [],
+      "amount": "1,550,135.91",
+      "expires": null,
+      "deadline": "2026-12-03 16:00 UTC"
+    }
+  ],
+  "clearSigning": {
+    "intent": "Authorize spending of tokens",
+    "sentence": null,
+    "owner": "USDC",
+    "template": null,
+    "contractName": null,
+    "fields": [
+      {
+        "label": "Spender",
+        "value": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+        "format": "raw"
+      },
+      {
+        "label": "Max spending amount",
+        "value": "1550135.915984 USDC",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Valid until",
+        "value": "2026-12-03 16:00:08Z",
+        "format": "date"
+      },
+      {
+        "label": "Owner",
+        "value": "0x0D5Ac57148E3ACEeEee484cbBaC0A87B6Bcfe930",
+        "format": "addressName",
+        "warning": "Address name could not be resolved"
+      }
+    ]
+  },
+  "decoded": null,
+  "contract": {
+    "isContract": true,
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "name": "FiatTokenProxy",
+    "verified": true,
+    "proxy": {
+      "type": "ZeppelinOSProxy",
+      "implementations": [
+        {
+          "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+          "name": "FiatTokenV2_2",
+          "used": false
+        }
+      ]
+    },
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "FiatTokenProxy.sol:FiatTokenProxy"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.4.24+commit.e67f0147"
+      ],
+      [
+        "Optimizer",
+        "off"
+      ],
+      [
+        "EVM version",
+        "byzantium"
+      ]
+    ],
+    "interactions": 4,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "3 August 2018",
+    "deployedBlock": 6082465,
+    "creationTx": "0xe7e0fe390354509cd08c9a0168536938600ddc552b3f7cb96030ebef62e75895",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x95Ba4cF87D6723ad9C0Db21737D862bE80e93911",
+      "isContract": false,
+      "sent": 46,
+      "first": "26 June 2018",
+      "balance": "0.30618459 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "beaconRoot": "0x334ae160dfd7b26204ab9c19772e403165cead9104ae458a7546ddbc5e93a8d2",
+    "code": [
+      {
+        "name": "FiatTokenProxy",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "bytes": 2186
+      }
+    ],
+    "read": {
+      "accounts": 2,
+      "slots": 0
+    },
+    "changes": [],
+    "events": [],
+    "moreEvents": 0,
+    "calls": [],
+    "moreCalls": 0
+  }
+}

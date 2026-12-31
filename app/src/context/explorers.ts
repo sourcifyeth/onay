@@ -37,7 +37,45 @@ const TIMEOUT = 15_000
 export const MAX_ANSWER = 2 * 1024 * 1024
 
 // The explorers of one chain. Null where no explorer covers the chain.
-export type ChainExplorers = { etherscan: string | null; blockscout: string | null; blockscoutApi: string | null }
+export type ChainExplorers = {
+  etherscan: string | null
+  blockscout: string | null
+  blockscoutApi: string | null
+  // True: the API is the PRO API of Blockscout, which needs the key of the user.
+  blockscoutPro?: boolean
+  // With `blockscoutPro`: the API of the public instance. It answers
+  // for a chain that the plan of the key does not have.
+  blockscoutOpenApi?: string
+}
+
+// The PRO API of Blockscout: one host for each chain that it has, with the
+// chain id as the first part of the path.
+export const BLOCKSCOUT_PRO = 'https://api.blockscout.com'
+
+// A request with the API key of the user in its query.
+export function withApiKey(fetch: Fetch, key: string): Fetch {
+  return (url, init) => {
+    const target = new URL(url)
+    target.searchParams.set('apikey', key)
+    return fetch(target.href, init)
+  }
+}
+
+// The PRO API answers 402 for a chain that the plan of the key does not
+// have. That request, and each later one, goes to the public instance
+// with no key.
+export function withOpenFallback(pro: Fetch, open: Fetch, proApi: string, openApi: string, refused: () => void): Fetch {
+  let closed = false
+  return async (url, init) => {
+    const openUrl = `${openApi}${url.slice(proApi.length)}`
+    if (closed) return open(openUrl, init)
+    const answer = await pro(url, init)
+    if (answer.status !== 402) return answer
+    if (!closed) refused()
+    closed = true
+    return open(openUrl, init)
+  }
+}
 
 const trimmed = (url: string) => url.trim().replace(/\/+$/, '')
 
@@ -48,19 +86,22 @@ function pick(field: string | undefined, fallback: string | undefined): string |
   return field.trim() === '' ? null : trimmed(field)
 }
 
-export function explorersOf(chain: ChainConfig): ChainExplorers {
+// With a key of the PRO API, a chain that the PRO API has is asked there.
+// The site of the chain stays the public instance.
+export function explorersOf(chain: ChainConfig, proKey = ''): ChainExplorers {
   const table = EXPLORER_HOSTS[chain.id] as ExplorerHosts | undefined
   const etherscan = pick(chain.etherscan, table?.etherscan)
   const blockscout = pick(chain.blockscout, table?.blockscout)
-  let blockscoutApi: string | null = null
-  if (blockscout !== null) {
-    if (chain.blockscoutApi !== undefined && chain.blockscoutApi.trim() !== '')
-      blockscoutApi = trimmed(chain.blockscoutApi)
-    // An own instance serves its API on its own host.
-    else if (blockscout === table?.blockscout) blockscoutApi = table.blockscoutApi ?? blockscout
-    else blockscoutApi = blockscout
+  if (blockscout === null) return { etherscan, blockscout, blockscoutApi: null }
+  let open = blockscout
+  if (chain.blockscoutApi !== undefined && chain.blockscoutApi.trim() !== '') open = trimmed(chain.blockscoutApi)
+  // An own instance serves its API on its own host.
+  else if (blockscout === table?.blockscout) open = table.blockscoutApi ?? blockscout
+  if (chain.blockscoutPro && proKey !== '') {
+    const blockscoutApi = `${BLOCKSCOUT_PRO}/${chain.id}`
+    return { etherscan, blockscout, blockscoutApi, blockscoutPro: true, blockscoutOpenApi: open }
   }
-  return { etherscan, blockscout, blockscoutApi }
+  return { etherscan, blockscout, blockscoutApi: open }
 }
 
 export const etherscanLink = (host: string, address: Hex) => `${host}/address/${address}#code`
@@ -101,7 +142,8 @@ export function linkable(url: string): boolean {
 
 // What an explorer says about the source code of a contract.
 export type ExplorerStatus =
-  | { kind: 'verified'; name: string | null; partial: boolean }
+  // `compiler` is set when the explorer names the compiler version.
+  | { kind: 'verified'; name: string | null; partial: boolean; compiler?: string }
   | { kind: 'not verified' }
   // No answer that says either. `limited` is set when the explorer
   // refused for its rate limit.
@@ -129,6 +171,11 @@ export const record = (value: unknown): Record<string, unknown> | null =>
 
 const nameOf = (value: unknown) => (typeof value === 'string' && value.trim() !== '' ? value.trim().slice(0, 80) : null)
 
+const compilerOf = (value: unknown): { compiler?: string } => {
+  const compiler = nameOf(value)
+  return compiler ? { compiler } : {}
+}
+
 // The error texts of Etherscan, in short words. Etherscan answers each
 // error with HTTP 200, `status: "0"` and the text as the result.
 export function etherscanError(text: string): ExplorerStatus {
@@ -149,7 +196,9 @@ export function parseEtherscanAnswer(body: unknown): ExplorerStatus {
   if (answer.status !== '1' || !first || typeof first.SourceCode !== 'string') {
     return { kind: 'unknown', reason: 'an answer that does not read' }
   }
-  if (first.SourceCode !== '') return { kind: 'verified', name: nameOf(first.ContractName), partial: false }
+  if (first.SourceCode !== '') {
+    return { kind: 'verified', name: nameOf(first.ContractName), partial: false, ...compilerOf(first.CompilerVersion) }
+  }
   if (first.ABI === 'Contract source code not verified') return { kind: 'not verified' }
   return { kind: 'unknown', reason: 'an answer that does not read' }
 }
@@ -164,7 +213,7 @@ export function parseBlockscoutContract(body: unknown): ExplorerStatus {
   if (!answer) return { kind: 'unknown', reason: 'an answer that does not read' }
   if (answer.is_verified === true) {
     const partial = answer.is_partially_verified === true && answer.is_fully_verified !== true
-    return { kind: 'verified', name: nameOf(answer.name), partial }
+    return { kind: 'verified', name: nameOf(answer.name), partial, ...compilerOf(answer.compiler_version) }
   }
   if (answer.is_verified === false) return { kind: 'not verified' }
   if (

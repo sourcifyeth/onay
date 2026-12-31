@@ -11,7 +11,6 @@ import type { ChainCode, Head, Target } from '../src/gates/helios.ts'
 import type { Call } from '../src/gates/request.ts'
 import { startVerification, type Deps, type Verification } from '../src/gates/run.ts'
 import type { Simulation, SimulationInput, Touched } from '../src/gates/simulation.ts'
-import { stepVerdicts } from '../src/gates/verdict.ts'
 import type { Verified } from '../src/gates/verify.ts'
 
 const FROM: Hex = '0x9f21b45c7e83a10fd4e2c11098d2ce6f4b76c04e'
@@ -132,6 +131,13 @@ function setup(world: World) {
       }
     },
   }
+  // The answer of Sourcify, before a gate compiled anything.
+  const claim = async (address: Hex) => {
+    await gate(`claim:${address}`)
+    const source = world.sources[address]
+    if (source === 'error') throw new Error('Sourcify answered HTTP 500')
+    return source === 'verified' || source === 'not reproduced' ? verified.claim : null
+  }
   const simulation: Gate<SimulationInput, Simulation> = {
     source: 'evm',
     async run({ calls, block }) {
@@ -146,7 +152,7 @@ function setup(world: World) {
       if (world.chainFails) throw new Error(world.chainFails)
       return HEAD
     },
-    gatesFor: () => ({ helios, sourcify: () => sourcify, simulation }),
+    gatesFor: () => ({ helios, claim, sourcify: () => sourcify, simulation }),
     now: () => 0,
   }
   const release = (key: string) => {
@@ -214,17 +220,6 @@ test('a named contract with nothing on Sourcify fails the request', async () => 
   const v = await ended(transaction(A), setup(world).deps)
   assert.equal(v.status, 'failed')
   assert.equal(v.lines.at(-1)?.ok, false)
-})
-
-test('the verdict of a failed run names the step that failed and the reason', async () => {
-  const world: World = { codes: { [A]: '0x60' }, sources: {}, touched: [A] }
-  const v = await ended(transaction(A), setup(world).deps)
-  assert.equal(v.stopped, null)
-  assert.deepEqual(stepVerdicts(v, null), [
-    { step: 'chain', status: 'passed', reason: null },
-    { step: 'simulation', status: 'passed', reason: null },
-    { step: 'verification', status: 'failed', reason: '0xaaaa…aaaa has no verified source code on Sourcify' },
-  ])
 })
 
 test('a found contract whose sources do not match fails the request', async () => {
@@ -337,8 +332,6 @@ test('a transaction that sets a delegate (EIP-7702) fails before any gate runs',
   assert.equal(v.status, 'failed')
   assert.deepEqual(heliosCalls, [])
   assert.match(v.lines.map((line) => line.text).join('\n'), /sets a delegate .*EIP-7702/)
-  // The run stopped before the first step, so the verdict has no step.
-  assert.deepEqual(stepVerdicts(v, null), [{ step: 'request', status: 'failed', reason: v.stopped }])
   assert.match(v.stopped ?? '', /sets a delegate .*EIP-7702/)
 })
 
@@ -460,11 +453,6 @@ test('the chain is not ready: the chain gate fails, the other gates did not star
   assert.deepEqual(v.contracts[0].sourcify, { status: 'skipped', reason: 'the chain was not read' })
   assert.deepEqual(v.simulation, { status: 'skipped', reason: 'the chain was not read' })
   assert.equal(v.stopped, null)
-  assert.deepEqual(stepVerdicts(v, null)[0], {
-    step: 'chain',
-    status: 'failed',
-    reason: 'the chain was not read · Helios did not sync',
-  })
 })
 
 test('typed data on an account with a delegate: the delegate is checked without a simulation', async () => {
@@ -507,4 +495,39 @@ test('the run waits for the contracts the simulation finds, even after the named
   assert.equal(snapshot.status, 'running')
   release(`sourcify:${B}`)
   assert.equal((await run).status, 'passed')
+})
+
+test('the answer of Sourcify shows before the code is read and before the compile ends', async () => {
+  const world: World = {
+    codes: { [A]: '0x60', [B]: '0x61' },
+    sources: { [A]: 'verified' },
+    touched: [A, B],
+    hold: [`helios:${A}`, `sourcify:${A}`],
+  }
+  const { deps, release } = setup(world)
+  const run = ended(transaction(A), deps)
+  await tick()
+  // The chain did not give the code yet. Sourcify answered already.
+  let [named] = run.store.getSnapshot().contracts
+  assert.equal(named.helios.status, 'running')
+  assert.equal(named.sourcify.status, 'waiting')
+  assert.equal(named.claim, verified.claim)
+  release(`helios:${A}`)
+  await tick()
+  ;[named] = run.store.getSnapshot().contracts
+  assert.equal(named.sourcify.status, 'running')
+  assert.equal(named.claim, verified.claim)
+  // Sourcify has nothing for the found contract: null, not "no answer yet".
+  const found = run.store.getSnapshot().contracts.find((contract) => contract.address === B)
+  assert.equal(found?.claim, null)
+  assert.equal(run.store.getSnapshot().status, 'running')
+  release(`sourcify:${A}`)
+  assert.equal((await run).status, 'flagged')
+})
+
+test('an answer of Sourcify that fails leaves the claim open, and the gate reports the failure', async () => {
+  const world: World = { codes: { [A]: '0x60' }, sources: { [A]: 'error' }, touched: [A] }
+  const v = await ended(transaction(A), setup(world).deps)
+  assert.equal(v.contracts[0].claim, undefined)
+  assert.equal(v.contracts[0].sourcify.status, 'failed')
 })

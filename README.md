@@ -48,7 +48,7 @@ This builds the relay, starts the web user interface with hot reload, compiles t
 - It writes the native messaging host manifest for each installed browser, for example `~/.config/google-chrome/NativeMessagingHosts/dev.sourcify.onay.json`. The manifest points to the relay in `app/target/debug/`. A browser has its directory only after its first start, so the app looks every five seconds for a browser that started for the first time and writes its manifest then.
 - It opens a Unix socket at `$XDG_RUNTIME_DIR/onay/onay.sock` (Linux) or `$TMPDIR/onay/onay.sock` (macOS).
 
-The settings list both under "Browser link".
+The Browser section of the settings lists both, behind "show the details of the link".
 
 ### 2. Load the extension
 
@@ -64,10 +64,14 @@ After a code change, build again and click the reload icon on the extension card
 
 ### 3. Pair and test
 
-1. The first time the extension reaches the app, both show a six-digit code: the extension in a small window, the app in its main window. Check that the codes are equal and press "Approve" in the app. The pairing is stored on both sides.
+1. The first time the extension reaches the app, both show a six-digit code: the extension in a small window, the app on its home page. Check that the codes are equal and press "Approve" in the app. The pairing is stored on both sides.
 2. Open a dapp with a wallet extension installed, for example the [MetaMask test dapp](https://metamask.github.io/test-dapp/), and trigger a signature or a transaction.
-3. The wallet opens as usual. At the same time the request appears in the app under "Signing requests", with the site, the method, and the raw parameters. When you answer in the wallet, the app shows the outcome.
-4. Under "settings", add the addresses of the auditors whose ERC-7730 attestations you trust. The app counts a descriptor from the [clear-signing registry](https://github.com/ethereum/clear-signing-erc7730-registry) as reviewed only after one of them attested it; otherwise it shows the descriptor as a preview with a warning. The registry's `auditors/` directory lists them. The same page holds the token lists: a call to a listed token renders with the ERC-20 template. The Uniswap Labs Default list is there from the start; add more by URL, in the Uniswap Token Lists format.
+3. The wallet opens as usual. At the same time the request opens in the app in a tab of its own, with the review page. When you answer in the wallet, the page says so, and the tab stays until you close it. The home page lists the requests.
+4. The home page shows the steps of the setup, and each step opens its place in the settings (the gear on the top right). In the RPCs section, connect an RPC provider with your key (dRPC, Alchemy, Infura, or QuickNode with the base URL and the auth token of a multichain endpoint) or add a custom RPC: the free endpoints can refuse a review, and most chains have none. The app tests a key or an endpoint before it saves it.
+5. In the Clear Signing section, choose the auditors whose ERC-7730 attestations you trust: the section lists the auditors of the registry with a "Trust" button, and takes an address by hand. The app counts a descriptor from the [clear-signing registry](https://github.com/ethereum/clear-signing-erc7730-registry) as reviewed only after one of them attested it; otherwise it shows the descriptor as a preview with a warning. The registry's `auditors/` directory lists them.
+6. The Data sources section holds the Etherscan key, the optional Blockscout PRO key, and the token lists: a call to a listed token renders with the ERC-20 template. The Uniswap Labs Default list is there from the start; add more by URL, in the Uniswap Token Lists format. The Address Book and the Lists sections hold the addresses and the sites that you know, and the allow lists and block lists.
+
+The chains of the app are the chains that Sourcify supports. `node tools/chains/pull.mjs` in `app/` reads the chain file of Sourcify from GitHub and writes `app/src/rpc/catalogData.ts`. Run it to take over a new chain of Sourcify, and commit the result. The tool takes the native coin of each chain from the chain list of ethereum-lists/chains. If it prints chains whose coin needs a look, it writes nothing: check each chain, add it to a table in `app/tools/chains/coins.ts` with the reason, and run the tool again.
 
 To pair again, quit the app and delete its key store: `~/.local/share/dev.sourcify.onay/link.json` (Linux) or `~/Library/Application Support/dev.sourcify.onay/link.json` (macOS). At the next start the app makes a new key and knows no extension, so the extension shows a new pairing code. The development and the production app use the same file, so this resets both. To give the extension a new key too, run `indexedDB.deleteDatabase('onay')` in the console of its service worker (`chrome://extensions`, "service worker" link on the Onay card) and reload the extension.
 
@@ -235,3 +239,10 @@ web page -> extension -> Chrome -> relay -> app
 ## User experience mock
 
 The `mock/` folder holds a clickable mock of the first release with fake data. It is live at [sourcifyeth.github.io/onay](https://sourcifyeth.github.io/onay/). To run it locally: `pnpm --filter mock dev`.
+
+The review page of the mock is `mock/swap.html`. It shows cases: real transactions from Ethereum mainnet, and signature requests that are rebuilt from the transaction that used the signature. Two scripts in `mock/tools/` keep it honest. Both read their keys from the environment (`DRPC_API_KEY`, `ETHERSCAN_API_KEY`, and `BLOCKSCOUT_PRO_API_KEY` for the first one), and both keep the answers of the network in a `.cache` folder.
+
+The app window of the mock is `mock/frame.html`: the tab row, the home page, one tab for each request, and the settings. Its sidebar plays the site that sends a request, the wallet that answers, and the state of the machine. The home page shows a large eye that follows the cursor. On that page the eye of the tab row stays still, so that two eyes do not move at once. The Chains section of its settings shows the chains that Sourcify supports. `node tools/chains/pull.mjs` in `mock/` reads the chain file of Sourcify from GitHub and writes `mock/src/data/chains.json`.
+
+- `node mock/tools/cases/make.mjs [case id ...]` makes the data file of each case in `mock/src/data/cases/real/` from the chain and the public services. `mock/tools/cases/definitions.mjs` lists the cases.
+- `node mock/tools/compare/run.mjs [case id ...]` runs the page of the app on the request of each case, with the chain as it was at the block of the case, and compares the text of the page of the app with the text of the mock. It needs both dev servers (`pnpm --filter app dev` on port 1420, and `pnpm --filter mock dev --port 5199`), an archive RPC, and a headless Chromium with `playwright-core`, which are not packages of this repo (`PLAYWRIGHT_DIR`, `CHROME_BIN`). The texts, the screenshots and the differences go to `mock/tools/compare/.out/`. With `--adopt` it also writes the values that only a run of the app gives into `mock/src/data/cases/app/`, and the mock lays them over the case.

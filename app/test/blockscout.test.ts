@@ -116,6 +116,7 @@ test('the address: creator, creation transaction, name, reputation', () => {
     name: 'TetherToken',
     scam: false,
     isContract: true,
+    implementations: [],
   })
   assert.deepEqual(parseAddress(unseenAddress), {
     creator: null,
@@ -123,7 +124,21 @@ test('the address: creator, creation transaction, name, reputation', () => {
     name: null,
     scam: false,
     isContract: false,
+    implementations: [],
   })
+})
+
+test('the address of a proxy: the contracts that Blockscout names, each once, at most five', () => {
+  const target = (index: number) => ({ address_hash: `0x${String(index).repeat(40)}`, name: `Code ${index}` })
+  const { implementations } = parseAddress({
+    implementations: [target(1), target(1), { address: `0x${'A'.repeat(40)}` }, { name: 'no address' }, 7],
+  })
+  assert.deepEqual(implementations, [
+    { address: `0x${'1'.repeat(40)}`, name: 'Code 1' },
+    { address: `0x${'a'.repeat(40)}`, name: null },
+  ])
+  assert.equal(parseAddress({ implementations: [1, 2, 3, 4, 5, 6, 7].map(target) }).implementations.length, 5)
+  assert.deepEqual(parseAddress({ implementations: 'none' }).implementations, [])
 })
 
 test('the address: a scam mark, by the flag or by the reputation', () => {
@@ -223,7 +238,7 @@ test('each lookup: 404 of Blockscout is an unknown address, other errors give a 
   const notFound: Fetch = async () => answer(404, { message: 'Not found' })
   assert.deepEqual(await blockscoutAddress(API, USDT, notFound), {
     ok: true,
-    value: { creator: null, creationTransaction: null, name: null, scam: false, isContract: null },
+    value: { creator: null, creationTransaction: null, name: null, scam: false, isContract: null, implementations: [] },
     notFound: true,
   })
   assert.deepEqual(await blockscoutTokens(API, USDT, notFound), {
@@ -256,6 +271,37 @@ test('each lookup: 404 of Blockscout is an unknown address, other errors give a 
   })
 })
 
+test('each lookup: a server error gets one more request, and no other answer does', async () => {
+  let asked = 0
+  const once: Fetch = async () => (++asked === 1 ? answer(500, {}) : answer(200, usdtAddress))
+  const found = await blockscoutAddress(API, USDT, once)
+  assert.equal(found.ok && found.value.creator, DEPLOYER)
+  assert.equal(asked, 2)
+  asked = 0
+  const always: Fetch = async () => {
+    asked++
+    return answer(502, {})
+  }
+  assert.deepEqual(await blockscoutAddress(API, USDT, always), { ok: false, reason: 'HTTP 502' })
+  assert.equal(asked, 2)
+  for (const status of [403, 404, 429]) {
+    asked = 0
+    const other: Fetch = async () => {
+      asked++
+      return answer(status, {})
+    }
+    await blockscoutAddress(API, USDT, other)
+    assert.equal(asked, 1, String(status))
+  }
+  asked = 0
+  const down: Fetch = async () => {
+    asked++
+    throw new TypeError('Failed to fetch')
+  }
+  await blockscoutAddress(API, USDT, down)
+  assert.equal(asked, 1)
+})
+
 test('readBlockscoutClaims: each part fails on its own, a known part is not asked again', async () => {
   const calls: string[] = []
   const fetch: Fetch = async (url) => {
@@ -277,8 +323,9 @@ test('readBlockscoutClaims: each part fails on its own, a known part is not aske
       return request()
     },
   })
-  // The tokens, and two pages of transactions.
-  assert.equal(calls.length, 3)
+  // The tokens with the second request after the server error, and two
+  // pages of transactions.
+  assert.equal(calls.length, 4)
   // Each part that goes out runs through `ask`, with its pages inside.
   assert.equal(asked, 2)
   assert.ok(calls.every((url) => !url.endsWith(USDT)))
@@ -300,4 +347,23 @@ test('readBlockscoutClaims: each part fails on its own, a known part is not aske
   assert.ok(texts.includes('Blockscout · eth.blockscout.com · transactions · 1 · first 2017-11-28 · 0x2f1c…9190'))
   assert.equal(pageText({ first: null, seen: 100, more: true }), '100+')
   assert.equal(pageText({ first: null, seen: 42, more: false }), '42')
+})
+
+test('readBlockscoutClaims: only the parts that the caller names are read', async () => {
+  const calls: string[] = []
+  const fetch: Fetch = async (url) => {
+    calls.push(url)
+    if (url.includes('block_number=4963010')) return answer(200, fullPage(0, true))
+    if (url.includes('/transactions')) return answer(200, firstTransactions)
+    return answer(200, usdtAddress)
+  }
+  const lines: LogLine[] = []
+  const claims = await readBlockscoutClaims(API, USDT, fetch, (line) => lines.push(line), {
+    parts: ['address', 'transactions'],
+  })
+  assert.ok(calls.every((url) => !url.includes('/tokens')))
+  assert.equal(claims.tokens, undefined)
+  assert.equal(claims.address.ok, true)
+  assert.equal(claims.transactions.ok, true)
+  assert.equal(lines.length, 2)
 })

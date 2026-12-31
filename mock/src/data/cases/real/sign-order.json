@@ -1,0 +1,556 @@
+{
+  "id": "sign-order",
+  "order": 19,
+  "title": "List an NFT for sale on OpenSea",
+  "group": "Signatures",
+  "tags": [
+    "no descriptor",
+    "typed data",
+    "order",
+    "NFT"
+  ],
+  "purpose": "A Seaport order: the seller of the \"Buy an NFT\" case signs it. Nothing moves until someone fills it.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0xbe826b201097636d58921cae4ee57fba9d4daac84721ad6145d99eff2e0086f1",
+    "block": 26549774,
+    "blockHash": "0x0e88498c21b8a5d246ee8b14e63073d58568a3ac0790ad1208ef556b192cb399",
+    "time": "2026-12-03T13:00:23.000Z",
+    "explorer": "https://etherscan.io/tx/0xbe826b201097636d58921cae4ee57fba9d4daac84721ad6145d99eff2e0086f1",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T15:32:20.188Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check",
+    "the moment of the signature"
+  ],
+  "site": {
+    "host": "opensea.io",
+    "state": "known",
+    "icon": "https://opensea.io/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x52d1a431cf8B6811A987104fD4938f026319f6d1",
+    "name": null
+  },
+  "request": {
+    "method": "eth_signTypedData_v4",
+    "to": null,
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"version\",\"type\":\"string\"},{\"name\":\"chainId\",\"type\":\"uint256\"},{\"name\":\"verifyingContract\",\"type\":\"address\"}],\"OrderComponents\":[{\"name\":\"offerer\",\"type\":\"address\"},{\"name\":\"zone\",\"type\":\"address\"},{\"name\":\"offer\",\"type\":\"OfferItem[]\"},{\"name\":\"consideration\",\"type\":\"ConsiderationItem[]\"},{\"name\":\"orderType\",\"type\":\"uint8\"},{\"name\":\"startTime\",\"type\":\"uint256\"},{\"name\":\"endTime\",\"type\":\"uint256\"},{\"name\":\"zoneHash\",\"type\":\"bytes32\"},{\"name\":\"salt\",\"type\":\"uint256\"},{\"name\":\"conduitKey\",\"type\":\"bytes32\"},{\"name\":\"counter\",\"type\":\"uint256\"}],\"OfferItem\":[{\"name\":\"itemType\",\"type\":\"uint8\"},{\"name\":\"token\",\"type\":\"address\"},{\"name\":\"identifierOrCriteria\",\"type\":\"uint256\"},{\"name\":\"startAmount\",\"type\":\"uint256\"},{\"name\":\"endAmount\",\"type\":\"uint256\"}],\"ConsiderationItem\":[{\"name\":\"itemType\",\"type\":\"uint8\"},{\"name\":\"token\",\"type\":\"address\"},{\"name\":\"identifierOrCriteria\",\"type\":\"uint256\"},{\"name\":\"startAmount\",\"type\":\"uint256\"},{\"name\":\"endAmount\",\"type\":\"uint256\"},{\"name\":\"recipient\",\"type\":\"address\"}]},\"primaryType\":\"OrderComponents\",\"domain\":{\"name\":\"Seaport\",\"version\":\"1.6\",\"chainId\":1,\"verifyingContract\":\"0x0000000000000068F116a894984e2DB1123eB395\"},\"message\":{\"offerer\":\"0x52d1a431cf8B6811A987104fD4938f026319f6d1\",\"zone\":\"0x0000000000000000000000000000000000000000\",\"offer\":[{\"itemType\":2,\"token\":\"0xBd3531dA5CF5857e7CfAA92426877b022e612cf8\",\"identifierOrCriteria\":\"985\",\"startAmount\":\"1\",\"endAmount\":\"1\"}],\"consideration\":[{\"itemType\":0,\"token\":\"0x0000000000000000000000000000000000000000\",\"identifierOrCriteria\":\"0\",\"startAmount\":\"1989900000000000000\",\"endAmount\":\"1989900000000000000\",\"recipient\":\"0x52d1a431cf8B6811A987104fD4938f026319f6d1\"},{\"itemType\":0,\"token\":\"0x0000000000000000000000000000000000000000\",\"identifierOrCriteria\":\"0\",\"startAmount\":\"20100000000000000\",\"endAmount\":\"20100000000000000\",\"recipient\":\"0x0000a26b00c1F0DF003000390027140000fAa719\"}],\"orderType\":0,\"startTime\":\"1796302218\",\"endTime\":\"1796388618\",\"zoneHash\":\"0x0000000000000000000000000000000000000000000000000000000000000000\",\"salt\":\"27855337018906766782546881864045825683096516384821792734235839816322926017998\",\"conduitKey\":\"0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000\",\"counter\":\"0\"}}",
+    "digest": "0x14dff373d883643ef0c16e20673d003e16b7c190003e34c1addf8eafc4e02f9a"
+  },
+  "signature": {
+    "form": "typedData",
+    "typedData": {
+      "types": {
+        "EIP712Domain": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "chainId",
+            "type": "uint256"
+          },
+          {
+            "name": "verifyingContract",
+            "type": "address"
+          }
+        ],
+        "OrderComponents": [
+          {
+            "name": "offerer",
+            "type": "address"
+          },
+          {
+            "name": "zone",
+            "type": "address"
+          },
+          {
+            "name": "offer",
+            "type": "OfferItem[]"
+          },
+          {
+            "name": "consideration",
+            "type": "ConsiderationItem[]"
+          },
+          {
+            "name": "orderType",
+            "type": "uint8"
+          },
+          {
+            "name": "startTime",
+            "type": "uint256"
+          },
+          {
+            "name": "endTime",
+            "type": "uint256"
+          },
+          {
+            "name": "zoneHash",
+            "type": "bytes32"
+          },
+          {
+            "name": "salt",
+            "type": "uint256"
+          },
+          {
+            "name": "conduitKey",
+            "type": "bytes32"
+          },
+          {
+            "name": "counter",
+            "type": "uint256"
+          }
+        ],
+        "OfferItem": [
+          {
+            "name": "itemType",
+            "type": "uint8"
+          },
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "identifierOrCriteria",
+            "type": "uint256"
+          },
+          {
+            "name": "startAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "endAmount",
+            "type": "uint256"
+          }
+        ],
+        "ConsiderationItem": [
+          {
+            "name": "itemType",
+            "type": "uint8"
+          },
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "identifierOrCriteria",
+            "type": "uint256"
+          },
+          {
+            "name": "startAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "endAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "recipient",
+            "type": "address"
+          }
+        ]
+      },
+      "primaryType": "OrderComponents",
+      "domain": {
+        "name": "Seaport",
+        "version": "1.6",
+        "chainId": 1,
+        "verifyingContract": "0x0000000000000068F116a894984e2DB1123eB395"
+      },
+      "message": {
+        "offerer": "0x52d1a431cf8B6811A987104fD4938f026319f6d1",
+        "zone": "0x0000000000000000000000000000000000000000",
+        "offer": [
+          {
+            "itemType": 2,
+            "token": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+            "identifierOrCriteria": "985",
+            "startAmount": "1",
+            "endAmount": "1"
+          }
+        ],
+        "consideration": [
+          {
+            "itemType": 0,
+            "token": "0x0000000000000000000000000000000000000000",
+            "identifierOrCriteria": "0",
+            "startAmount": "1989900000000000000",
+            "endAmount": "1989900000000000000",
+            "recipient": "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
+          },
+          {
+            "itemType": 0,
+            "token": "0x0000000000000000000000000000000000000000",
+            "identifierOrCriteria": "0",
+            "startAmount": "20100000000000000",
+            "endAmount": "20100000000000000",
+            "recipient": "0x0000a26b00c1F0DF003000390027140000fAa719"
+          }
+        ],
+        "orderType": 0,
+        "startTime": "1796302218",
+        "endTime": "1796388618",
+        "zoneHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "salt": "27855337018906766782546881864045825683096516384821792734235839816322926017998",
+        "conduitKey": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000",
+        "counter": "0"
+      }
+    },
+    "rows": [
+      {
+        "depth": 0,
+        "name": "offerer",
+        "type": "address",
+        "value": "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
+      },
+      {
+        "depth": 0,
+        "name": "zone",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "depth": 0,
+        "name": "offer",
+        "type": "OfferItem[]",
+        "value": "1 item"
+      },
+      {
+        "depth": 1,
+        "name": "offer[0]",
+        "type": "OfferItem",
+        "value": ""
+      },
+      {
+        "depth": 2,
+        "name": "itemType",
+        "type": "uint8",
+        "value": "2"
+      },
+      {
+        "depth": 2,
+        "name": "token",
+        "type": "address",
+        "value": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8"
+      },
+      {
+        "depth": 2,
+        "name": "identifierOrCriteria",
+        "type": "uint256",
+        "value": "985"
+      },
+      {
+        "depth": 2,
+        "name": "startAmount",
+        "type": "uint256",
+        "value": "1"
+      },
+      {
+        "depth": 2,
+        "name": "endAmount",
+        "type": "uint256",
+        "value": "1"
+      },
+      {
+        "depth": 0,
+        "name": "consideration",
+        "type": "ConsiderationItem[]",
+        "value": "2 items"
+      },
+      {
+        "depth": 1,
+        "name": "consideration[0]",
+        "type": "ConsiderationItem",
+        "value": ""
+      },
+      {
+        "depth": 2,
+        "name": "itemType",
+        "type": "uint8",
+        "value": "0"
+      },
+      {
+        "depth": 2,
+        "name": "token",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "depth": 2,
+        "name": "identifierOrCriteria",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "depth": 2,
+        "name": "startAmount",
+        "type": "uint256",
+        "value": "1989900000000000000"
+      },
+      {
+        "depth": 2,
+        "name": "endAmount",
+        "type": "uint256",
+        "value": "1989900000000000000"
+      },
+      {
+        "depth": 2,
+        "name": "recipient",
+        "type": "address",
+        "value": "0x52d1a431cf8B6811A987104fD4938f026319f6d1"
+      },
+      {
+        "depth": 1,
+        "name": "consideration[1]",
+        "type": "ConsiderationItem",
+        "value": ""
+      },
+      {
+        "depth": 2,
+        "name": "itemType",
+        "type": "uint8",
+        "value": "0"
+      },
+      {
+        "depth": 2,
+        "name": "token",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "depth": 2,
+        "name": "identifierOrCriteria",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "depth": 2,
+        "name": "startAmount",
+        "type": "uint256",
+        "value": "20100000000000000"
+      },
+      {
+        "depth": 2,
+        "name": "endAmount",
+        "type": "uint256",
+        "value": "20100000000000000"
+      },
+      {
+        "depth": 2,
+        "name": "recipient",
+        "type": "address",
+        "value": "0x0000a26b00c1F0DF003000390027140000fAa719"
+      },
+      {
+        "depth": 0,
+        "name": "orderType",
+        "type": "uint8",
+        "value": "0"
+      },
+      {
+        "depth": 0,
+        "name": "startTime",
+        "type": "uint256",
+        "value": "1796302218"
+      },
+      {
+        "depth": 0,
+        "name": "endTime",
+        "type": "uint256",
+        "value": "1796388618"
+      },
+      {
+        "depth": 0,
+        "name": "zoneHash",
+        "type": "bytes32",
+        "value": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "depth": 0,
+        "name": "salt",
+        "type": "uint256",
+        "value": "27855337018906766782546881864045825683096516384821792734235839816322926017998"
+      },
+      {
+        "depth": 0,
+        "name": "conduitKey",
+        "type": "bytes32",
+        "value": "0x0000007b02230091a7ed01230072f7006a004d60a8d4e71d599b8104250f0000"
+      },
+      {
+        "depth": 0,
+        "name": "counter",
+        "type": "uint256",
+        "value": "0"
+      }
+    ],
+    "domainHash": "0xfce34bc6e1752c1117e5063116d25cad2fa2bdcf15ff2d2e275eece7dc31ba64",
+    "messageHash": "0xb702d0dc734b94dfef5312858612e40b4c2c5c4dd364762c43b07ff373378f43",
+    "digest": "0x14dff373d883643ef0c16e20673d003e16b7c190003e34c1addf8eafc4e02f9a",
+    "recognised": "Seaport order",
+    "signIn": null,
+    "usedBy": {
+      "txHash": "0xbe826b201097636d58921cae4ee57fba9d4daac84721ad6145d99eff2e0086f1",
+      "what": "the purchase of the NFT on Seaport",
+      "recovered": true
+    },
+    "order": {
+      "changes": [
+        {
+          "sign": "−",
+          "amount": "#985",
+          "symbol": "PPG",
+          "name": "PudgyPenguins",
+          "token": "0xBd3531dA5CF5857e7CfAA92426877b022e612cf8",
+          "usd": null,
+          "icon": "",
+          "nft": true
+        },
+        {
+          "sign": "+",
+          "amount": "1.9899",
+          "symbol": "ETH",
+          "usd": 3004.05,
+          "icon": "chains/1.png"
+        }
+      ],
+      "fees": [
+        {
+          "amount": "0.0201",
+          "symbol": "ETH",
+          "recipient": "0x0000a26b00c1F0DF003000390027140000fAa719"
+        }
+      ],
+      "ends": "2026-12-04 12:50 UTC"
+    },
+    "safeTx": null
+  },
+  "reverted": null,
+  "changes": [],
+  "allowances": [],
+  "clearSigning": null,
+  "decoded": null,
+  "contract": {
+    "isContract": true,
+    "address": "0x0000000000000068F116a894984e2DB1123eB395",
+    "name": "Seaport",
+    "verified": true,
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0x0000000000000068F116a894984e2DB1123eB395?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x0000000000000068F116a894984e2DB1123eB395#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 26 March 2025",
+        "url": "https://repo.sourcify.dev/1/0x0000000000000068F116a894984e2DB1123eB395"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "src/Seaport.sol:Seaport"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.8.24+commit.e11b9ed9"
+      ],
+      [
+        "Optimizer",
+        "on, 9999999 runs"
+      ],
+      [
+        "EVM version",
+        "cancun"
+      ]
+    ],
+    "interactions": 71,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "15 March 2024",
+    "deployedBlock": 19442152,
+    "creationTx": "0x926e958d5919f0089f47a353b0a8a211bd858abb20348261d41672d77fa7c6a0",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x939C8d89EBC11fA45e576215E2353673AD0bA18A",
+      "isContract": false,
+      "sent": 91,
+      "first": "30 January 2022",
+      "balance": "2.958337 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "beaconRoot": "0x15856bbad61dc911150f4f7da32db199f0f3b045b6aa2c0a1bb911d919059991",
+    "code": [
+      {
+        "name": "Seaport",
+        "address": "0x0000000000000068F116a894984e2DB1123eB395",
+        "bytes": 23981
+      }
+    ],
+    "read": {
+      "accounts": 2,
+      "slots": 0
+    },
+    "changes": [],
+    "events": [],
+    "moreEvents": 0,
+    "calls": [],
+    "moreCalls": 0
+  }
+}

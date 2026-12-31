@@ -1,0 +1,291 @@
+{
+  "id": "approve-flagged",
+  "order": 24,
+  "title": "Approve USDC for a block-listed address",
+  "group": "Threats",
+  "tags": [
+    "2 fields",
+    "allowance",
+    "scam spender"
+  ],
+  "purpose": "The contract is the real USDC. The danger is the spender: an address on a block list gets a very large allowance.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0xd60ad1bb8bba44bdec0bebf5752e7e22a852cb1ebd395bb2b7d8f2311114ea96",
+    "block": 24928160,
+    "blockHash": "0xad0de95702b14407437b08a077c31395794be8a8d21b3397e30ecadb5378c678",
+    "time": "2026-04-21T12:01:23.000Z",
+    "explorer": "https://etherscan.io/tx/0xd60ad1bb8bba44bdec0bebf5752e7e22a852cb1ebd395bb2b7d8f2311114ea96",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:45:31.236Z"
+  },
+  "handSet": [
+    "the site: no site is known for this transaction, the host is made up",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.unlswap.org",
+    "state": "scam",
+    "lists": [],
+    "blockList": "ScamSniffer"
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x099b54010AcFa6f15AeFeA3E7aA63e3F1729Ae3F",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0x095ea7b3000000000000000000000000e50a2dbc466d01a34c3e8b7e8e45fce4f7da39e6000000000000000000000000000000000000000000000000ffffffffffffffff",
+    "digest": "0x31ac829225531b2e78b42217c75ebb9aafe1d842c1945b6df887e72c4e6b4a08"
+  },
+  "reverted": null,
+  "changes": [],
+  "allowances": [
+    {
+      "token": "USDC",
+      "tokenAddress": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "spender": "0xE50a2dBc466D01a34c3e8b7e8e45Fce4f7da39e6",
+      "spenderName": null,
+      "blockLists": [
+        "ScamSniffer"
+      ],
+      "amount": "18,446,744,073,709.55",
+      "tokenName": "USD Coin",
+      "tokenLists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ],
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png"
+    }
+  ],
+  "clearSigning": {
+    "intent": "Approve",
+    "sentence": null,
+    "owner": null,
+    "template": "Uniswap Labs Default",
+    "contractName": null,
+    "fields": [
+      {
+        "label": "Spender",
+        "value": "0xE50a2dBc466D01a34c3e8b7e8e45Fce4f7da39e6",
+        "format": "addressName",
+        "warning": "Address name could not be resolved"
+      },
+      {
+        "label": "Amount",
+        "value": "18446744073709.551615 USDC",
+        "format": "tokenAmount"
+      }
+    ]
+  },
+  "decoded": {
+    "selector": "0x095ea7b3",
+    "signature": "approve(address spender, uint256 value) returns (bool)",
+    "args": [
+      {
+        "name": "spender",
+        "type": "address",
+        "value": "0xE50a2dBc466D01a34c3e8b7e8e45Fce4f7da39e6"
+      },
+      {
+        "name": "value",
+        "type": "uint256",
+        "value": "18446744073709551615"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "name": "FiatTokenProxy",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "FiatTokenProxy.sol:FiatTokenProxy"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.4.24+commit.e67f0147"
+      ],
+      [
+        "Optimizer",
+        "off"
+      ],
+      [
+        "EVM version",
+        "byzantium"
+      ]
+    ],
+    "interactions": 116,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "3 August 2018",
+    "deployedBlock": 6082465,
+    "creationTx": "0xe7e0fe390354509cd08c9a0168536938600ddc552b3f7cb96030ebef62e75895",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x95Ba4cF87D6723ad9C0Db21737D862bE80e93911",
+      "isContract": false,
+      "sent": 46,
+      "first": "26 June 2018",
+      "balance": "0.30618459 ETH"
+    },
+    "proxy": {
+      "type": "ZeppelinOSProxy",
+      "implementations": [
+        {
+          "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+          "name": "FiatTokenV2_2",
+          "used": true
+        }
+      ]
+    }
+  },
+  "others": [
+    {
+      "name": "FiatTokenV2_2",
+      "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+      "verified": true,
+      "compiler": "0.6.12+commit.27d51765"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0xfd3327b5340d31a92509f39c6caa767577d8652512e7bea8d5b6185cc755a949",
+    "code": [
+      {
+        "name": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "bytes": 2186
+      },
+      {
+        "name": "FiatTokenV2_2",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "bytes": 23464
+      }
+    ],
+    "read": {
+      "accounts": 4,
+      "slots": 4
+    },
+    "changes": [
+      {
+        "name": "you",
+        "address": "0x099b54010AcFa6f15AeFeA3E7aA63e3F1729Ae3F",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "365",
+            "to": "366"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "implementation": {
+          "name": "FiatTokenV2_2",
+          "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd"
+        },
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x786b8ad27816fac8f26efa7602b18a513d415b0b0ad5df11c7bb07b2affe1a86",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "Approval",
+        "args": [
+          [
+            "owner",
+            "you"
+          ],
+          [
+            "spender",
+            "0xE50a2dBc466D01a34c3e8b7e8e45Fce4f7da39e6"
+          ],
+          [
+            "value",
+            "18446744073709551615"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "FiatTokenV2_2 (proxy)",
+        "selector": "0x095ea7b3"
+      },
+      {
+        "depth": 1,
+        "type": "delegatecall",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "name": "FiatTokenV2_2",
+        "selector": "0x095ea7b3"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

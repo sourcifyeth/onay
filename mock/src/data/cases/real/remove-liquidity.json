@@ -1,0 +1,653 @@
+{
+  "id": "remove-liquidity",
+  "order": 14,
+  "title": "Remove liquidity from a Uniswap V2 pool",
+  "group": "Tokens, known and unknown",
+  "tags": [
+    "5 fields",
+    "three tokens"
+  ],
+  "purpose": "One token leaves and two tokens enter. The token of the pool is on no list.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x7ab648e5c442694ab09675eed37e057470b4e161d2e092d894723a830d40b65e",
+    "block": 26548901,
+    "blockHash": "0x2343f4c35b038b264004b3f773130494f9e1c9985da0ac8df6c592bd1e4852dd",
+    "time": "2026-12-03T10:05:23.000Z",
+    "explorer": "https://etherscan.io/tx/0x7ab648e5c442694ab09675eed37e057470b4e161d2e092d894723a830d40b65e",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T13:21:33.169Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.uniswap.org",
+    "state": "known",
+    "icon": "https://app.uniswap.org/favicon.png",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [
+    "Uniswap deployments"
+  ],
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x6B03132D5bCcA90Ec76B78b1E393521157CF49B6",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0xbaa2abde000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000033476c093f00000000000000000000000000000000000000000000000000000043ab6f758000000000000000000000000000000000000000000000000000000043cd30a64d0000000000000000000000006b03132d5bcca90ec76b78b1e393521157cf49b6000000000000000000000000000000000000000000000000000000006b11456c",
+    "digest": "0x9e3539162db8c52016e4320365ac631f370f4ae1e4264e8a999f3c75a7ca8ee7"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "0.00000022",
+      "symbol": "UNI-V2",
+      "name": "Uniswap V2",
+      "token": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+      "lists": [],
+      "usd": 595009.49,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f/logo.png"
+    },
+    {
+      "sign": "+",
+      "amount": "298,090.28",
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ],
+      "usd": 297991,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png"
+    },
+    {
+      "sign": "+",
+      "amount": "298,671.11",
+      "symbol": "USDT",
+      "name": "Tether USD",
+      "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ],
+      "usd": 298103.64,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xdAC17F958D2ee523a2206206994597C13D831ec7/logo.png"
+    }
+  ],
+  "allowances": [],
+  "clearSigning": {
+    "intent": "Remove Liquidity",
+    "sentence": "Remove 0.000000220241594687 UNI-V2 for at least 290639.017344 USDC and 291205.326413 USDT",
+    "owner": "Uniswap Labs",
+    "template": null,
+    "contractName": "Uniswap v2 Router 2",
+    "fields": [
+      {
+        "label": "LP Tokens (UNI-V2)",
+        "value": "0.000000220241594687",
+        "format": "unit"
+      },
+      {
+        "label": "Minimum to Receive",
+        "value": "290639.017344 USDC",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Minimum to Receive",
+        "value": "291205.326413 USDT",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Recipient",
+        "value": "0x6B03132D5bCcA90Ec76B78b1E393521157CF49B6",
+        "format": "addressName",
+        "warning": "Address name could not be resolved"
+      },
+      {
+        "label": "Deadline",
+        "value": "2026-12-03 10:33:16Z",
+        "format": "date"
+      }
+    ]
+  },
+  "decoded": {
+    "selector": "0xbaa2abde",
+    "signature": "removeLiquidity(address tokenA, address tokenB, uint256 liquidity, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) returns (uint256 amountA, uint256 amountB)",
+    "args": [
+      {
+        "name": "tokenA",
+        "type": "address",
+        "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      },
+      {
+        "name": "tokenB",
+        "type": "address",
+        "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+      },
+      {
+        "name": "liquidity",
+        "type": "uint256",
+        "value": "220241594687"
+      },
+      {
+        "name": "amountAMin",
+        "type": "uint256",
+        "value": "290639017344"
+      },
+      {
+        "name": "amountBMin",
+        "type": "uint256",
+        "value": "291205326413"
+      },
+      {
+        "name": "to",
+        "type": "address",
+        "value": "0x6B03132D5bCcA90Ec76B78b1E393521157CF49B6"
+      },
+      {
+        "name": "deadline",
+        "type": "uint256",
+        "value": "1796293996"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "name": "UniswapV2Router02",
+    "verified": true,
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "UniswapV2Router02.sol:UniswapV2Router02"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.6.6+commit.6c089d02"
+      ],
+      [
+        "Optimizer",
+        "on, 999999 runs"
+      ],
+      [
+        "EVM version",
+        "istanbul"
+      ]
+    ],
+    "interactions": 7,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "5 June 2020",
+    "deployedBlock": 10207858,
+    "creationTx": "0x4fc1580e7f66c58b7c26881cce0aab9c3509afe6e507527f30566fbf8039bcd0",
+    "balance": "0.025 ETH",
+    "deployer": {
+      "address": "0x9C33eaCc2F50E39940D3AfaF2c7B8246B681A374",
+      "isContract": false,
+      "sent": 5,
+      "first": "4 May 2020",
+      "balance": "0.35331868 ETH"
+    }
+  },
+  "others": [
+    {
+      "name": "UniswapV2Pair",
+      "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+      "verified": true,
+      "compiler": "0.5.16+commit.9c3226ce"
+    },
+    {
+      "name": "FiatTokenV2_2 (proxy)",
+      "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "verified": true,
+      "compiler": "0.4.24+commit.e67f0147"
+    },
+    {
+      "name": "FiatTokenV2_2",
+      "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+      "verified": true,
+      "compiler": "0.6.12+commit.27d51765"
+    },
+    {
+      "name": "TetherToken",
+      "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "verified": true,
+      "compiler": "0.4.18+commit.9cf6e910"
+    },
+    {
+      "name": "UniswapV2Factory",
+      "address": "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f",
+      "verified": true,
+      "compiler": "0.5.16+commit.9c3226ce"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0x2c9f825cfe8b52d2b15ea56ac027018a9f5b2bd44a07ac86b76eeb238dc3946b",
+    "code": [
+      {
+        "name": "UniswapV2Router02",
+        "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+        "bytes": 21943
+      },
+      {
+        "name": "UniswapV2Pair",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "bytes": 11293
+      },
+      {
+        "name": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "bytes": 2186
+      },
+      {
+        "name": "FiatTokenV2_2",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "bytes": 23464
+      },
+      {
+        "name": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "bytes": 11075
+      },
+      {
+        "name": "UniswapV2Factory",
+        "address": "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f",
+        "bytes": 13859
+      }
+    ],
+    "read": {
+      "accounts": 8,
+      "slots": 26
+    },
+    "changes": [
+      {
+        "name": "UniswapV2Pair",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "from": "0x00000000000000000000000000000000000000000000000000000103805b0981",
+            "to": "0x000000000000000000000000000000000000000000000000000000d039290651"
+          },
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000008",
+            "from": "0x6b113cd30000000000000000015fe9ac26da0000000000000000015f3a7974f7",
+            "to": "0x6b113ee30000000000000000011a5f7cace700000000000000000119d2e8b5bd"
+          },
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000009",
+            "from": "0x00000000000000000000000000000c4fae3d8588062a158ff0fc0548455cc785",
+            "to": "0x00000000000000000000000000000c4fb04e8ce7dc066bf5413b9d465e69e575"
+          },
+          {
+            "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+            "from": "0x00000000000000000000000000000c4cd7c4003bb5551b94d165232edee6f61a",
+            "to": "0x00000000000000000000000000000c4cd9d2f95efe17ade8dec618bcf28959da"
+          },
+          {
+            "slot": "0x000000000000000000000000000000000000000000000000000000000000000b",
+            "from": "0x00000000000000000000000000000000000000000001e2ccb5798e729b695c6c",
+            "to": "0x0000000000000000000000000000000000000000000136db72dd0e5cd4a2f98b"
+          },
+          {
+            "slot": "0x601149877836546ca13297dc04604bab5d78ba4a56540c8e7ef553e48d516ff1",
+            "from": "0x000000000000000000000000000000000000000000000000000000837c0e739d",
+            "to": "0x0000000000000000000000000000000000000000000000000000005034a26a5e"
+          },
+          {
+            "slot": "0x86b2a9c0c5d048bd6145d5126fe33ebe100948e6a7d70d75769d524a2209a35a",
+            "from": "0x000000000000000000000000000000000000000000000000000000000160087b",
+            "to": "0x00000000000000000000000000000000000000000000000000000000019a0e8a"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0x6B03132D5bCcA90Ec76B78b1E393521157CF49B6",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "37",
+            "to": "38"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "implementation": {
+          "name": "FiatTokenV2_2",
+          "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd"
+        },
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x9a25456d0e9905b29255dc0895e0142382f4926563f6048415f5561d61b39274",
+            "from": "0x0000000000000000000000000000000000000000000000000000015f3a7974f7",
+            "to": "0x00000000000000000000000000000000000000000000000000000119d2e8b5bd"
+          },
+          {
+            "slot": "0xd1dce7f554437fe4fc7c84e403a55c0967b1ec3b8149e70de354a8e4692727a7",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x000000000000000000000000000000000000000000000000000000456790bf3a"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x571837c01cd127a2777445b7af0c4af85437a6f3c9625fc9c37416382346e131",
+            "from": "0x0000000000000000000000000000000000000000000000000000015fe9ac26da",
+            "to": "0x0000000000000000000000000000000000000000000000000000011a5f7cace7"
+          },
+          {
+            "slot": "0x2da7fea8ee7324edecedfad89c2fb9eb5c31afe71f4a633819de1f354bba35d1",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x000000000000000000000000000000000000000000000000000000458a2f79f3"
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "you"
+          ],
+          [
+            "to",
+            "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f"
+          ],
+          [
+            "value",
+            "220241594687"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          [
+            "to",
+            "0xf38521f130fcCF29dB1961597bc5d2B60F995f85"
+          ],
+          [
+            "value",
+            "3802639"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f"
+          ],
+          [
+            "to",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          [
+            "value",
+            "220241594687"
+          ]
+        ]
+      },
+      {
+        "contract": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "value",
+            "298090282810"
+          ]
+        ]
+      },
+      {
+        "contract": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f"
+          ],
+          [
+            "to",
+            "you"
+          ],
+          [
+            "value",
+            "298671110643"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "name": "Sync",
+        "args": [
+          [
+            "reserve0",
+            "1210424276413"
+          ],
+          [
+            "reserve1",
+            "1212782783719"
+          ]
+        ]
+      },
+      {
+        "contract": "UniswapV2Pair",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "name": "Burn",
+        "args": [
+          [
+            "sender",
+            "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+          ],
+          [
+            "amount0",
+            "298090282810"
+          ],
+          [
+            "amount1",
+            "298671110643"
+          ],
+          [
+            "to",
+            "you"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+        "name": "UniswapV2Router02",
+        "selector": "0xbaa2abde"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "name": "UniswapV2Pair",
+        "selector": "0x23b872dd"
+      },
+      {
+        "depth": 1,
+        "type": "call",
+        "address": "0x3041CbD36888bECc7bbCBc0045E3B1f144466f5f",
+        "name": "UniswapV2Pair",
+        "selector": "0x89afcb44"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "FiatTokenV2_2 (proxy)",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 3,
+        "type": "delegatecall",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "name": "FiatTokenV2_2",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f",
+        "name": "UniswapV2Factory",
+        "selector": "0x017e7e58"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "FiatTokenV2_2 (proxy)",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 3,
+        "type": "delegatecall",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "name": "FiatTokenV2_2",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "FiatTokenV2_2 (proxy)",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 3,
+        "type": "delegatecall",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "name": "FiatTokenV2_2",
+        "selector": "0x70a08231"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0x70a08231"
+      }
+    ],
+    "moreCalls": 0
+  }
+}

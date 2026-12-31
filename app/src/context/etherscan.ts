@@ -4,7 +4,7 @@
 // answer is a claim of the explorer, not checked here. This module takes
 // `fetch` as a parameter, so the tests run it as it is.
 
-import type { Fetch } from '../gates/gate.ts'
+import { readCapped, type Fetch } from '../gates/gate.ts'
 import type { Hex } from '../messages.ts'
 import { FEW_TRANSACTIONS, type TransactionPage } from './blockscout.ts'
 import { ETHERSCAN_API, etherscanError, fetchJson, record, type Lookup } from './explorers.ts'
@@ -127,4 +127,98 @@ export function transactions(
 ): Promise<Lookup<TransactionPage>> {
   if (key.trim() === '') return Promise.resolve({ ok: false, reason: 'no API key · not asked' })
   return ask(txlistUrl(chainId, address, key.trim()), fetch, parseTransactions)
+}
+
+// How many rows one request of the count asks for. Etherscan gives at
+// most 10,000 rows for one query, and one answer must stay under the cap.
+export const WINDOW_ROWS = 1000
+// The count stops after this many requests: the account then has too
+// many transactions to read.
+export const MAX_WINDOWS = 400
+const WINDOW_BYTES = 16 * 1024 * 1024
+
+export const windowUrl = (chainId: number, address: Hex, start: number, end: number, key: string) =>
+  etherscanQuery(
+    chainId,
+    {
+      module: 'account',
+      action: 'txlist',
+      address,
+      startblock: String(start),
+      endblock: String(end),
+      page: '1',
+      offset: String(WINDOW_ROWS),
+      sort: 'asc',
+    },
+    key,
+  )
+
+export type SentRow = { block: number; from: Hex; to: Hex | null }
+
+// The rows of one window. Throws the reason for an error.
+export function parseWindow(body: unknown): SentRow[] {
+  const rows = rowsOf(body) ?? []
+  return rows.map((item) => {
+    const row = record(item)
+    const block = asCount(row?.blockNumber)
+    const from = asAddress(row?.from)
+    if (block === null || !from) throw new Error('a transaction that does not read')
+    // A transaction that creates a contract has an empty `to`.
+    return { block, from, to: asAddress(row?.to) }
+  })
+}
+
+// One window of the history of an account, oldest first.
+export type WindowReader = (start: number, end: number) => Promise<SentRow[]>
+
+// How many transactions `from` sent to `to` up to the block `end`.
+// The list of Etherscan is cut at WINDOW_ROWS, so the count reads the
+// history in windows of blocks. Null if the account has too many
+// transactions to read. Rejects with the reason if a window fails.
+export async function countSent(from: Hex, to: Hex, end: number, read: WindowReader): Promise<number | null> {
+  const [sender, target] = [from.toLowerCase(), to.toLowerCase()]
+  let start = 0
+  let hits = 0
+  for (let page = 0; page < MAX_WINDOWS; page++) {
+    const rows = await read(start, end)
+    const full = rows.length >= WINDOW_ROWS
+    const last = rows.length > 0 ? rows[rows.length - 1].block : 0
+    // The last block of a full window can be cut. The next window reads
+    // it again.
+    const counted = full ? rows.filter((row) => row.block < last) : rows
+    hits += counted.filter((row) => row.from.toLowerCase() === sender && row.to?.toLowerCase() === target).length
+    if (!full) return hits
+    // One block with more rows than a window: the count cannot go on.
+    if (last === start) return null
+    start = last
+  }
+  return null
+}
+
+const RETRIES = 4
+
+// Reads the windows from Etherscan. A refusal for the rate limit is
+// tried again after a short wait.
+export function windowReader(
+  chainId: number,
+  address: Hex,
+  key: string,
+  fetch: Fetch,
+  wait: (ms: number) => Promise<void>,
+): WindowReader {
+  return async (start, end) => {
+    for (let attempt = 0; ; attempt++) {
+      const response = await fetch(windowUrl(chainId, address, start, end, key), {
+        signal: AbortSignal.timeout(30_000),
+      })
+      if (response.status !== 200 && response.status !== 429) throw new Error(`HTTP ${response.status}`)
+      try {
+        if (response.status === 429) throw Object.assign(new Error('rate limited'), { limited: true })
+        return parseWindow(JSON.parse(await readCapped(response, WINDOW_BYTES, 'the answer')))
+      } catch (error) {
+        if ((error as { limited?: unknown }).limited !== true || attempt >= RETRIES) throw error
+        await wait(1000 * (attempt + 1))
+      }
+    }
+  }
 }

@@ -1,4 +1,4 @@
-// Example requests for the paste card. Each one is a real shape of
+// Example requests for the paste page and the home page. Each one is a real shape of
 // request, with vitalik.eth as the account. No browser or Tauri calls.
 
 export interface Example {

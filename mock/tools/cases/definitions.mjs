@@ -1,0 +1,328 @@
+// The cases of the mock. Each one is a real transaction from Ethereum mainnet, named by its hash.
+// `make.mjs` reads the chain data for it. The parts below are not on the chain, so a person chose
+// them: the site that asks, the lists that know the site and the contract, and the state of the
+// chain data check. `purpose` says what the case is there to show.
+
+const known = (host, icon) => ({
+  host,
+  state: 'known',
+  icon,
+  lists: [
+    { name: 'DefiLlama', what: 'list of protocols' },
+    { name: 'MetaMask', what: 'allow list of sites' },
+  ],
+})
+const UNISWAP = known('app.uniswap.org', 'https://app.uniswap.org/favicon.png')
+
+export const definitions = [
+  // ---- Clear Signing, from short to long ----
+  {
+    id: 'wrap-eth',
+    group: 'Clear Signing, short to long',
+    title: 'Wrap ETH',
+    tags: [],
+    purpose: 'The shortest Clear Signing form: an action and almost no fields.',
+    txHash: '0x853d3dd4fda806ea01ae1f0ddf585d1fac1304c8aa41b5daf184626866809131',
+    site: UNISWAP,
+    trustedLists: ['Uniswap deployments'],
+  },
+  {
+    id: 'lido-stake',
+    group: 'Clear Signing, short to long',
+    title: 'Stake ETH with Lido',
+    tags: ['proxy'],
+    purpose: 'A short form. The token that comes in is not the token that goes out.',
+    txHash: '0x0bdb66687b0e86f7add9c39529e451840cff9e13a522c435f584e2b250c467cc',
+    site: known('stake.lido.fi', 'https://stake.lido.fi/favicon.ico'),
+  },
+  {
+    id: 'approve-permit2',
+    tokenList: 'Uniswap Labs Default',
+    group: 'Clear Signing, short to long',
+    title: 'Approve USDC for Permit2, unlimited',
+    tags: ['allowance'],
+    purpose: 'No balance changes, only an allowance, and the amount is unlimited.',
+    txHash: '0x6fa161028600696c5cc87181d10ab752712b24ffab60329dca8c3a3f3483a4e6',
+    site: UNISWAP,
+  },
+  {
+    id: 'uniswap-v2-swap',
+    group: 'Clear Signing, short to long',
+    title: 'Swap on the Uniswap V2 router',
+    tags: [],
+    purpose: 'Four fields, one token out and one token in.',
+    txHash: '0x89755dac6c94b5bbf6c9007941fa5a787ff87a07d1aec669c7d41624d6efc926',
+    site: UNISWAP,
+    trustedLists: ['Uniswap deployments'],
+  },
+  {
+    id: 'aave-supply',
+    group: 'Clear Signing, short to long',
+    title: 'Supply to Aave V3',
+    tags: ['proxy'],
+    purpose: 'A short form on a proxy contract. A receipt token comes in.',
+    txHash: '0xd4c435626c5a1ee7d7863d29aa2ee5474a5a6fe6268bf1a3d6031da5c5075907',
+    site: known('app.aave.com', 'https://app.aave.com/favicon.ico'),
+  },
+  {
+    id: '1inch-swap',
+    group: 'Clear Signing, short to long',
+    title: 'Swap on 1inch',
+    tags: ['many contracts'],
+    purpose: 'A short form for a transaction that runs many contracts, one of them with no verified source code.',
+    txHash: '0x8a05f62ee117ebb2b22164d33511ea527f8c35900f9acb615207f4a91380a9f4',
+    site: known('1inch.com', 'https://1inch.com/favicon.ico'),
+  },
+  {
+    id: 'uniswap-v3-mint',
+    group: 'Clear Signing, short to long',
+    title: 'Add liquidity on Uniswap V3',
+    tags: ['NFT'],
+    purpose: 'The longest form so far, with nine fields. A token goes out, and an NFT comes in.',
+    txHash: '0x1dcea5fbcd45b5a8a6f4400df5b27c3ed37a2ee04d93dbe0b6f414bf3f685b72',
+    site: UNISWAP,
+    trustedLists: ['Uniswap deployments'],
+  },
+  {
+    id: 'lifi-swap',
+    group: 'Clear Signing, short to long',
+    title: 'Swap on LI.FI',
+    tags: ['proxy with many implementations'],
+    purpose:
+      'The contract is a diamond proxy: it can run the code of many contracts. The transaction runs one of them.',
+    txHash: '0x99f41aca06c1ca962fbc8da07583d1e6d23befac9703a602239330f4424746a1',
+    site: known('jumper.xyz', 'https://jumper.xyz/favicon.ico'),
+  },
+
+  // ---- the token template, or no descriptor ----
+  {
+    id: 'universal-router',
+    group: 'Token template, or no descriptor',
+    title: 'Swap on the Uniswap Universal Router',
+    tags: [],
+    purpose: 'No Clear Signing descriptor, and the ABI decodes to opaque bytes.',
+    txHash: '0xb3e644707575106a761176668668486eca15401b604d95b8a29e482f9bbbd09c',
+    site: UNISWAP,
+    trustedLists: ['Uniswap deployments'],
+  },
+  {
+    id: 'usdc-transfer',
+    tokenList: 'Uniswap Labs Default',
+    group: 'Token template, or no descriptor',
+    title: 'Send USDC',
+    tags: ['token', 'proxy'],
+    purpose: 'A plain token transfer. The contract is a proxy with an implementation.',
+    txHash: '0x13b4cfeec9b8c380f0444ce99addd18510306ecba98c107302171157f76b052f',
+    site: known('app.safe.global', 'https://app.safe.global/favicon.ico'),
+  },
+  {
+    id: 'safe-exec',
+    group: 'Token template, or no descriptor',
+    title: 'Send a token from a Safe',
+    tags: ['nested', 'proxy'],
+    purpose:
+      'A call inside a call: the Safe transaction holds a token transfer. No descriptor matches this Safe, and Sourcify does not know its proxy.',
+    txHash: '0xa4f0014f125d35cb9c556e6e35185cc5e69540d58bbaec71aee9bf3253d32275',
+    site: known('app.safe.global', 'https://app.safe.global/favicon.ico'),
+    trustedLists: ['Safe deployments'],
+  },
+  {
+    id: 'unverified-target',
+    group: 'Token template, or no descriptor',
+    title: 'Call to a contract with no verified source code',
+    tags: ['unverified'],
+    purpose: 'No descriptor and no ABI: only the raw data can show, and the contract has no name.',
+    txHash: '0x19713f3eda064f87cc15d9ffe185e2531bd03d1e4e58e360c4c066a5998c59ed',
+    site: { host: 'app.fastswap.xyz', state: 'unknown', lists: [] },
+    handSet: [
+      'the site: no site is known for this transaction, the host is made up',
+      'the state of the chain data check',
+    ],
+  },
+
+  // ---- tokens: on a token list, or on none ----
+  {
+    id: 'approve-unlisted-token',
+    group: 'Tokens, known and unknown',
+    title: 'Approve a token that is on no list',
+    tags: ['unknown token', 'allowance'],
+    purpose: 'An unlimited allowance for a token that no token list holds. The spender is the Uniswap V2 router.',
+    txHash: '0x5b6672653b2566e55ca4b15ee257ee5e8dfe4c2eba374e1d5ed0176aab084815',
+    site: UNISWAP,
+  },
+  {
+    id: 'sell-unlisted-token',
+    group: 'Tokens, known and unknown',
+    title: 'Sell a token that is on no list',
+    tags: ['unknown token'],
+    purpose: 'The same account sells the token of the case before. The unknown token is on the "Out" side.',
+    txHash: '0x428ac5428cfc73bb24144785e01278a1adf042ee950d3bc93724720669ba06d3',
+    site: UNISWAP,
+    trustedLists: ['Uniswap deployments'],
+  },
+  {
+    id: 'remove-liquidity',
+    group: 'Tokens, known and unknown',
+    title: 'Remove liquidity from a Uniswap V2 pool',
+    tags: ['three tokens'],
+    purpose: 'One token leaves and two tokens enter. The token of the pool is on no list.',
+    txHash: '0x7ab648e5c442694ab09675eed37e057470b4e161d2e092d894723a830d40b65e',
+    site: UNISWAP,
+    trustedLists: ['Uniswap deployments'],
+  },
+  {
+    id: 'fake-usdc-transfer',
+    group: 'Tokens, known and unknown',
+    title: 'Send a token that copies USDC',
+    tags: ['unknown token', 'copied name'],
+    purpose:
+      'The token says that its name is "USD Coin" and its symbol is "USDC". It is not the USDC contract, and no list holds it.',
+    txHash: '0x20875b59d06ae648b402b95c0cd5d1324a06963b9a5c35df70329c6eaff4b219',
+    site: known('app.safe.global', 'https://app.safe.global/favicon.ico'),
+  },
+  {
+    id: 'nft-buy',
+    group: 'Tokens, known and unknown',
+    title: 'Buy an NFT on OpenSea',
+    tags: ['NFT'],
+    purpose: 'ETH leaves and an NFT enters. Token lists hold no NFT, so the NFT has no badge.',
+    txHash: '0xbe826b201097636d58921cae4ee57fba9d4daac84721ad6145d99eff2e0086f1',
+    site: known('opensea.io', 'https://opensea.io/favicon.ico'),
+  },
+
+  // ---- signatures: typed data that a transaction used later, and a plain message ----
+  {
+    id: 'sign-permit',
+    group: 'Signatures',
+    title: 'Permit for USDC on Aave',
+    tags: ['typed data', 'allowance'],
+    purpose: 'An ERC-2612 permit: the signature gives an allowance for USDC to the Aave pool, with no transaction.',
+    txHash: '0x6908c73d5a5c4207389294d064f0bc21f4a50408f1fd1c00a25676f5e1b5d789',
+    signature: { kind: 'erc2612', usedBy: 'a supply to Aave V3 with a permit' },
+    site: known('app.aave.com', 'https://app.aave.com/favicon.ico'),
+  },
+  {
+    id: 'sign-permit2',
+    group: 'Signatures',
+    title: 'Permit2 permit for the Uniswap router',
+    tags: ['typed data', 'allowance'],
+    purpose:
+      'A Permit2 permit: the allowance has an end date, and it is for a token that is not the contract of the message.',
+    txHash: '0x57bcd48000ae85a35987af3e54d2cad0e7d69a61d946c578c14acdf05db21eac',
+    signature: { kind: 'permit2', usedBy: 'a swap on the Uniswap Universal Router' },
+    site: UNISWAP,
+    trustedLists: ['Uniswap deployments'],
+  },
+  {
+    id: 'sign-order',
+    group: 'Signatures',
+    title: 'List an NFT for sale on OpenSea',
+    tags: ['typed data', 'order', 'NFT'],
+    purpose: 'A Seaport order: the seller of the "Buy an NFT" case signs it. Nothing moves until someone fills it.',
+    txHash: '0xbe826b201097636d58921cae4ee57fba9d4daac84721ad6145d99eff2e0086f1',
+    signature: { kind: 'seaport', usedBy: 'the purchase of the NFT on Seaport' },
+    site: known('opensea.io', 'https://opensea.io/favicon.ico'),
+  },
+  {
+    id: 'sign-safe-tx',
+    group: 'Signatures',
+    title: 'Sign a transaction of a Safe',
+    tags: ['typed data', 'Safe'],
+    purpose:
+      'An owner of a Safe signs the transaction of the "Run a Safe transaction" case. The Safe runs it when enough owners signed.',
+    txHash: '0xa4f0014f125d35cb9c556e6e35185cc5e69540d58bbaec71aee9bf3253d32275',
+    signature: { kind: 'safeTx', usedBy: 'the transaction of the Safe' },
+    site: known('app.safe.global', 'https://app.safe.global/favicon.ico'),
+  },
+  {
+    id: 'sign-permit-flagged',
+    group: 'Signatures',
+    title: 'Permit for a reported address',
+    tags: ['typed data', 'allowance', 'block list'],
+    purpose:
+      'A phishing permit from 2022: the spender is an account on the ScamSniffer block list, and it used the signature itself. The deadline is so far away that the Clear Signing library prints it as NaN: the page shows the real output.',
+    txHash: '0x21b07182c7d44db958751548a6be56a25509e10013c7040ea3830c5d3a335cf9',
+    signature: { kind: 'erc2612', usedBy: 'a direct call of permit on USDC, sent by the spender' },
+    site: {
+      host: 'usdc-rewards.claims',
+      state: 'unknown',
+      lists: [],
+    },
+    handSet: [
+      'the site (made up: the real phishing site is not on record)',
+      'the state of the chain data check',
+      'the moment of the signature (the page reads the block before the transaction that used it)',
+    ],
+  },
+  {
+    id: 'sign-message',
+    group: 'Signatures',
+    title: 'Sign in to OpenSea',
+    tags: ['sign-in'],
+    purpose: 'A plain message, in the Sign-In with Ethereum form. It has no contract and no network.',
+    signature: {
+      kind: 'message',
+      // the account that bought the NFT of the case before, two minutes before that purchase
+      account: '0xE6Ae6C02e1995E3a4aDaE798dD207ff03dC6D723',
+      block: 26549774,
+      text: [
+        'opensea.io wants you to sign in with your Ethereum account:',
+        '0xE6Ae6C02e1995E3a4aDaE798dD207ff03dC6D723',
+        '',
+        'Click to sign in and accept the OpenSea Terms of Service (https://opensea.io/tos) and Privacy Policy (https://opensea.io/privacy).',
+        '',
+        'URI: https://opensea.io/',
+        'Version: 1',
+        'Chain ID: 1',
+        'Nonce: 8f2c1d7a9b3e4f60',
+        'Issued At: 2026-12-03T12:58:11.000Z',
+      ].join('\n'),
+    },
+    site: known('opensea.io', 'https://opensea.io/favicon.ico'),
+    handSet: [
+      'the whole message (a plain message is not on the chain; the text follows the Sign-In with Ethereum form, ERC-4361)',
+      'the site and its lists',
+    ],
+  },
+
+  // ---- threats ----
+  {
+    id: 'fake-claim',
+    group: 'Threats',
+    title: 'Fake claim on a scam contract',
+    tags: ['phishing site', 'scam contract'],
+    purpose:
+      'Both alarms together: a phishing site, and a contract on a block list. The contract takes ETH and gives nothing. Its source code is verified.',
+    txHash: '0x4f3c348f709203e4b025cd6041def5b414611e987a072ce722cead40c8b1c65a',
+    site: { host: 'claim.airdrop20.click', state: 'scam', lists: [], blockList: 'ScamSniffer' },
+    handSet: [
+      'the site: it is a real phishing host from the ScamSniffer block list, but no record links it to this transaction',
+      'the state of the chain data check',
+    ],
+  },
+  {
+    id: 'approve-flagged',
+    tokenList: 'Uniswap Labs Default',
+    group: 'Threats',
+    title: 'Approve USDC for a block-listed address',
+    tags: ['allowance', 'scam spender'],
+    purpose:
+      'The contract is the real USDC. The danger is the spender: an address on a block list gets a very large allowance.',
+    txHash: '0xd60ad1bb8bba44bdec0bebf5752e7e22a852cb1ebd395bb2b7d8f2311114ea96',
+    site: { host: 'app.unlswap.org', state: 'scam', lists: [], blockList: 'ScamSniffer' },
+    handSet: [
+      'the site: no site is known for this transaction, the host is made up',
+      'the state of the chain data check',
+    ],
+  },
+  {
+    id: 'unverified-inner',
+    group: 'Threats',
+    title: 'Swap that buys a token with no verified source code',
+    tags: ['unverified inner contract'],
+    purpose: 'The router is trusted, but the transaction also runs token code that nobody can read.',
+    txHash: '0xb7d107875a929a3c1dc911aa88a410ef69cf0fad522bc3acfe58ea8f512ca9b5',
+    site: UNISWAP,
+    trustedLists: ['Uniswap deployments'],
+  },
+]

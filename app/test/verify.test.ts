@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import type { Hex } from '../src/messages.ts'
 import type { Creation, CreationReader } from '../src/gates/creation.ts'
 import type { Fetch, LogLine } from '../src/gates/gate.ts'
-import { failureOf, lookupUrl, sourcifyGateFor } from '../src/gates/sourcify.ts'
+import { claimsFor, failureOf, lookupUrl, sourcifyGateFor } from '../src/gates/sourcify.ts'
 import { solc, VERSION } from './solc.ts'
 
 const ADDRESS: Hex = '0x1111111111111111111111111111111111111111'
@@ -103,7 +103,10 @@ function changed(code: Hex, fromEnd: number): Hex {
 test('the sources compile to the code on chain: exact match, with the ABI of the compile', async () => {
   const code = await deployedCode()
   const { lines, log } = collect()
-  const verified = await sourcifyGateFor(1, sourcify(true), solc, factory).run({ address: ADDRESS, code }, log)
+  const verified = await sourcifyGateFor(1, claimsFor(1, sourcify(true)), solc, factory).run(
+    { address: ADDRESS, code },
+    log,
+  )
   assert.equal(verified.runtimeMatch, 'perfect')
   assert.equal(verified.creationMatch, null)
   assert.equal(verified.creationNote, 'Sourcify does not know the creation transaction')
@@ -131,7 +134,10 @@ test('another metadata hash on chain: a match, with the auxdata transformation',
   // The CBOR auxdata is at the end of the code, before its two length bytes.
   const code = changed(await deployedCode(), 10)
   const { log } = collect()
-  const verified = await sourcifyGateFor(1, sourcify(true), solc, factory).run({ address: ADDRESS, code }, log)
+  const verified = await sourcifyGateFor(1, claimsFor(1, sourcify(true)), solc, factory).run(
+    { address: ADDRESS, code },
+    log,
+  )
   assert.equal(verified.runtimeMatch, 'partial')
   assert.equal(verified.transformations.runtime.list[0]?.reason, 'cborAuxdata')
 })
@@ -139,7 +145,7 @@ test('another metadata hash on chain: a match, with the auxdata transformation',
 test('other code on chain: the gate fails, and the claim stays with the failure', async () => {
   const code = changed(await deployedCode(), 80)
   const { log } = collect()
-  const run = sourcifyGateFor(1, sourcify(true), solc, factory).run({ address: ADDRESS, code }, log)
+  const run = sourcifyGateFor(1, claimsFor(1, sourcify(true)), solc, factory).run({ address: ADDRESS, code }, log)
   const error = await run.then(
     () => assert.fail('the gate passed'),
     (error: unknown) => error as Error,
@@ -152,7 +158,7 @@ test('other code on chain: the gate fails, and the claim stays with the failure'
 
 test('no sources on Sourcify: the gate fails before compiling', async () => {
   const { lines, log } = collect()
-  const gate = sourcifyGateFor(1, sourcify(false), solc, factory)
+  const gate = sourcifyGateFor(1, claimsFor(1, sourcify(false)), solc, factory)
   const error = await gate.run({ address: ADDRESS, code: '0x6000' }, log).then(
     () => assert.fail('the gate passed'),
     (error: unknown) => error as Error,
@@ -165,7 +171,7 @@ test('no sources on Sourcify: the gate fails before compiling', async () => {
 test('the creation transaction read: its input is the creation bytecode, exact match', async () => {
   const { code, creation } = await compiled()
   const { lines, log } = collect()
-  const gate = sourcifyGateFor(1, sourcify(true, DEPLOYMENT, DEPLOYED[0]), solc, chainWith(creation))
+  const gate = sourcifyGateFor(1, claimsFor(1, sourcify(true, DEPLOYMENT, DEPLOYED[0])), solc, chainWith(creation))
   const verified = await gate.run({ address: DEPLOYED[0], code }, log)
   assert.equal(verified.runtimeMatch, 'perfect')
   assert.equal(verified.creationMatch, 'perfect')
@@ -184,7 +190,12 @@ test('the creation transaction read: its input is the creation bytecode, exact m
 test('the creation transaction read, with another input: the runtime still matches', async () => {
   const { code, creation } = await compiled()
   const { lines, log } = collect()
-  const gate = sourcifyGateFor(1, sourcify(true, DEPLOYMENT, DEPLOYED[1]), solc, chainWith(changed(creation, 80)))
+  const gate = sourcifyGateFor(
+    1,
+    claimsFor(1, sourcify(true, DEPLOYMENT, DEPLOYED[1])),
+    solc,
+    chainWith(changed(creation, 80)),
+  )
   const verified = await gate.run({ address: DEPLOYED[1], code }, log)
   assert.equal(verified.runtimeMatch, 'perfect')
   assert.equal(verified.creationMatch, null)
@@ -195,7 +206,12 @@ test('the creation transaction read, with another input: the runtime still match
 test('the creation transaction read without proof: a match, with a note', async () => {
   const { code, creation } = await compiled()
   const { log } = collect()
-  const gate = sourcifyGateFor(1, sourcify(true, DEPLOYMENT, DEPLOYED[3]), solc, chainWith(creation, false))
+  const gate = sourcifyGateFor(
+    1,
+    claimsFor(1, sourcify(true, DEPLOYMENT, DEPLOYED[3])),
+    solc,
+    chainWith(creation, false),
+  )
   const verified = await gate.run({ address: DEPLOYED[3], code }, log)
   assert.equal(verified.creationMatch, 'perfect')
   assert.equal(verified.creationNote, 'the transaction was read without proof')
@@ -204,7 +220,7 @@ test('the creation transaction read without proof: a match, with a note', async 
 test('the creation transaction not read: the runtime match passes, with the reason', async () => {
   const { code } = await compiled()
   const { log } = collect()
-  const gate = sourcifyGateFor(1, sourcify(true, DEPLOYMENT, DEPLOYED[2]), solc, factory)
+  const gate = sourcifyGateFor(1, claimsFor(1, sourcify(true, DEPLOYMENT, DEPLOYED[2])), solc, factory)
   const verified = await gate.run({ address: DEPLOYED[2], code }, log)
   assert.equal(verified.runtimeMatch, 'perfect')
   assert.equal(verified.creationMatch, null)
@@ -216,16 +232,18 @@ test('the creation transaction read failed on the way: the next request reads ag
   const { code, creation } = await compiled()
   const first = collect()
   const address = DEPLOYED[4]
-  const failed = await sourcifyGateFor(1, sourcify(true, DEPLOYMENT, address), solc, noAnswer).run(
+  const failed = await sourcifyGateFor(1, claimsFor(1, sourcify(true, DEPLOYMENT, address)), solc, noAnswer).run(
     { address, code },
     first.log,
   )
   assert.equal(failed.creationNote, 'HTTP 429')
   const second = collect()
-  const again = await sourcifyGateFor(1, sourcify(true, DEPLOYMENT, address), solc, chainWith(creation)).run(
-    { address, code },
-    second.log,
-  )
+  const again = await sourcifyGateFor(
+    1,
+    claimsFor(1, sourcify(true, DEPLOYMENT, address)),
+    solc,
+    chainWith(creation),
+  ).run({ address, code }, second.log)
   assert.equal(again.creationMatch, 'perfect')
   assert.ok(!second.lines.some((line) => /verified before in this session/.test(line.text)))
 })
@@ -233,9 +251,12 @@ test('the creation transaction read failed on the way: the next request reads ag
 test('the same code again: from the session, without a compile', async () => {
   const code = await deployedCode()
   // The first run fills the session cache of the module.
-  await sourcifyGateFor(1, sourcify(true), solc, factory).run({ address: ADDRESS, code }, () => {})
+  await sourcifyGateFor(1, claimsFor(1, sourcify(true)), solc, factory).run({ address: ADDRESS, code }, () => {})
   const { lines, log } = collect()
-  const verified = await sourcifyGateFor(1, sourcify(false), solc, factory).run({ address: ADDRESS, code }, log)
+  const verified = await sourcifyGateFor(1, claimsFor(1, sourcify(false)), solc, factory).run(
+    { address: ADDRESS, code },
+    log,
+  )
   assert.equal(verified.runtimeMatch, 'perfect')
   assert.deepEqual(
     lines.map((line) => line.text),

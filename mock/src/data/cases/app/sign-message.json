@@ -1,0 +1,31 @@
+{
+  "rpc": null,
+  "coin": {
+    "name": "Ether",
+    "symbol": "ETH"
+  },
+  "logs": {
+    "chain": [],
+    "simulation": []
+  },
+  "site": {
+    "host": "opensea.io",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/opensea-seaport",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ],
+    "blockLists": []
+  },
+  "known": {},
+  "details": {
+    "code": []
+  }
+}

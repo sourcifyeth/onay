@@ -27,6 +27,13 @@ export type ChainRequestArgs = { chainId: number; method: string; params: unknow
 // the desktop. The app allows a few sites only.
 export type OpenUrlArgs = { url: string }
 
+// `web_get` in src-tauri/src/web.rs reads a page of a site that sends no
+// CORS header. The app allows the PRO API of Blockscout only.
+export type WebGetArgs = { url: string }
+
+// Mirrors `WebAnswer` in src-tauri/src/web.rs.
+export type WebAnswer = { status: number; body: string }
+
 export type Snapshot = {
   socket: string
   relay: string | null

@@ -16,3 +16,7 @@ extension/key.pem
 
 # Compiler builds that the app tests download
 app/test/.cache/
+
+# Answers of the chain and the web that the comparison of the mock with the app keeps, and its output
+mock/tools/compare/.cache/
+mock/tools/compare/.out/

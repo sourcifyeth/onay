@@ -1,7 +1,51 @@
 @import 'tailwindcss';
 
-/* Sourcify design tokens, the same as in mock/src/index.css. The fonts are
-   not bundled yet, so the system fonts show. */
+/* IBM Plex, the Latin-1 files of the IBM/plex repository. The license is in
+   public/fonts. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/IBMPlexSans-Regular-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/IBMPlexSans-Medium-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/IBMPlexSans-SemiBold-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/IBMPlexSans-Bold-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/IBMPlexMono-Regular-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/IBMPlexMono-Medium-Latin1.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/IBMPlexMono-SemiBold-Latin1.woff2') format('woff2');
+}
+
+/* Sourcify design tokens, the same as in mock/src/index.css. */
 @theme {
   --font-sans: 'IBM Plex Sans', sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
@@ -13,12 +57,18 @@
   --color-cerulean-blue-500: #2b50aa;
   --color-cerulean-blue-600: #1c3e8e;
   --color-cerulean-blue-700: #142d6b;
+  --color-cerulean-blue-800: #0e204e;
+  --color-cerulean-blue-900: #08132f;
 
   --color-light-coral-100: #ffccd0;
+  --color-light-coral-200: #ffbabf;
   --color-light-coral-300: #ffa9af;
+  --color-light-coral-400: #ff9aa1;
   --color-light-coral-500: #ff858d;
   --color-light-coral-600: #d65861;
   --color-light-coral-700: #ae373f;
+  --color-light-coral-800: #851f26;
+  --color-light-coral-900: #5d0e13;
 }
 
 /* Tailwind 4 leaves buttons with the default cursor. */

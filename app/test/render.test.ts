@@ -20,6 +20,7 @@ import {
   inputOf,
   reasonOf,
   render,
+  baseType,
   encodeType,
   rendered,
   typedDataPath,
@@ -518,4 +519,45 @@ test('an execTransaction of a Safe: the inner transaction renders as a call of t
   // Any other call has no inner transaction.
   const plain = await render(inputOf(request('eth_sendTransaction', [{ to: USDC, data: TRANSFER }])), options())
   assert.equal(plain.kind === 'transaction' && plain.call.inner, null)
+})
+
+test('baseType: a type without the array parts at its end', () => {
+  assert.equal(baseType('Item'), 'Item')
+  assert.equal(baseType('Item[]'), 'Item')
+  assert.equal(baseType('Item[2][]'), 'Item')
+  assert.equal(baseType('[]x'), '[]x')
+})
+
+test('encodeType: a type text or a chain of types from the site does not stop the page', () => {
+  // A pattern with a group in a loop takes hours for this text.
+  const started = Date.now()
+  const hostile = `${'[]'.repeat(5000)}x`
+  assert.equal(encodeType({ A: [{ name: 'a', type: hostile }] }, 'A'), `A(${hostile} a)`)
+  assert.ok(Date.now() - started < 1000)
+  // Each type names the next one. A function that calls itself has no room for this chain.
+  const chain: Record<string, { name: string; type: string }[]> = {}
+  for (let index = 0; index < 20000; index++) chain[`T${index}`] = [{ name: 'next', type: `T${index + 1}` }]
+  chain.T20000 = [{ name: 'end', type: 'uint256' }]
+  assert.equal(encodeType(chain, 'T0')?.startsWith('T0(T1 next)T1(T2 next)'), true)
+})
+
+test('an ABI that Sourcify gives while the check runs: the call decodes, marked as claimed', async () => {
+  const input = inputOf(request('eth_sendTransaction', [{ to: OTHER, data: TRANSFER }]))
+  const claimed = [{ address: OTHER, name: 'Token', abi: ABI, proxyType: null, claimed: true as const }]
+  const result = await render(input, options({ abis: () => claimed }))
+  if (result.kind !== 'transaction') return assert.fail(result.kind)
+  assert.equal(result.call.decoded?.name, 'transfer')
+  assert.deepEqual(result.call.decodedBy, { address: OTHER, name: 'Token', proxyType: null, claimed: true })
+  // No ABI of the callee is verified yet.
+  assert.equal(result.call.verified, false)
+  // One verified ABI that does not decode the call, and a claimed one that does.
+  const proxyAbi = JSON.parse(new Interface(['function upgradeTo(address impl)']).formatJson()) as unknown[]
+  const mixed = [
+    { address: OTHER, name: 'Proxy', abi: proxyAbi, proxyType: null },
+    { ...claimed[0], address: USDC },
+  ]
+  const both = await render(input, options({ abis: () => mixed }))
+  if (both.kind !== 'transaction') return assert.fail(both.kind)
+  assert.equal(both.call.verified, true)
+  assert.equal(both.call.decodedBy?.claimed, true)
 })

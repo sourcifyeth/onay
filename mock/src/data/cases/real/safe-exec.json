@@ -1,0 +1,358 @@
+{
+  "id": "safe-exec",
+  "order": 10,
+  "title": "Send a token from a Safe",
+  "group": "Token template, or no descriptor",
+  "tags": [
+    "no descriptor",
+    "nested",
+    "proxy"
+  ],
+  "purpose": "A call inside a call: the Safe transaction holds a token transfer. No descriptor matches this Safe, and Sourcify does not know its proxy.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0xa4f0014f125d35cb9c556e6e35185cc5e69540d58bbaec71aee9bf3253d32275",
+    "block": 26549013,
+    "blockHash": "0xb12808c87dbf4fa9ccfbc4bd8fafddf8626ef1e8da39bfe8e06accb8c7ed185e",
+    "time": "2026-12-03T10:27:59.000Z",
+    "explorer": "https://etherscan.io/tx/0xa4f0014f125d35cb9c556e6e35185cc5e69540d58bbaec71aee9bf3253d32275",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:44:27.828Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.safe.global",
+    "state": "known",
+    "icon": "https://app.safe.global/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [
+    "Safe deployments"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x5ff9C96Ce0f601B3B7d221a99c94ad7474270C00",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0x6a761202000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000f15a90183ee929f900efb4fba5037ee8a7a9b886000000000000000000000000000000000000000000000000000000174876e8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c30000000000000000000000005ff9c96ce0f601b3b7d221a99c94ad7474270c000000000000000000000000000000000000000000000000000000000000000000019f8ca43836efb2a56b8dc8b3242f2cf80577cf56874401060fc9716bccb37c3e1bd5005294c7ff95cddbc5470e4b308ac11529e698ce2b0f752ff4068573e03d1ce49417fb6e04e5c604b71dee2d1fcd7d9fca3accd016cadbc0d4bbed5937783e6750190ef7a936ff955ecf276641cb973f6932233ac3cc35ac26019a8b05b4bd1b0000000000000000000000000000000000000000000000000000000000",
+    "digest": "0x132c4f52feef7305eacc6b65951c29b04a74fc4cca8ecdef1806e768d716c21b"
+  },
+  "reverted": null,
+  "changes": [],
+  "allowances": [],
+  "clearSigning": null,
+  "decoded": {
+    "selector": "0x6a761202",
+    "signature": "execTransaction(address to, uint256 value, bytes data, uint8 operation, uint256 safeTxGas, uint256 baseGas, uint256 gasPrice, address gasToken, address refundReceiver, bytes signatures)",
+    "args": [
+      {
+        "name": "to",
+        "type": "address",
+        "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+      },
+      {
+        "name": "value",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "name": "data",
+        "type": "bytes",
+        "value": "0xa9059cbb000000000000000000000000f15a90183ee929f900efb4fba5037ee8a7a9b886000000000000000000000000000000000000000000000000000000174876e800"
+      },
+      {
+        "name": "operation",
+        "type": "uint8",
+        "value": "0"
+      },
+      {
+        "name": "safeTxGas",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "name": "baseGas",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "name": "gasPrice",
+        "type": "uint256",
+        "value": "0"
+      },
+      {
+        "name": "gasToken",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "name": "refundReceiver",
+        "type": "address",
+        "value": "0x0000000000000000000000000000000000000000"
+      },
+      {
+        "name": "signatures",
+        "type": "bytes",
+        "value": "0x0000000000000000000000005ff9c96ce0f601b3b7d221a99c94ad7474270c000000000000000000000000000000000000000000000000000000000000000000019f8ca43836efb2a56b8dc8b3242f2cf80577cf56874401060fc9716bccb37c3e1bd5005294c7ff95cddbc5470e4b308ac11529e698ce2b0f752ff4068573e03d1ce49417fb6e04e5c604b71dee2d1fcd7d9fca3accd016cadbc0d4bbed5937783e6750190ef7a936ff955ecf276641cb973f6932233ac3cc35ac26019a8b05b4bd1b"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+    "name": "SafeProxy",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": false,
+        "url": "https://repo.sourcify.dev/1/0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "SafeProxy"
+      ],
+      [
+        "Compiler",
+        "v0.7.6+commit.7338295f"
+      ]
+    ],
+    "interactions": 11,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "24 August 2026",
+    "deployedBlock": 25823781,
+    "creationTx": "0xb1cb9494a59c8e78471989c59ef90c87db0aa3f4a051284ee0ee0a3bc6c55a55",
+    "balance": "77.5797 ETH",
+    "deployer": {
+      "address": "0x7f9b05B9DC524f35F247ce0236FEd3b47F67Ca31",
+      "isContract": false,
+      "sent": 40,
+      "first": "24 August 2026",
+      "balance": "0.44716551 ETH"
+    },
+    "proxy": {
+      "type": null,
+      "implementations": [
+        {
+          "address": "0x41675C099F32341bf84BFc5382aF534df5C7461a",
+          "name": "Safe",
+          "used": true
+        }
+      ]
+    }
+  },
+  "others": [
+    {
+      "name": "Safe",
+      "address": "0x41675C099F32341bf84BFc5382aF534df5C7461a",
+      "verified": true,
+      "compiler": "0.7.6+commit.7338295f"
+    },
+    {
+      "name": "TetherToken",
+      "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "verified": true,
+      "compiler": "0.4.18+commit.9cf6e910"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0xea14ed47f29606d44b4d82cb2142da66a0f8770d839938a3a15b5bf692f4dd6e",
+    "code": [
+      {
+        "name": "Safe (proxy)",
+        "address": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+        "bytes": 171
+      },
+      {
+        "name": "Safe",
+        "address": "0x41675C099F32341bf84BFc5382aF534df5C7461a",
+        "bytes": 23579
+      },
+      {
+        "name": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "bytes": 11075
+      }
+    ],
+    "read": {
+      "accounts": 6,
+      "slots": 14
+    },
+    "changes": [
+      {
+        "name": "you",
+        "address": "0x5ff9C96Ce0f601B3B7d221a99c94ad7474270C00",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "17",
+            "to": "18"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "Safe (proxy)",
+        "address": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+        "implementation": {
+          "name": "Safe",
+          "address": "0x41675C099F32341bf84BFc5382aF534df5C7461a"
+        },
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x0000000000000000000000000000000000000000000000000000000000000005",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000024",
+            "to": "0x0000000000000000000000000000000000000000000000000000000000000025"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0xdb4d6267a3f622096180988cccaaa65e8bcf68135e2e9a1507bdeb7f8a6ea67a",
+            "from": "0x000000000000000000000000000000000000000000000000000000ff419ab0ec",
+            "to": "0x000000000000000000000000000000000000000000000000000000e7f923c8ec"
+          },
+          {
+            "slot": "0x983960271131daab576a86eb5e2bc79174c1238560095817db81bdef65270aa7",
+            "from": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x000000000000000000000000000000000000000000000000000000174876e800"
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "TetherToken",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A"
+          ],
+          [
+            "to",
+            "0xf15A90183Ee929f900eFb4fBa5037Ee8a7A9B886"
+          ],
+          [
+            "value",
+            "100000000000"
+          ]
+        ]
+      },
+      {
+        "contract": "Safe (proxy)",
+        "address": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+        "name": "ExecutionSuccess",
+        "args": [
+          [
+            "txHash",
+            "0x939eb48c984fb93c9019fcbda0999e577e032617ca40a37f22daa6eaa47a6c9d"
+          ],
+          [
+            "payment",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0xa7466ab98bCc9a6Dac2De6972A6a09551916e79A",
+        "name": "Safe (proxy)",
+        "selector": "0x6a761202"
+      },
+      {
+        "depth": 1,
+        "type": "delegatecall",
+        "address": "0x41675C099F32341bf84BFc5382aF534df5C7461a",
+        "name": "Safe",
+        "selector": "0x6a761202"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0x0000000000000000000000000000000000000001",
+        "name": "account",
+        "selector": "0x939eb48c"
+      },
+      {
+        "depth": 2,
+        "type": "staticcall",
+        "address": "0x0000000000000000000000000000000000000001",
+        "name": "account",
+        "selector": "0x939eb48c"
+      },
+      {
+        "depth": 2,
+        "type": "call",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "name": "TetherToken",
+        "selector": "0xa9059cbb"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

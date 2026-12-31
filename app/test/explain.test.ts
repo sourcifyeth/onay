@@ -55,6 +55,20 @@ test('a sync error is never blamed on the execution endpoint', () => {
   assert.doesNotMatch(explained, /needs a key|tenderly/)
 })
 
+test('a first block that got no answer names the execution endpoint and the network', () => {
+  const error = (tag: string, why: string) => `failed to resolve initial ${tag} block: ${why}`
+  const offline = 'error sending request for url (https://sepolia.gateway.tenderly.co/some-key)'
+  for (const tag of ['latest', 'finalized']) {
+    assert.equal(
+      explainSyncError(error(tag, offline), CHAIN),
+      'sepolia.gateway.tenderly.co gave no answer. Check your internet connection.',
+    )
+  }
+  // An answer with an error is not a problem of the network.
+  const refused = error('latest', 'HTTP error 401 with body: invalid key')
+  assert.equal(explainSyncError(refused, CHAIN), refused)
+})
+
 test('a sync error that is not about the bootstrap passes through', () => {
   assert.equal(explainSyncError('Helios is behind the chain head', CHAIN), 'Helios is behind the chain head')
 })
@@ -67,6 +81,18 @@ test('the proof errors name the execution endpoint', () => {
   assert.match(explainProofError('archive node required', CHAIN), /^sepolia\.gateway\.tenderly\.co needs a key/)
 })
 
+test('a rate limit names the execution endpoint, points to the settings and keeps the message', () => {
+  const limit =
+    'Max retries exceeded server returned an error response: error code 15: You reached Public endpoint rate limit, please upgrade to paid plan'
+  const text = explainProofError(limit, CHAIN)
+  assert.match(text, /^sepolia\.gateway\.tenderly\.co limits the number of requests/)
+  assert.match(text, /in the settings/)
+  assert.ok(text.endsWith(limit))
+  assert.match(explainProofError('HTTP error 429 with body: slow down', CHAIN), /limits the number of requests/)
+  // A number that holds 429 is not a status.
+  assert.equal(explainProofError('block 14290 not found', CHAIN), 'block 14290 not found')
+})
+
 test('any other read error passes through', () => {
   assert.equal(explainProofError('execution reverted', CHAIN), 'execution reverted')
 })
@@ -77,4 +103,17 @@ test('an endpoint that is not a URL is named as it is, without a throw', () => {
     explainSyncError(BOOTSTRAP_404, { ...CHAIN, consensusRpc: undefined }),
     /^the consensus endpoint answered/,
   )
+})
+
+test('an error that names the URL of the endpoint shows no key', () => {
+  const error = 'error sending request for url (https://lb.drpc.live/ethereum/SECRETKEY123): connection refused'
+  for (const text of [
+    explainProofError(error, CHAIN),
+    explainSyncError(error, CHAIN),
+    explainSyncError(`could not fetch bootstrap: ${error}`, CHAIN),
+    explainProofError(`rate limit: ${error}`, CHAIN),
+  ]) {
+    assert.ok(!text.includes('SECRETKEY123'), text)
+    assert.match(text, /https:\/\/lb\.drpc\.live\/…/)
+  }
 })

@@ -54,10 +54,14 @@ function errorString(words: string): string | null {
 // An address or a hash, cut to its ends.
 export const short = (hex: string) => `${hex.slice(0, 6)}…${hex.slice(-4)}`
 
-// Wei as ether, with up to six decimals.
-export function formatEther(wei: bigint): string {
-  if (wei > 0n && wei < 10n ** 12n) return '<0.000001'
-  const whole = wei / 10n ** 18n
-  const fraction = ((wei % 10n ** 18n) / 10n ** 12n).toString().padStart(6, '0').replace(/0+$/, '')
+// An amount of a coin in its smallest unit as whole coins, with up to six
+// digits after the point. Ether has 18 decimals.
+export function formatCoin(amount: bigint, decimals: number): string {
+  const digits = Math.min(decimals, 6)
+  const unit = 10n ** BigInt(decimals)
+  const step = 10n ** BigInt(decimals - digits)
+  if (amount > 0n && amount < step) return '<0.000001'
+  const whole = amount / unit
+  const fraction = ((amount % unit) / step).toString().padStart(digits, '0').replace(/0+$/, '')
   return fraction ? `${whole}.${fraction}` : whole.toString()
 }

@@ -1,0 +1,336 @@
+{
+  "id": "sign-permit2",
+  "order": 18,
+  "title": "Permit2 permit for the Uniswap router",
+  "group": "Signatures",
+  "tags": [
+    "3 fields",
+    "typed data",
+    "allowance"
+  ],
+  "purpose": "A Permit2 permit: the allowance has an end date, and it is for a token that is not the contract of the message.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x57bcd48000ae85a35987af3e54d2cad0e7d69a61d946c578c14acdf05db21eac",
+    "block": 26550407,
+    "blockHash": "0xb62408227523c8a8c60786f1a25146b570c1d719f3ac1bc96f9a4607178d2d81",
+    "time": "2026-12-03T15:07:47.000Z",
+    "explorer": "https://etherscan.io/tx/0x57bcd48000ae85a35987af3e54d2cad0e7d69a61d946c578c14acdf05db21eac",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T15:32:14.426Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check",
+    "the moment of the signature"
+  ],
+  "site": {
+    "host": "app.uniswap.org",
+    "state": "known",
+    "icon": "https://app.uniswap.org/favicon.png",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [
+    "Uniswap deployments"
+  ],
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x45E9C3fF7e8B6BBc15DE32CabF74562F3f7D2d66",
+    "name": null
+  },
+  "request": {
+    "method": "eth_signTypedData_v4",
+    "to": null,
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"chainId\",\"type\":\"uint256\"},{\"name\":\"verifyingContract\",\"type\":\"address\"}],\"PermitSingle\":[{\"name\":\"details\",\"type\":\"PermitDetails\"},{\"name\":\"spender\",\"type\":\"address\"},{\"name\":\"sigDeadline\",\"type\":\"uint256\"}],\"PermitDetails\":[{\"name\":\"token\",\"type\":\"address\"},{\"name\":\"amount\",\"type\":\"uint160\"},{\"name\":\"expiration\",\"type\":\"uint48\"},{\"name\":\"nonce\",\"type\":\"uint48\"}]},\"primaryType\":\"PermitSingle\",\"domain\":{\"name\":\"Permit2\",\"chainId\":1,\"verifyingContract\":\"0x000000000022D473030F116dDEE9F6B43aC78BA3\"},\"message\":{\"details\":{\"token\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\",\"amount\":\"1461501637330902918203684832716283019655932542975\",\"expiration\":\"1798902460\",\"nonce\":\"1811\"},\"spender\":\"0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af\",\"sigDeadline\":\"1796310580\"}}",
+    "digest": "0x6ab65a05f788fd2e08cd60933dc19c061207acfbf46de2a124d48098f2452150"
+  },
+  "signature": {
+    "form": "typedData",
+    "typedData": {
+      "types": {
+        "EIP712Domain": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "chainId",
+            "type": "uint256"
+          },
+          {
+            "name": "verifyingContract",
+            "type": "address"
+          }
+        ],
+        "PermitSingle": [
+          {
+            "name": "details",
+            "type": "PermitDetails"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "sigDeadline",
+            "type": "uint256"
+          }
+        ],
+        "PermitDetails": [
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint160"
+          },
+          {
+            "name": "expiration",
+            "type": "uint48"
+          },
+          {
+            "name": "nonce",
+            "type": "uint48"
+          }
+        ]
+      },
+      "primaryType": "PermitSingle",
+      "domain": {
+        "name": "Permit2",
+        "chainId": 1,
+        "verifyingContract": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+      },
+      "message": {
+        "details": {
+          "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "amount": "1461501637330902918203684832716283019655932542975",
+          "expiration": "1798902460",
+          "nonce": "1811"
+        },
+        "spender": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+        "sigDeadline": "1796310580"
+      }
+    },
+    "rows": [
+      {
+        "depth": 0,
+        "name": "details",
+        "type": "PermitDetails",
+        "value": ""
+      },
+      {
+        "depth": 1,
+        "name": "token",
+        "type": "address",
+        "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      },
+      {
+        "depth": 1,
+        "name": "amount",
+        "type": "uint160",
+        "value": "1461501637330902918203684832716283019655932542975"
+      },
+      {
+        "depth": 1,
+        "name": "expiration",
+        "type": "uint48",
+        "value": "1798902460"
+      },
+      {
+        "depth": 1,
+        "name": "nonce",
+        "type": "uint48",
+        "value": "1811"
+      },
+      {
+        "depth": 0,
+        "name": "spender",
+        "type": "address",
+        "value": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"
+      },
+      {
+        "depth": 0,
+        "name": "sigDeadline",
+        "type": "uint256",
+        "value": "1796310580"
+      }
+    ],
+    "domainHash": "0x866a5aba21966af95d6c7ab78eb2b2fc913915c28be3b9aa07cc04ff903e3f28",
+    "messageHash": "0xa0203b75f5b056e61f0f426458f49bed4580fc1f06b1d63ae2ad7a158df643f1",
+    "digest": "0x6ab65a05f788fd2e08cd60933dc19c061207acfbf46de2a124d48098f2452150",
+    "recognised": "Permit2 permit",
+    "signIn": null,
+    "usedBy": {
+      "txHash": "0x57bcd48000ae85a35987af3e54d2cad0e7d69a61d946c578c14acdf05db21eac",
+      "what": "a swap on the Uniswap Universal Router",
+      "recovered": true
+    },
+    "order": null,
+    "safeTx": null
+  },
+  "reverted": null,
+  "changes": [],
+  "allowances": [
+    {
+      "token": "USDC",
+      "tokenName": "USD Coin",
+      "tokenAddress": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "tokenLists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ],
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png",
+      "spender": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+      "spenderName": "UniversalRouter",
+      "spenderIsContract": true,
+      "blockLists": [],
+      "amount": "unlimited",
+      "expires": "2027-01-02 15:07 UTC",
+      "deadline": "2026-12-03 15:09 UTC"
+    }
+  ],
+  "clearSigning": {
+    "intent": "Authorize spending of token",
+    "sentence": null,
+    "owner": "Uniswap Labs",
+    "template": null,
+    "contractName": null,
+    "fields": [
+      {
+        "label": "Spender",
+        "value": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+        "format": "raw"
+      },
+      {
+        "label": "Amount allowance",
+        "value": "Unlimited USDC",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "Approval expires",
+        "value": "2027-01-02 15:07:40Z",
+        "format": "date"
+      }
+    ]
+  },
+  "decoded": null,
+  "contract": {
+    "isContract": true,
+    "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+    "name": "Permit2",
+    "verified": true,
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0x000000000022D473030F116dDEE9F6B43aC78BA3?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x000000000022D473030F116dDEE9F6B43aC78BA3#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0x000000000022D473030F116dDEE9F6B43aC78BA3"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "src/Permit2.sol:Permit2"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.8.17+commit.8df45f5f"
+      ],
+      [
+        "Optimizer",
+        "on, 1000000 runs"
+      ],
+      [
+        "EVM version",
+        "london"
+      ]
+    ],
+    "interactions": 0,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "17 November 2022",
+    "deployedBlock": 15986406,
+    "creationTx": "0xf2f1fe96c16ee674bb7fcee166be52465a418927d124f5f1d231b36eae65d377",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0xD32Ff78579352cA78f416120A9f68b65c410871b",
+      "isContract": false,
+      "sent": 6,
+      "first": "17 November 2022",
+      "balance": "0.0453103 ETH"
+    }
+  },
+  "others": [],
+  "details": {
+    "beaconRoot": "0xc3b9b4fd9737972cb056feed2d5986b0edaec4fc987ff897911202ef04e8414d",
+    "code": [
+      {
+        "name": "Permit2",
+        "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "bytes": 9152
+      },
+      {
+        "name": "USD Coin",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "bytes": 2186
+      }
+    ],
+    "read": {
+      "accounts": 3,
+      "slots": 0
+    },
+    "changes": [],
+    "events": [],
+    "moreEvents": 0,
+    "calls": [],
+    "moreCalls": 0
+  }
+}

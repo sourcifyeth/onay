@@ -1,0 +1,302 @@
+{
+  "id": "usdc-transfer",
+  "order": 9,
+  "title": "Send USDC",
+  "group": "Token template, or no descriptor",
+  "tags": [
+    "2 fields",
+    "token",
+    "proxy"
+  ],
+  "purpose": "A plain token transfer. The contract is a proxy with an implementation.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x13b4cfeec9b8c380f0444ce99addd18510306ecba98c107302171157f76b052f",
+    "block": 26548983,
+    "blockHash": "0xd9880ec9de6115edb966a574c916ea7e73a7b5e182caf0ed90b8d3a654d4e49a",
+    "time": "2026-12-03T10:21:59.000Z",
+    "explorer": "https://etherscan.io/tx/0x13b4cfeec9b8c380f0444ce99addd18510306ecba98c107302171157f76b052f",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:45:18.136Z"
+  },
+  "handSet": [
+    "the site and its lists",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.safe.global",
+    "state": "known",
+    "icon": "https://app.safe.global/favicon.ico",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ]
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x796baEdE48D0Acd1D2a34ffce55Aae0A73679412",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0xa9059cbb0000000000000000000000007005b45de07e1b70dcd38ee3a708cfd88a6c7f8e000000000000000000000000000000000000000000000000000000009502f900",
+    "digest": "0xa35047b4193af1fe361a057f53c77feaefdf015217820cedc2397883d755cd3b"
+  },
+  "reverted": null,
+  "changes": [
+    {
+      "sign": "−",
+      "amount": "2,500",
+      "symbol": "USDC",
+      "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "usd": 2499.24,
+      "icon": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png",
+      "name": "USD Coin",
+      "lists": [
+        "Uniswap Labs Default",
+        "CoinGecko"
+      ]
+    }
+  ],
+  "allowances": [],
+  "clearSigning": {
+    "intent": "Send",
+    "sentence": null,
+    "owner": null,
+    "template": "Uniswap Labs Default",
+    "contractName": null,
+    "fields": [
+      {
+        "label": "Amount",
+        "value": "2500 USDC",
+        "format": "tokenAmount"
+      },
+      {
+        "label": "To",
+        "value": "0x7005b45DE07e1b70DCD38eE3A708CFD88A6c7f8e",
+        "format": "addressName",
+        "warning": "Address name could not be resolved"
+      }
+    ]
+  },
+  "decoded": {
+    "selector": "0xa9059cbb",
+    "signature": "transfer(address to, uint256 value) returns (bool)",
+    "args": [
+      {
+        "name": "to",
+        "type": "address",
+        "value": "0x7005b45DE07e1b70DCD38eE3A708CFD88A6c7f8e"
+      },
+      {
+        "name": "value",
+        "type": "uint256",
+        "value": "2500000000"
+      }
+    ]
+  },
+  "contract": {
+    "isContract": true,
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "name": "FiatTokenProxy",
+    "verified": true,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "url": "https://eth.blockscout.com/address/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 8 August 2024",
+        "url": "https://repo.sourcify.dev/1/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "FiatTokenProxy.sol:FiatTokenProxy"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.4.24+commit.e67f0147"
+      ],
+      [
+        "Optimizer",
+        "off"
+      ],
+      [
+        "EVM version",
+        "byzantium"
+      ]
+    ],
+    "interactions": 29,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "3 August 2018",
+    "deployedBlock": 6082465,
+    "creationTx": "0xe7e0fe390354509cd08c9a0168536938600ddc552b3f7cb96030ebef62e75895",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x95Ba4cF87D6723ad9C0Db21737D862bE80e93911",
+      "isContract": false,
+      "sent": 46,
+      "first": "26 June 2018",
+      "balance": "0.30618459 ETH"
+    },
+    "proxy": {
+      "type": "ZeppelinOSProxy",
+      "implementations": [
+        {
+          "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+          "name": "FiatTokenV2_2",
+          "used": true
+        }
+      ]
+    }
+  },
+  "others": [
+    {
+      "name": "FiatTokenV2_2",
+      "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+      "verified": true,
+      "compiler": "0.6.12+commit.27d51765"
+    }
+  ],
+  "details": {
+    "beaconRoot": "0x5bc89f19fb315a6bcdaf66a2ad10f926395109133aea10128db26825dd86c75b",
+    "code": [
+      {
+        "name": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "bytes": 2186
+      },
+      {
+        "name": "FiatTokenV2_2",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "bytes": 23464
+      }
+    ],
+    "read": {
+      "accounts": 4,
+      "slots": 5
+    },
+    "changes": [
+      {
+        "name": "you",
+        "address": "0x796baEdE48D0Acd1D2a34ffce55Aae0A73679412",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "89",
+            "to": "90"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      },
+      {
+        "name": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "implementation": {
+          "name": "FiatTokenV2_2",
+          "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd"
+        },
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x0d24bcef227a24ab37dcf35af256a5b398ff5601b3116a397aa5f8b8791228eb",
+            "from": "0x000000000000000000000000000000000000000000000000000000214358e6f8",
+            "to": "0x00000000000000000000000000000000000000000000000000000021d85bdff8"
+          },
+          {
+            "slot": "0x7b6a62032ebd6420b35fb3cfe90c888f74c1c6403e6fd06aefa9ae97e0c44d19",
+            "from": "0x000000000000000000000000000000000000000000000000000000026366747e",
+            "to": "0x00000000000000000000000000000000000000000000000000000001ce637b7e"
+          }
+        ],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "FiatTokenV2_2 (proxy)",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "Transfer",
+        "args": [
+          [
+            "from",
+            "you"
+          ],
+          [
+            "to",
+            "0x7005b45DE07e1b70DCD38eE3A708CFD88A6c7f8e"
+          ],
+          [
+            "value",
+            "2500000000"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "name": "FiatTokenV2_2 (proxy)",
+        "selector": "0xa9059cbb"
+      },
+      {
+        "depth": 1,
+        "type": "delegatecall",
+        "address": "0x43506849D7C04F9138D1A2050bbF3A0c054402dd",
+        "name": "FiatTokenV2_2",
+        "selector": "0xa9059cbb"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}

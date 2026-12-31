@@ -16,17 +16,20 @@ export function ExternalLink({
   title?: string
   children: ReactNode
 }) {
+  const open = (event: { preventDefault(): void }) => {
+    event.preventDefault()
+    invoke('open_url', { url: href } satisfies OpenUrlArgs).catch((error: unknown) => {
+      console.error(`cannot open ${href}:`, error)
+    })
+  }
   return (
+    // A click with the middle button gives no click event.
     <a
       href={href}
       title={title}
       className={className}
-      onClick={(event) => {
-        event.preventDefault()
-        invoke('open_url', { url: href } satisfies OpenUrlArgs).catch((error: unknown) => {
-          console.error(`cannot open ${href}:`, error)
-        })
-      }}
+      onClick={open}
+      onAuxClick={(event) => event.button === 1 && open(event)}
     >
       {children}
     </a>

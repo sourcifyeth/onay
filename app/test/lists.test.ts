@@ -6,16 +6,23 @@ import { test } from 'node:test'
 
 import type { ListEntry } from '../src/clear-signing/tokenLists.ts'
 import {
+  chainsToFetch,
   createAddressListStore,
   erc7730Hits,
   fetchSource,
   hitsFor,
+  isListUrl,
   isStale,
   LIST_SOURCES,
+  MAX_LIST_CHAINS,
+  MAX_OWN_LISTS,
   missingFor,
   missingText,
   missingTokenLists,
+  newOwnState,
   newState,
+  ownId,
+  ownListName,
   PQ1_FILE,
   parseOfac,
   parsePq1,
@@ -25,6 +32,7 @@ import {
   parseUniswap,
   REFRESH_AFTER,
   SAFE_FILES,
+  sourceFor,
   sourceOf,
   STORAGE_KEY,
   tokenListHits,
@@ -170,12 +178,26 @@ test('OFAC and ScamSniffer: EVM addresses only, on every chain', () => {
   assert.throws(() => parseScamSniffer({ addresses: [] }), /not an array/)
 })
 
-test('PQ1: the tokens of the chains of the settings, with no symbol in the label', () => {
+test('PQ1: the tokens of the chains of the settings, each with its name and symbol', () => {
   assert.equal(sourceOf('pq1').kind, 'allow')
   assert.deepEqual(parsePq1(pq1, { url: PQ1_FILE }, [1, 8453]), [
-    { chainId: 1, address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', label: 'token' },
-    { chainId: 1, address: '0x0f6b862e05a9b528b0002261f9eb616e6c4452e9', label: 'token' },
-    { chainId: 8453, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', label: 'token' },
+    { chainId: 1, address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', label: 'token', name: 'USD Coin (USDC)' },
+    {
+      chainId: 1,
+      address: '0x0f6b862e05a9b528b0002261f9eb616e6c4452e9',
+      label: 'token',
+      name: 'Unified Smart Defi Token (ՍSDT)',
+    },
+    { chainId: 8453, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', label: 'token', name: 'USD Coin (USDC)' },
+  ])
+  // A token with no name and no symbol, and a name that is not text.
+  const bare = [
+    { chain_id: 1, address: SANCTIONED },
+    { chain_id: 1, address: SCAM, name: 7, symbol: 'X\u202eY\nZ' },
+  ]
+  assert.deepEqual(parsePq1(bare, { url: PQ1_FILE }, [1]), [
+    { chainId: 1, address: SANCTIONED, label: 'token' },
+    { chainId: 1, address: SCAM, label: 'token', name: 'XY Z' },
   ])
   assert.deepEqual(parsePq1(pq1, { url: PQ1_FILE }, [42161]), [])
   assert.throws(() => parsePq1({ tokens: pq1 }, { url: PQ1_FILE }, [1]), /not an array/)
@@ -290,7 +312,15 @@ test('tokenListHits: through the token lists of the user', () => {
         name: 'Uniswap Labs Default',
         version: { major: 1, minor: 0, patch: 0 },
         timestamp: '',
-        tokens: [{ chainId: 1, address: '0xdac17f958d2ee523a2206206994597c13d831ec7', symbol: 'USDT', decimals: 6 }],
+        tokens: [
+          {
+            chainId: 1,
+            address: '0xdac17f958d2ee523a2206206994597c13d831ec7',
+            name: 'Tether USD',
+            symbol: 'USDT',
+            decimals: 6,
+          },
+        ],
       },
       held: null,
       fetchedAt: 1,
@@ -298,20 +328,126 @@ test('tokenListHits: through the token lists of the user', () => {
     },
   ]
   assert.deepEqual(tokenListHits(entries, 1, '0xdAC17F958D2ee523a2206206994597C13D831ec7'), [
+    {
+      list: 'Uniswap Labs Default',
+      kind: 'allow',
+      label: 'token',
+      link: 'https://tokens.uniswap.org',
+      name: 'Tether USD (USDT)',
+    },
+  ])
+  // A token with no name and no symbol gets no name.
+  const bare = entries.map((entry) => ({
+    ...entry,
+    list: { ...entry.list!, tokens: entry.list!.tokens.map((token) => ({ ...token, name: '', symbol: '' })) },
+  }))
+  assert.deepEqual(tokenListHits(bare, 1, '0xdac17f958d2ee523a2206206994597c13d831ec7'), [
     { list: 'Uniswap Labs Default', kind: 'allow', label: 'token', link: 'https://tokens.uniswap.org' },
   ])
   assert.deepEqual(tokenListHits(entries, 10, '0xdac17f958d2ee523a2206206994597c13d831ec7'), [])
 })
 
-test('isStale: after a day, or when the chains changed', () => {
+test('isStale: after a day, or when a chain is not in the last fetch', () => {
   const fetched = { ...newState('uniswap'), fetchedAt: 1000, chains: [1, 10] }
   assert.equal(isStale(newState('ofac'), [1], 0), true)
   assert.equal(isStale(fetched, [10, 1], 1000 + REFRESH_AFTER - 1), false)
   assert.equal(isStale(fetched, [1, 10], 1000 + REFRESH_AFTER), true)
-  assert.equal(isStale(fetched, [1], 2000), true)
+  // Fewer chains than the last fetch: not stale. One more chain: stale.
+  assert.equal(isStale(fetched, [1], 2000), false)
+  assert.equal(isStale(fetched, [1, 8453], 2000), true)
   // A source for every chain does not depend on the chains.
   const ofac = { ...newState('ofac'), fetchedAt: 1000, chains: [1] }
   assert.equal(isStale(ofac, [1, 10], 2000), false)
+  // A saved copy of the PQ1 list with no names is from an older version.
+  const token = { chainId: 1, address: SCAM as Hex, label: 'token' }
+  const old = { ...newState('pq1'), fetchedAt: 1000, chains: [1], entries: [token] }
+  assert.equal(isStale(old, [1], 2000), true)
+  assert.equal(isStale({ ...old, entries: [token, { ...token, name: 'USD Coin (USDC)' }] }, [1], 2000), false)
+  assert.equal(isStale({ ...old, entries: [] }, [1], 2000), false)
+})
+
+test('chainsToFetch: the asked chains and the chains of the last fetch, with a cap', () => {
+  const fetched = { ...newState('uniswap'), fetchedAt: 1000, chains: [1, 10] }
+  assert.deepEqual(chainsToFetch(fetched, [8453, 1]), [8453, 1, 10])
+  const many = Array.from({ length: 300 }, (_, index) => index + 1)
+  assert.equal(chainsToFetch(fetched, many).length, MAX_LIST_CHAINS)
+})
+
+const OWN_URL = 'https://lists.example.org/team/allow.json'
+
+test('a list of the user: its URL, its name and its source', () => {
+  assert.equal(isListUrl(OWN_URL), true)
+  for (const bad of ['http://lists.example.org/a.json', 'https://', 'https://a b/c', 'file:///etc/passwd', 7, null]) {
+    assert.equal(isListUrl(bad), false, String(bad))
+  }
+  assert.equal(ownListName(OWN_URL), 'lists.example.org/team/allow.json')
+  // A long path keeps its first two parts: on GitHub they say whose list it is.
+  assert.equal(
+    ownListName('https://raw.githubusercontent.com/alice/good/main/lists/addresses.json'),
+    'raw.githubusercontent.com/alice/good/…/addresses.json',
+  )
+  assert.equal(ownListName('https://lists.example.org/allow.json'), 'lists.example.org/allow.json')
+  assert.equal(ownListName('https://lists.example.org'), 'lists.example.org')
+  const source = sourceFor(newOwnState({ url: OWN_URL, kind: 'block' }))
+  assert.equal(source.id, ownId(OWN_URL))
+  assert.equal(source.kind, 'block')
+  assert.equal(source.perChain, false)
+  assert.deepEqual(source.files([1, 10]), [{ url: OWN_URL }])
+  assert.deepEqual(source.parse([SANCTIONED, 'not an address', 5], { url: OWN_URL }, [1]), [
+    { chainId: null, address: SANCTIONED, label: 'address' },
+  ])
+  assert.throws(() => source.parse({ addresses: [SANCTIONED] }, { url: OWN_URL }, [1]))
+  assert.equal(sourceFor(newState('ofac')), sourceOf('ofac'))
+})
+
+test('a list of the user: a hit has the kind of the list, and no link', () => {
+  const own: ListState = {
+    ...newOwnState({ url: OWN_URL, kind: 'allow' }),
+    fetchedAt: 1,
+    entries: [{ chainId: null, address: SANCTIONED as Hex, label: 'address' }],
+  }
+  assert.deepEqual(hitsFor([own], 8453, SANCTIONED.toUpperCase().replace('0X', '0x') as Hex), [
+    { list: 'lists.example.org/team/allow.json', kind: 'allow', label: 'address', link: null },
+  ])
+  assert.deepEqual(hitsFor([{ ...own, enabled: false }], 1, SANCTIONED), [])
+})
+
+test('two lists of the user with the same name: each one gives its hit', () => {
+  const entries = [{ chainId: null, address: SANCTIONED as Hex, label: 'address' }]
+  const allow = {
+    ...newOwnState({ url: 'https://lists.example.org/a/b/one/x.json', kind: 'allow' }),
+    fetchedAt: 1,
+    entries,
+  }
+  const block = {
+    ...newOwnState({ url: 'https://lists.example.org/a/b/two/x.json', kind: 'block' }),
+    fetchedAt: 1,
+    entries,
+  }
+  assert.equal(sourceFor(allow).name, sourceFor(block).name)
+  assert.deepEqual(
+    hitsFor([allow, block], 1, SANCTIONED as Hex).map((hit) => hit.kind),
+    ['allow', 'block'],
+  )
+  // One list still gives one hit for one label.
+  assert.equal(hitsFor([{ ...allow, entries: [...entries, ...entries] }], 1, SANCTIONED as Hex).length, 1)
+})
+
+test('parseStates: keeps the lists of the user, and drops the bad ones', () => {
+  const own = { ...newOwnState({ url: OWN_URL, kind: 'block' }), fetchedAt: 5 }
+  const states = parseStates([
+    own,
+    own,
+    { ...own, id: 'own:https://other.example.org/x.json' },
+    { ...newOwnState({ url: 'http://plain.example.org/x.json', kind: 'allow' }) },
+    { id: 'own:https://lists.example.org/y.json', own: { url: 'https://lists.example.org/y.json', kind: 'maybe' } },
+  ])
+  assert.equal(states.length, LIST_SOURCES.length + 1)
+  assert.deepEqual(states.at(-1), own)
+  const many = Array.from({ length: MAX_OWN_LISTS + 5 }, (_, index) =>
+    newOwnState({ url: `https://lists.example.org/${index}.json`, kind: 'allow' }),
+  )
+  assert.equal(parseStates(many).length, LIST_SOURCES.length + MAX_OWN_LISTS)
 })
 
 test('missingFor: an enabled source without data for the chain, and why', () => {
@@ -446,6 +582,52 @@ test('the store: a failed fetch keeps the last copy and the error; a disabled so
   const again = reloaded.getSnapshot()
   assert.equal(again.find((item) => item.id === 'scamsniffer')?.entries.length, 2)
   assert.equal(again.find((item) => item.id === 'safe')?.enabled, false)
+})
+
+test('the store: adds, fetches and removes the lists of the user', async () => {
+  const saved = new Map<string, string>()
+  const storage: Storage = {
+    getItem: (key) => saved.get(key) ?? null,
+    setItem: (key, value) => void saved.set(key, value),
+  }
+  const net = network({ 'team/allow.json': { body: [SANCTIONED] }, 'team/broken.json': { body: { no: 'array' } } })
+  const store = createAddressListStore({ storage: () => storage, fetch: net.fetch, now: () => 1000 })
+  const broken = 'https://lists.example.org/team/broken.json'
+  store.addOwn([OWN_URL, OWN_URL, 'http://plain.example.org/x.json', broken], 'allow')
+  await store.settled()
+  const own = store.getSnapshot().filter((item) => item.own)
+  assert.deepEqual(
+    own.map((item) => [item.id, item.own?.kind, item.entries.length, item.error === null]),
+    [
+      [ownId(OWN_URL), 'allow', 1, true],
+      [ownId(broken), 'allow', 0, false],
+    ],
+  )
+  // The same URL is not added again, also not with the other kind.
+  store.addOwn([OWN_URL], 'block')
+  assert.equal(store.getSnapshot().filter((item) => item.own).length, 2)
+  // The lists survive a reload.
+  const reloaded = createAddressListStore({ storage: () => storage, fetch: net.fetch, now: () => 1000 })
+  assert.equal(reloaded.getSnapshot().find((item) => item.id === ownId(OWN_URL))?.entries.length, 1)
+  reloaded.removeOwn(ownId(OWN_URL))
+  reloaded.removeOwn('ofac')
+  assert.deepEqual(
+    reloaded.getSnapshot().map((item) => item.id),
+    [...LIST_SOURCES.map((source) => source.id), ownId(broken)],
+  )
+})
+
+test('the store: a refresh keeps the chains of the last fetch', async () => {
+  // A chain with no Uniswap file answers HTTP 404, and has no entries.
+  const net = network({ '/1.json': { body: uniswap1 } })
+  const store = createAddressListStore({ storage: () => throwing, fetch: net.fetch, now: () => 1000 })
+  await store.refresh('uniswap', [1, 10])
+  await store.refresh('uniswap', [8453])
+  assert.deepEqual(store.getSnapshot().find((item) => item.id === 'uniswap')?.chains, [8453, 1, 10])
+  assert.deepEqual(
+    net.calls.slice(2).map((url) => url.split('/').at(-1)),
+    ['8453.json', '1.json', '10.json'],
+  )
 })
 
 test('the store: settled waits for the fetches that run now', async () => {

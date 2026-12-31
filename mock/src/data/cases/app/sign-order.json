@@ -1,0 +1,135 @@
+{
+  "rpc": "eth.blockrazor.xyz",
+  "coin": {
+    "name": "Ether",
+    "symbol": "ETH"
+  },
+  "logs": {
+    "chain": [
+      "waiting for the light client · Ethereum Mainnet",
+      "in sync · finalized checkpoint 0x0e88…b399",
+      "head is recent · block 26,549,774 · under 60 s old",
+      "eth_getCode 0x0000000000000068f116a894984e2db1123eb395 · 23981 bytes · merkle proof verified",
+      "creation transaction 0x926e…c6a0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "1/1 contracts verified"
+    ],
+    "simulation": [
+      "not simulated · a signature · what it allows on chain later is not simulated"
+    ],
+    "source": [
+      "helios · eth_getCode 0x0000000000000068f116a894984e2db1123eb395 · 23981 bytes · merkle proof verified",
+      "sourcify · looking up 0x0000000000000068f116a894984e2db1123eb395",
+      "sourcify · Seaport · Solidity 0.8.24+commit.e11b9ed9 · 62 files",
+      "sourcify · claims runtime match · creation match · not trusted, reproduced next",
+      "helios · creation transaction 0x926e…c6a0 · not read · created by another contract · the creation bytecode is in an internal call, which cannot be read",
+      "solc · compiling Seaport · 0.8.24+commit.e11b9ed9",
+      "solc · downloading solc-emscripten-wasm32-v0.8.24+commit.e11b9ed9.js",
+      "solc · 0.8.24+commit.e11b9ed9 · downloaded · sha256 matches the official list",
+      "sourcify · runtime bytecode compare · match · the metadata hash differs"
+    ]
+  },
+  "site": {
+    "host": "opensea.io",
+    "state": "known",
+    "icon": "https://icons.llamao.fi/icons/protocols/opensea-seaport",
+    "lists": [
+      {
+        "name": "DefiLlama",
+        "what": "list of protocols"
+      },
+      {
+        "name": "MetaMask",
+        "what": "allow list of sites"
+      }
+    ],
+    "blockLists": []
+  },
+  "trustedLists": [
+    "Clear Signing registry"
+  ],
+  "blockLists": [],
+  "contract": {
+    "name": "Seaport",
+    "proxy": null,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": true,
+        "what": "partial match",
+        "url": "https://eth.blockscout.com/address/0x0000000000000068f116a894984e2db1123eb395?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": true,
+        "url": "https://etherscan.io/address/0x0000000000000068f116a894984e2db1123eb395#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": true,
+        "what": "match, since 26 March 2025",
+        "url": "https://repo.sourcify.dev/1/0x0000000000000068F116a894984e2DB1123eB395"
+      }
+    ],
+    "source": [
+      [
+        "Contract",
+        "src/Seaport.sol:Seaport"
+      ],
+      [
+        "Language",
+        "Solidity"
+      ],
+      [
+        "Compiler",
+        "solc 0.8.24+commit.e11b9ed9"
+      ],
+      [
+        "Optimizer",
+        "on, 9999999 runs"
+      ],
+      [
+        "EVM version",
+        "cancun"
+      ]
+    ],
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good",
+        "reasons": [],
+        "sources": []
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good",
+        "reasons": [],
+        "sources": []
+      }
+    ],
+    "deployerBlocks": [],
+    "deployed": "15 March 2024",
+    "deployedBlock": 19442152,
+    "creationTx": "0x926e958d5919f0089f47a353b0a8a211bd858abb20348261d41672d77fa7c6a0",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0x939C8d89EBC11fA45e576215E2353673AD0bA18A",
+      "isContract": false,
+      "sent": "91",
+      "first": "30 January 2022",
+      "balance": "2.958337 ETH"
+    }
+  },
+  "others": [],
+  "known": {},
+  "details": {
+    "code": [
+      {
+        "name": "Seaport",
+        "address": "0x0000000000000068F116a894984e2DB1123eB395",
+        "bytes": 23981
+      }
+    ]
+  }
+}

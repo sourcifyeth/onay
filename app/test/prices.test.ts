@@ -95,4 +95,6 @@ test('dollars: the amount in whole tokens times the price', () => {
   assert.equal(dollars(0n, 18, 5), 0)
   // Above the safe integers of JavaScript, the value stays close.
   assert.ok(Math.abs(dollars(10n ** 30n, 18, 1) - 1e12) < 1)
+  // A very small amount of a token with a very high price keeps its value.
+  assert.ok(Math.abs(dollars(224_000_000_000n, 18, 2.5e12) - 560_000) < 0.01)
 })

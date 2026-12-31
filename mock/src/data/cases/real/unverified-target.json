@@ -1,0 +1,185 @@
+{
+  "id": "unverified-target",
+  "order": 11,
+  "title": "Call to a contract with no verified source code",
+  "group": "Token template, or no descriptor",
+  "tags": [
+    "no descriptor",
+    "unverified"
+  ],
+  "purpose": "No descriptor and no ABI: only the raw data can show, and the contract has no name.",
+  "source": {
+    "chainId": 1,
+    "txHash": "0x19713f3eda064f87cc15d9ffe185e2531bd03d1e4e58e360c4c066a5998c59ed",
+    "block": 26549015,
+    "blockHash": "0x322c232c7e9b217be80f4944d65da81be06b6a9ab1f7fb223cde1de745fba694",
+    "time": "2026-12-03T10:28:23.000Z",
+    "explorer": "https://etherscan.io/tx/0x19713f3eda064f87cc15d9ffe185e2531bd03d1e4e58e360c4c066a5998c59ed",
+    "succeeded": true,
+    "fetchedAt": "2026-12-03T10:45:23.460Z"
+  },
+  "handSet": [
+    "the site: no site is known for this transaction, the host is made up",
+    "the state of the chain data check"
+  ],
+  "site": {
+    "host": "app.fastswap.xyz",
+    "state": "unknown",
+    "lists": []
+  },
+  "chainData": "helios",
+  "attested": false,
+  "trustedLists": [],
+  "blockLists": [],
+  "differ": null,
+  "network": {
+    "name": "Ethereum Mainnet",
+    "chainId": 1
+  },
+  "from": {
+    "address": "0x47667E5C897DfdE871b4833f4Ae7DEF39526E897",
+    "name": null
+  },
+  "request": {
+    "method": "eth_sendTransaction",
+    "to": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+    "value": "0 ETH",
+    "valueHex": "0x0",
+    "calldata": "0xacee8aabea14b3e894601578a31df225a23a15bdd1e6a539f7e4a84df4ce1a4605e21f99000000000000000000000000000000000000000000000000000004e005350a2d",
+    "digest": "0x72678a8442d087b25e8010ee1cb1146fe2e879ee96dbc766dd4bb3e76a03fb12"
+  },
+  "reverted": null,
+  "changes": [],
+  "allowances": [],
+  "clearSigning": null,
+  "decoded": null,
+  "contract": {
+    "isContract": true,
+    "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+    "name": null,
+    "verified": false,
+    "remote": [
+      {
+        "name": "Blockscout",
+        "verified": false,
+        "url": "https://eth.blockscout.com/address/0x10e1A2b624e14ac59426199E520320313a98b0bE?tab=contract"
+      },
+      {
+        "name": "Etherscan",
+        "verified": false,
+        "url": "https://etherscan.io/address/0x10e1A2b624e14ac59426199E520320313a98b0bE#code"
+      },
+      {
+        "name": "Sourcify",
+        "verified": false,
+        "url": "https://repo.sourcify.dev/1/0x10e1A2b624e14ac59426199E520320313a98b0bE"
+      }
+    ],
+    "source": [],
+    "interactions": 3610,
+    "providers": [
+      {
+        "name": "Blockscout",
+        "answer": "no flags",
+        "state": "good"
+      },
+      {
+        "name": "GoPlus",
+        "answer": "no flags",
+        "state": "good"
+      }
+    ],
+    "deployed": "12 November 2026",
+    "deployedBlock": 26397678,
+    "creationTx": "0xfc74687d4395cd6da17b312bf91093a161a7896011820e80a93f79c80c023c9e",
+    "balance": "0 ETH",
+    "deployer": {
+      "address": "0xFF67d7211d4837607D601e65F27B97622540c47f",
+      "isContract": false,
+      "sent": 8640,
+      "first": "23 February 2026",
+      "balance": "0.91205757 ETH"
+    },
+    "proxy": null
+  },
+  "others": [],
+  "details": {
+    "beaconRoot": "0xb66ccd2956d986027181e5c2d76624d7d02772a55a5f579ddc90cea32255511e",
+    "code": [
+      {
+        "name": "Unknown contract",
+        "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+        "bytes": 21746
+      }
+    ],
+    "read": {
+      "accounts": 3,
+      "slots": 4
+    },
+    "changes": [
+      {
+        "name": "Unknown contract",
+        "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+        "values": [],
+        "slots": [
+          {
+            "slot": "0x7edcbfd13f488aa506084460af62070c2c56a0e4b660f321d2d0f3b89222c5ba",
+            "from": "0x000000000000000000000000000000000000000000000000000004e1c42320e9",
+            "to": "0x000000000000000000000000000000000000000000000000000004e005350a2d"
+          },
+          {
+            "slot": "0x7edcbfd13f488aa506084460af62070c2c56a0e4b660f321d2d0f3b89222c5bb",
+            "from": "0x00000000000007d0000000000000000006f05b59d3b200000000000001951b16",
+            "to": "0x00000000000007d0000000000000000006f05b59d3b200000000000001951b17"
+          }
+        ],
+        "moreSlots": 0
+      },
+      {
+        "name": "you",
+        "address": "0x47667E5C897DfdE871b4833f4Ae7DEF39526E897",
+        "values": [
+          {
+            "label": "nonce",
+            "from": "20176",
+            "to": "20177"
+          }
+        ],
+        "slots": [],
+        "moreSlots": 0
+      }
+    ],
+    "events": [
+      {
+        "contract": "Unknown contract",
+        "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+        "name": "no ABI",
+        "args": [
+          [
+            "topic0",
+            "0x9c0210b76059007a29793536185cabba646316ffba304182459b5e2b7c00b48b"
+          ],
+          [
+            "data",
+            "0x000000000000000000000000000000000000000000000000000004e005350a2d0000000000000000000000000000000000000000000000000000000001951b17"
+          ]
+        ]
+      }
+    ],
+    "moreEvents": 0,
+    "calls": [
+      {
+        "depth": 0,
+        "type": "call",
+        "address": "0x10e1A2b624e14ac59426199E520320313a98b0bE",
+        "name": "Unknown contract",
+        "selector": "0xacee8aab"
+      }
+    ],
+    "moreCalls": 0
+  },
+  "tokenLists": [
+    "Uniswap Labs Default",
+    "CoinGecko"
+  ]
+}
